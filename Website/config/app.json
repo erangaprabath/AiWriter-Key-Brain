@@ -1,0 +1,25 @@
+{
+  "ai": {
+    "endpoint": "https://keyboardapp-gvgch8ebethdaubq.southeastasia-01.azurewebsites.net/api/key_board_call",
+    "timeoutSeconds": 45
+  },
+  "ownKey": {
+    "models": {
+      "gemini": [
+        "gemini-3.5-flash-lite",
+        "gemini-flash-latest",
+        "gemini-4-hydrogen"
+      ],
+      "openai": [
+        "gpt-6.1-terra",
+        "gpt-6-luna"
+      ]
+    }
+  },
+  "features": {
+    "serverReplies": false,
+    "serverSimplify": false,
+    "serverTranslate": false,
+    "serverCompose": false
+  }
+}

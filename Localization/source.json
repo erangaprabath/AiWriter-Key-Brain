@@ -1,0 +1,2812 @@
+[
+ {
+  "key": "AiWriter/InfoPlist.xcstrings|NSMicrophoneUsageDescription",
+  "source": "Key Brain uses the microphone so you can dictate your text.",
+  "note": "Privacy - Microphone Usage Description"
+ },
+ {
+  "key": "AiWriter/InfoPlist.xcstrings|NSSpeechRecognitionUsageDescription",
+  "source": "Key Brain turns your speech into text.",
+  "note": "Privacy - Speech Recognition Usage Description"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|",
+  "source": "",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ applied",
+  "source": "%@ applied",
+  "note": "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ bills you for AI use",
+  "source": "%@ bills you for AI use",
+  "note": "Argument is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ didn't accept this key. Check that you copied all of it, then try again.",
+  "source": "%@ didn't accept this key. Check that you copied all of it, then try again.",
+  "note": "%@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ didn't accept your key.",
+  "source": "%@ didn't accept your key.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ didn't return any text. Try again, or reword your text.",
+  "source": "%@ didn't return any text. Try again, or reword your text.",
+  "note": "%@ is Gemini or ChatGPT"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ doesn't work with your key, so it was removed from the list.",
+  "source": "%@ doesn't work with your key, so it was removed from the list.",
+  "note": "Argument is an AI model id, e.g. gemini-flash-latest"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ error (%lld). Try again.",
+  "source": "%1$@ error (%2$lld). Try again.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI; the number is an HTTP status code"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ gave an unexpected answer (%lld). Try again in a moment.",
+  "source": "%1$@ gave an unexpected answer (%2$lld). Try again in a moment.",
+  "note": "%@ is the AI company: Google or OpenAI; the number is an HTTP status code"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ in progress",
+  "source": "%@ in progress",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ is limiting your key right now. Wait a minute, then try again.",
+  "source": "%@ is limiting your key right now. Wait a minute, then try again.",
+  "note": "%@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ is limiting your key. Try again soon.",
+  "source": "%@ is limiting your key. Try again soon.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ returned no text. Try again.",
+  "source": "%@ returned no text. Try again.",
+  "note": "Keyboard error. %@ is Gemini or ChatGPT"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ theme",
+  "source": "%@ theme",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ took too long to answer. Try again, or pick a faster model in Key Brain's Settings.",
+  "source": "%@ took too long to answer. Try again, or pick a faster model in Key Brain's Settings.",
+  "note": "%@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ took too long. Try again.",
+  "source": "%@ took too long. Try again.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ until %@, then %@",
+  "source": "%1$@ until %2$@, then %3$@",
+  "note": "Paywall fine print: trial length, the date it ends, then the price, e.g. 3-day free trial until Dec 5, then $39.99/year"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ with %@…",
+  "source": "%1$@ with %2$@…",
+  "note": "Keyboard progress while an AI tool runs on the user's own key, e.g. 'Improving with Gemini…'. The second value is an AI brand name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ · %@",
+  "source": "%1$@ · %2$@",
+  "note": "Keyboard appearance summary in Settings: keyboard style, then color theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ · ends %@",
+  "source": "%1$@ · ends %2$@",
+  "note": "Free trial length and the date it ends, e.g. 3-day free trial · ends Dec 5"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ → English",
+  "source": "%@ → English",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@'s terms apply",
+  "source": "%@'s terms apply",
+  "note": "Argument is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@, %@",
+  "source": "%1$@, %2$@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@, then %@",
+  "source": "%1$@, then %2$@",
+  "note": "Paywall fine print: trial length, then the price, e.g. 3-day free trial, then $39.99/year"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@. AI use is billed by Google or OpenAI. Cancel anytime.",
+  "source": "%@. AI use is billed by Google or OpenAI. Cancel anytime.",
+  "note": "Paywall fine print; argument is the price or trial terms, e.g. $0.99/month"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@. Cancel anytime.",
+  "source": "%@. Cancel anytime.",
+  "note": "Paywall fine print; argument is the price or trial terms, e.g. $7.99/month"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@/month, billed yearly",
+  "source": "%@/month, billed yearly",
+  "note": "Argument is a monthly price, e.g. $3.33"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@…",
+  "source": "%@…",
+  "note": "Keyboard progress while an AI tool runs, e.g. 'Improving…'"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld",
+  "source": "%lld",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld tools",
+  "source": "%lld tools",
+  "note": "Number of writing tools; needs plural forms"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld words",
+  "source": "%lld words",
+  "note": "Word count in the editor; needs plural forms"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld-day free trial",
+  "source": "%lld-day free trial",
+  "note": "Length of a free trial, e.g. 3-day free trial"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld-month free trial",
+  "source": "%lld-month free trial",
+  "note": "Length of a free trial, e.g. 1-month free trial"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld-period free trial",
+  "source": "%lld-period free trial",
+  "note": "Length of a free trial in billing periods"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld-week free trial",
+  "source": "%lld-week free trial",
+  "note": "Length of a free trial, e.g. 1-week free trial"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%lld-year free trial",
+  "source": "%lld-year free trial",
+  "note": "Length of a free trial, e.g. 1-year free trial"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|/month",
+  "source": "/month",
+  "note": "Billing period shown right after a price, e.g. $7.99/month"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|/week",
+  "source": "/week",
+  "note": "Billing period shown right after a price, e.g. $1.99/week"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|/year",
+  "source": "/year",
+  "note": "Billing period shown right after a price, e.g. $39.99/year"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|1 word",
+  "source": "1 word",
+  "note": "Word count in the editor when there is exactly one word"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|A full keyboard with AI one tap away",
+  "source": "A full keyboard with AI one tap away",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI engine",
+  "source": "AI engine",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI keys",
+  "source": "AI keys",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI only",
+  "source": "AI only",
+  "note": "Keyboard style name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI processing",
+  "source": "AI processing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI tools use",
+  "source": "AI tools use",
+  "note": "Section title above the choice of Key Brain AI, Gemini or ChatGPT"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI tools use %@. Change",
+  "source": "AI tools use %@. Change",
+  "note": "VoiceOver label of the AI switcher pill; the value is an AI name such as 'Key Brain AI' or 'Gemini'"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|AI tools use this key",
+  "source": "AI tools use this key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|API key",
+  "source": "API key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|About",
+  "source": "About",
+  "note": "Settings section title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|About you",
+  "source": "About you",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Active",
+  "source": "Active",
+  "note": "Subscription status"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Add Key Brain AI: no API key or AI bills needed.",
+  "source": "Add Key Brain AI: no API key or AI bills needed.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Add a key below to use it",
+  "source": "Add a key below to use it",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Add the Key Brain keyboard",
+  "source": "Add the Key Brain keyboard",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Add your Gemini or ChatGPT key in the Key Brain app, or upgrade to Pro.",
+  "source": "Add your Gemini or ChatGPT key in the Key Brain app, or upgrade to Pro.",
+  "note": "Keyboard error: on the Own Key plan without a saved API key. 'Pro' is the plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Add your Gemini or ChatGPT key, or upgrade to Pro.",
+  "source": "Add your Gemini or ChatGPT key, or upgrade to Pro.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Added %@",
+  "source": "Added %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|All 8 tones",
+  "source": "All 8 tones",
+  "note": "Paywall feature: the 8 writing tones (formal, friendly…)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|All set",
+  "source": "All set",
+  "note": "Keyboard setup is complete"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Allow",
+  "source": "Allow",
+  "note": "Button: allow AI processing"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Allow AI processing in the Key Brain app to use this tool.",
+  "source": "Allow AI processing in the Key Brain app to use this tool.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Allow AI processing?",
+  "source": "Allow AI processing?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Allow Full Access",
+  "source": "Allow Full Access",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Allowed",
+  "source": "Allowed",
+  "note": "AI processing consent status"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Another way in",
+  "source": "Another way in",
+  "note": "Tip title: a second route to add the keyboard"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|App language",
+  "source": "App language",
+  "note": "Settings row: the language Key Brain is shown in"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Appearance",
+  "source": "Appearance",
+  "note": "Settings row: keyboard look"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Arabic",
+  "source": "Arabic",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Auto",
+  "source": "Auto",
+  "note": "Keyboard color theme name: follows light/dark mode"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Back",
+  "source": "Back",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Back to keyboard",
+  "source": "Back to keyboard",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Back to the default tools",
+  "source": "Back to the default tools",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Bengali",
+  "source": "Bengali",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Better clarity & flow",
+  "source": "Better clarity & flow",
+  "note": "Description of the Improve tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Billed monthly",
+  "source": "Billed monthly",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Billed weekly",
+  "source": "Billed weekly",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Billed yearly",
+  "source": "Billed yearly",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Bold brand violet",
+  "source": "Bold brand violet",
+  "note": "Description of the Violet keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Bring your own key",
+  "source": "Bring your own key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Can we move our call to Friday?",
+  "source": "Can we move our call to Friday?",
+  "note": "Onboarding demo: a short message before a tone is applied"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Can we push the call to Friday?",
+  "source": "Can we push the call to Friday?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Cancel",
+  "source": "Cancel",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Cancel anytime.",
+  "source": "Cancel anytime.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Caps lock",
+  "source": "Caps lock",
+  "note": "VoiceOver label of the shift key while caps lock is on"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Casual",
+  "source": "Casual",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Change",
+  "source": "Change",
+  "note": "Opens the list of AI models to pick a different one"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Change language",
+  "source": "Change language",
+  "note": "Button that opens the language list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Chats with friends & family",
+  "source": "Chats with friends & family",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Check and save key",
+  "source": "Check and save key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Checking setup…",
+  "source": "Checking setup…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Checking your key…",
+  "source": "Checking your key…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Checking your plan…",
+  "source": "Checking your plan…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Chinese",
+  "source": "Chinese",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Choose AI",
+  "source": "Choose AI",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Choose a model",
+  "source": "Choose a model",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Choose up to 3 tools to keep on your keyboard, one tap away. The rest are always in the ✦ panel.",
+  "source": "Choose up to 3 tools to keep on your keyboard, one tap away. The rest are always in the ✦ panel.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Choose your language",
+  "source": "Choose your language",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Clarify difficult text",
+  "source": "Clarify difficult text",
+  "note": "Description of the Explain tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Classic",
+  "source": "Classic",
+  "note": "Keyboard color theme name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Clear text",
+  "source": "Clear text",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Close",
+  "source": "Close",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Close AI choice",
+  "source": "Close AI choice",
+  "note": "VoiceOver label of the AI switcher pill while its list is open"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Close replies",
+  "source": "Close replies",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Color",
+  "source": "Color",
+  "note": "Section title: keyboard color options"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Come back to Key Brain and tap Paste.",
+  "source": "Come back to Key Brain and tap Paste.",
+  "note": "Paste is the system Paste button on this screen"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Confident",
+  "source": "Confident",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Confirmed once you open Key Brain in any app.",
+  "source": "Confirmed once you open Key Brain in any app.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, Key Brain's AI service isn't used.",
+  "source": "Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, Key Brain's AI service isn't used.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Connected",
+  "source": "Connected",
+  "note": "AI engine status: the AI server is set up"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Continue",
+  "source": "Continue",
+  "note": "Onboarding button: go to the next page\nPaywall button that buys the selected plan"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Continue to Key Brain",
+  "source": "Continue to Key Brain",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Convert text into another language",
+  "source": "Convert text into another language",
+  "note": "Description of the Translate tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Convert to English",
+  "source": "Convert to English",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Converting to English",
+  "source": "Converting to English",
+  "note": "Shown while the To English tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copied",
+  "source": "Copied",
+  "note": "Shown briefly after the AI result is copied"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copy",
+  "source": "Copy",
+  "note": "Button: copy the AI result to the clipboard"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copy the message in the chat",
+  "source": "Copy the message in the chat",
+  "note": "Reply tab, step 1: copy the message you want to reply to"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copy the message you're replying to, then try again.",
+  "source": "Copy the message you're replying to, then try again.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Correct grammar, punctuation, and spelling",
+  "source": "Correct grammar, punctuation, and spelling",
+  "note": "Description of the Fix Grammar tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Could not encode the request.",
+  "source": "Could not encode the request.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Could not read the server response.",
+  "source": "Could not read the server response.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't load your models",
+  "source": "Couldn't load your models",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't reach %@.",
+  "source": "Couldn't reach %@.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't reach %@. Check your connection and try again.",
+  "source": "Couldn't reach %@. Check your connection and try again.",
+  "note": "%@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't reach the server. You can still write offline.",
+  "source": "Couldn't reach the server. You can still write offline.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't read your saved key",
+  "source": "Couldn't read your saved key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Couldn't read your saved key.",
+  "source": "Couldn't read your saved key.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Create a secret key",
+  "source": "Create a secret key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Create an API key",
+  "source": "Create an API key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Customer messages",
+  "source": "Customer messages",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Danish",
+  "source": "Danish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Dark ink keys",
+  "source": "Dark ink keys",
+  "note": "Description of the Midnight keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Delete",
+  "source": "Delete",
+  "note": "VoiceOver label of the keyboard's delete (backspace) key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Dictate",
+  "source": "Dictate",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Direct",
+  "source": "Direct",
+  "note": "Tone name for rewriting text: to the point"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Dismiss",
+  "source": "Dismiss",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Dismiss result",
+  "source": "Dismiss result",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Done",
+  "source": "Done",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Dutch",
+  "source": "Dutch",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Emails",
+  "source": "Emails",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Ends %@",
+  "source": "Ends %@",
+  "note": "Subscription status; argument is a date, e.g. Dec 5, 2026"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|English",
+  "source": "English",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Every AI tool, in every app. Cancel anytime.",
+  "source": "Every AI tool, in every app. Cancel anytime.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
+  "source": "Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Every writing tool",
+  "source": "Every writing tool",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Expand with more detail",
+  "source": "Expand with more detail",
+  "note": "Description of the Make Longer tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Expanding",
+  "source": "Expanding",
+  "note": "Shown while the Make Longer tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Explain",
+  "source": "Explain",
+  "note": "AI tool name: explain what the text means"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Explaining",
+  "source": "Explaining",
+  "note": "Shown while the Explain tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Familiar iOS gray",
+  "source": "Familiar iOS gray",
+  "note": "Description of the Classic keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Finnish",
+  "source": "Finnish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|First, pick the language you want to use Key Brain in. It changes right away.",
+  "source": "First, pick the language you want to use Key Brain in. It changes right away.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Fix Grammar",
+  "source": "Fix Grammar",
+  "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Fixing grammar",
+  "source": "Fixing grammar",
+  "note": "Shown while the Fix Grammar tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Flip the Key Brain switch on to add it to your keyboards.",
+  "source": "Flip the Key Brain switch on to add it to your keyboards.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Follows your iPhone's light or dark mode",
+  "source": "Follows your iPhone's light or dark mode",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Formal",
+  "source": "Formal",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Free trial · ends %@",
+  "source": "Free trial · ends %@",
+  "note": "Argument is a date, e.g. Dec 5, 2026"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|French",
+  "source": "French",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Friday could work even better for our call. Shall we move it?",
+  "source": "Friday could work even better for our call. Shall we move it?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Friendly",
+  "source": "Friendly",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Full Access allowed",
+  "source": "Full Access allowed",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Full Access off",
+  "source": "Full Access off",
+  "note": "Keyboard setup status; Full Access is the iOS keyboard setting"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Gemini API key",
+  "source": "Gemini API key",
+  "note": "Name of the key the user gets from Google AI Studio"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|German",
+  "source": "German",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Get Pro",
+  "source": "Get Pro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Get a concise version of the text",
+  "source": "Get a concise version of the text",
+  "note": "Description of the Summarize tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good afternoon",
+  "source": "Good afternoon",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good afternoon, %@",
+  "source": "Good afternoon, %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good evening",
+  "source": "Good evening",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good evening, %@",
+  "source": "Good evening, %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good morning",
+  "source": "Good morning",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good morning, %@",
+  "source": "Good morning, %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Good to know",
+  "source": "Good to know",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Grammar",
+  "source": "Grammar",
+  "note": "Short AI tool name for Fix Grammar (keyboard quick strip)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Greek",
+  "source": "Greek",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Have your own Gemini or ChatGPT key?",
+  "source": "Have your own Gemini or ChatGPT key?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Heard: %@",
+  "source": "Heard: %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Hebrew",
+  "source": "Hebrew",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Help & support",
+  "source": "Help & support",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Here's your Key Brain. Next, add the keyboard to your iPhone and start writing.",
+  "source": "Here's your Key Brain. Next, add the keyboard to your iPhone and start writing.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Hey! Would Friday work better for our call? Totally fine either way.",
+  "source": "Hey! Would Friday work better for our call? Totally fine either way.",
+  "note": "Onboarding demo: the same message rewritten in a friendly, warmer tone"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Hi! Let's set up\nKey Brain for you.",
+  "source": "Hi! Let's set up\nKey Brain for you.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Hide key",
+  "source": "Hide key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Hindi",
+  "source": "Hindi",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|How OpenAI uses your data",
+  "source": "How OpenAI uses your data",
+  "note": "Link to OpenAI's data usage page"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|How do you\nwant to sound?",
+  "source": "How do you\nwant to sound?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|How do you type?",
+  "source": "How do you type?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|How to get a key",
+  "source": "How to get a key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Humanize",
+  "source": "Humanize",
+  "note": "AI tool name: make text sound written by a person"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Humanize text",
+  "source": "Humanize text",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Humanizing",
+  "source": "Humanizing",
+  "note": "Shown while the Humanize tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|I already type in English",
+  "source": "I already type in English",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Import a file",
+  "source": "Import a file",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Improve",
+  "source": "Improve",
+  "note": "AI tool name: improve the user's text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Improving",
+  "source": "Improving",
+  "note": "Shown while the Improve tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|In any app, tap and hold the 🌐 globe key and pick Key Brain.",
+  "source": "In any app, tap and hold the 🌐 globe key and pick Key Brain.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Included in your Pro plan",
+  "source": "Included in your Pro plan",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Included with Key Brain",
+  "source": "Included with Key Brain",
+  "note": "Under 'Key Brain AI' in the keyboard's AI choice list (vs. the user's own Gemini/ChatGPT key)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Indonesian",
+  "source": "Indonesian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|It will be deleted from this device. You can add a key again anytime.",
+  "source": "It will be deleted from this device. You can add a key again anytime.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|It's near the top of the Key Brain settings page.",
+  "source": "It's near the top of the Key Brain settings page.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Italian",
+  "source": "Italian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Japanese",
+  "source": "Japanese",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Job applications",
+  "source": "Job applications",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Just the AI tools, no letter keys",
+  "source": "Just the AI tools, no letter keys",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keep allowed",
+  "source": "Keep allowed",
+  "note": "Button: keep allowing AI processing"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keep my current key",
+  "source": "Keep my current key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Kept on this device",
+  "source": "Kept on this device",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain",
+  "source": "Key Brain",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain Pro",
+  "source": "Key Brain Pro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain Pro is active",
+  "source": "Key Brain Pro is active",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
+  "source": "Key Brain adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
+  "source": "Key Brain adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain and its keyboard will use it. Your iPhone stays the same.",
+  "source": "Key Brain and its keyboard will use it. Your iPhone stays the same.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key Brain uses an external AI service to rewrite, translate and polish your text.",
+  "source": "Key Brain uses an external AI service to rewrite, translate and polish your text.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key checked and saved. AI tools now use %@.",
+  "source": "Key checked and saved. AI tools now use %@.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key saved, but a test request failed: %@",
+  "source": "Key saved, but a test request failed: %@",
+  "note": "Argument is an error message"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Key saved, but the recommended models didn't answer. Pick a model below.",
+  "source": "Key saved, but the recommended models didn't answer. Pick a model below.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keyboard",
+  "source": "Keyboard",
+  "note": "Settings section title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keyboard added",
+  "source": "Keyboard added",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keyboard appearance",
+  "source": "Keyboard appearance",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keyboard preview",
+  "source": "Keyboard preview",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Keyboard setup",
+  "source": "Keyboard setup",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Korean",
+  "source": "Korean",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Language",
+  "source": "Language",
+  "note": "Settings section title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Lavender",
+  "source": "Lavender",
+  "note": "Keyboard color theme name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Layout",
+  "source": "Layout",
+  "note": "Section title: keyboard layout options"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Legal",
+  "source": "Legal",
+  "note": "Settings section title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Let's go",
+  "source": "Let's go",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Let's move our call to Friday. That works best for me.",
+  "source": "Let's move our call to Friday. That works best for me.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Letters",
+  "source": "Letters",
+  "note": "VoiceOver label of the key that switches back to the letter keys"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Lifetime",
+  "source": "Lifetime",
+  "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Lifetime access",
+  "source": "Lifetime access",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Listening",
+  "source": "Listening",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Listening…",
+  "source": "Listening…",
+  "note": "Shown while dictation waits for speech"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Loading plans",
+  "source": "Loading plans",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Loading your models…",
+  "source": "Loading your models…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Longer",
+  "source": "Longer",
+  "note": "Short AI tool name for Make Longer (keyboard quick strip)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Make AI-written text sound like a person wrote it.",
+  "source": "Make AI-written text sound like a person wrote it.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Make Longer",
+  "source": "Make Longer",
+  "note": "AI tool name: expand the user's text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Make complex text simple",
+  "source": "Make complex text simple",
+  "note": "Description of the Simplify tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Make it yours.",
+  "source": "Make it yours.",
+  "note": "Onboarding page 4 title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it casual",
+  "source": "Making it casual",
+  "note": "Shown while the Casual tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it confident",
+  "source": "Making it confident",
+  "note": "Shown while the Confident tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it direct",
+  "source": "Making it direct",
+  "note": "Shown while the Direct tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it formal",
+  "source": "Making it formal",
+  "note": "Shown while the Formal tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it friendly",
+  "source": "Making it friendly",
+  "note": "Shown while the Friendly tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it positive",
+  "source": "Making it positive",
+  "note": "Shown while the Positive tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it relaxed",
+  "source": "Making it relaxed",
+  "note": "Shown while the Relaxed tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Making it worried",
+  "source": "Making it worried",
+  "note": "Shown while the Worried tone runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Malay",
+  "source": "Malay",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Manage",
+  "source": "Manage",
+  "note": "Opens the App Store page for managing the subscription"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Manage your subscription",
+  "source": "Manage your subscription",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Message",
+  "source": "Message",
+  "note": "Placeholder in the keyboard preview's message field"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Microphone or speech permission was denied. Enable it in Settings.",
+  "source": "Microphone or speech permission was denied. Enable it in Settings.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Midnight",
+  "source": "Midnight",
+  "note": "Keyboard color theme name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Model",
+  "source": "Model",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Model, %@. Change",
+  "source": "Model, %@. Change",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Monthly",
+  "source": "Monthly",
+  "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|More",
+  "source": "More",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|More AI tools",
+  "source": "More AI tools",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|More languages",
+  "source": "More languages",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Move cursor",
+  "source": "Move cursor",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Natural, varied rhythm",
+  "source": "Natural, varied rhythm",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Needed for AI tools inside other apps.",
+  "source": "Needed for AI tools inside other apps.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Network error: %@",
+  "source": "Network error: %@",
+  "note": "%@ is the system's description of the network error"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|New",
+  "source": "New",
+  "note": "Button in the Reply tab: suggest a new set of replies"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|New %@",
+  "source": "New %@",
+  "note": "Title of the form for replacing a key, e.g. New Gemini API key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Next keyboard",
+  "source": "Next keyboard",
+  "note": "VoiceOver label of the globe key that switches to the next keyboard"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Nice to meet you, %@!\nHow do you type?",
+  "source": "Nice to meet you, %@!\nHow do you type?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No API endpoint configured. Add one in Settings, or use the built-in demo model.",
+  "source": "No API endpoint configured. Add one in Settings, or use the built-in demo model.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No active subscription was found for this Apple ID.",
+  "source": "No active subscription was found for this Apple ID.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No plans are available right now. Please try again later.",
+  "source": "No plans are available right now. Please try again later.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No replies came back. Try again.",
+  "source": "No replies came back. Try again.",
+  "note": "The AI returned no reply suggestions"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No rush, but could we do our call on Friday instead?",
+  "source": "No rush, but could we do our call on Friday instead?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Norwegian",
+  "source": "Norwegian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Not added",
+  "source": "Not added",
+  "note": "Keyboard setup status: keyboard not added in iOS Settings"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Not in use. AI tools use %@ now.",
+  "source": "Not in use. AI tools use %@ now.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Not now",
+  "source": "Not now",
+  "note": "Button: decline AI processing for now"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Not set",
+  "source": "Not set",
+  "note": "Settings value: nothing chosen yet"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Not stored, not used for training",
+  "source": "Not stored, not used for training",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Now using %@.",
+  "source": "Now using %@.",
+  "note": "Argument is an AI model id, e.g. gemini-flash-latest"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Now you try.",
+  "source": "Now you try.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Numbers",
+  "source": "Numbers",
+  "note": "VoiceOver label of the key that shows the number keys"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|OK",
+  "source": "OK",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Off",
+  "source": "Off",
+  "note": "AI processing consent status"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Offline demo",
+  "source": "Offline demo",
+  "note": "AI engine status: no AI server, sample answers only"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|On your keyboard",
+  "source": "On your keyboard",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|One tap",
+  "source": "One tap",
+  "note": "Caption: each quick action runs with a single tap"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|One-time purchase. No subscription.",
+  "source": "One-time purchase. No subscription.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Only kept on this iPhone. You can skip this.",
+  "source": "Only kept on this iPhone. You can skip this.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Only when you tap a tool",
+  "source": "Only when you tap a tool",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Open %@",
+  "source": "Open %@",
+  "note": "Opens the page where the user creates an API key, e.g. Open Google AI Studio"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Open Settings",
+  "source": "Open Settings",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Open iOS Settings",
+  "source": "Open iOS Settings",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|OpenAI API key",
+  "source": "OpenAI API key",
+  "note": "Name of the key the user gets from the OpenAI Platform"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Opens in Safari",
+  "source": "Opens in Safari",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Opens the setup guide",
+  "source": "Opens the setup guide",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Optional: type your idea, in any language",
+  "source": "Optional: type your idea, in any language",
+  "note": "Reply tab, step 2: optionally type what you want to say"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Own Key",
+  "source": "Own Key",
+  "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Own Key plan",
+  "source": "Own Key plan",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Own Key plan · add Key Brain AI",
+  "source": "Own Key plan · add Key Brain AI",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|PRO",
+  "source": "PRO",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Page %lld of %lld",
+  "source": "Page %1$lld of %2$lld",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste",
+  "source": "Paste",
+  "note": "Button: paste from the clipboard into the editor"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste AI-written text here…",
+  "source": "Paste AI-written text here…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste it here",
+  "source": "Paste it here",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste your key",
+  "source": "Paste your key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pay less with your own key",
+  "source": "Pay less with your own key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pay once, keep forever",
+  "source": "Pay once, keep forever",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Persian",
+  "source": "Persian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick a layout and color. You can change these later in Settings.",
+  "source": "Pick a layout and color. You can change these later in Settings.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick as many as you like.",
+  "source": "Pick as many as you like.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick how you write. Key Brain turns it into clear English.",
+  "source": "Pick how you write. Key Brain turns it into clear English.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick the language you write in English letters. Key Brain turns it into clear English.",
+  "source": "Pick the language you write in English letters. Key Brain turns it into clear English.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick your\nquick tools.",
+  "source": "Pick your\nquick tools.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Plain, everyday words",
+  "source": "Plain, everyday words",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Please move our call to Friday.",
+  "source": "Please move our call to Friday.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Polish",
+  "source": "Polish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Portuguese",
+  "source": "Portuguese",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Positive",
+  "source": "Positive",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Preview prices. Add your RevenueCat key to sell real plans.",
+  "source": "Preview prices. Add your RevenueCat key to sell real plans.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Privacy",
+  "source": "Privacy",
+  "note": "Settings section title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Privacy Policy",
+  "source": "Privacy Policy",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pro",
+  "source": "Pro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pro only · not in your Own Key plan",
+  "source": "Pro only · not in your Own Key plan",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Puts this reply in the message field",
+  "source": "Puts this reply in the message field",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Quick actions",
+  "source": "Quick actions",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Quick switch",
+  "source": "Quick switch",
+  "note": "Tip title: switching between keyboards"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Quick tools",
+  "source": "Quick tools",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Read the Gemini API terms",
+  "source": "Read the Gemini API terms",
+  "note": "Link to Google's Gemini API terms"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Read the Privacy Policy",
+  "source": "Read the Privacy Policy",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Ready",
+  "source": "Ready",
+  "note": "Keyboard setup status: added with Full Access"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Recommended",
+  "source": "Recommended",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Regenerate",
+  "source": "Regenerate",
+  "note": "Button: run the AI tool again for a new result"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Relaxed",
+  "source": "Relaxed",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Remove %@",
+  "source": "Remove %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Remove key",
+  "source": "Remove key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Remove your %@ key?",
+  "source": "Remove your %@ key?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Renews %@",
+  "source": "Renews %@",
+  "note": "Subscription status; argument is a date, e.g. Dec 5, 2026"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rephrase",
+  "source": "Rephrase",
+  "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rephrasing",
+  "source": "Rephrasing",
+  "note": "Shown while the Rephrase tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Replace key",
+  "source": "Replace key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Replay the intro",
+  "source": "Replay the intro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Reply",
+  "source": "Reply",
+  "note": "Keyboard AI panel tab that suggests replies to a copied message\nName of the reply action, shown as '<name> applied' after a suggested reply is put in the field"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Reply suggestions aren't available yet.",
+  "source": "Reply suggestions aren't available yet.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Reply to a message",
+  "source": "Reply to a message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Reply to copied message",
+  "source": "Reply to copied message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Replying to: %@",
+  "source": "Replying to: %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Restore",
+  "source": "Restore",
+  "note": "Restores earlier App Store purchases"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Restore purchases",
+  "source": "Restore purchases",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rewrite",
+  "source": "Rewrite",
+  "note": "Keyboard AI panel tab with the rewrite tools (Improve, Fix Grammar…)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rewrite in a new voice",
+  "source": "Rewrite in a new voice",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rewrite, reshape and set the tone of your text.",
+  "source": "Rewrite, reshape and set the tone of your text.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Rewrites the text in the field",
+  "source": "Rewrites the text in the field",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Romanized language to English",
+  "source": "Romanized language to English",
+  "note": "Description of the To English tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
+  "source": "Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Russian",
+  "source": "Russian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|SIGNATURE",
+  "source": "SIGNATURE",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Same as iPhone",
+  "source": "Same as iPhone",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Save %@",
+  "source": "Save %@",
+  "note": "Badge on the yearly plan; argument is a percentage, e.g. 58%"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Saved key ending in %@",
+  "source": "Saved key ending in %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Say it a different way",
+  "source": "Say it a different way",
+  "note": "Description of the Rephrase tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Search languages",
+  "source": "Search languages",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Secure fields",
+  "source": "Secure fields",
+  "note": "Tip title: password and phone-number fields"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Server error %lld.",
+  "source": "Server error %lld.",
+  "note": "The number is an HTTP status code"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Server error %lld: %@",
+  "source": "Server error %1$lld: %2$@",
+  "note": "The number is an HTTP status code; %@ is the server's own message (not translated)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Settings",
+  "source": "Settings",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ Key Brain.",
+  "source": "Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ Key Brain.",
+  "note": "iOS Settings path; use the menu names iOS shows in this language. Keep “Key Brain” as is."
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Setup guide",
+  "source": "Setup guide",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Share",
+  "source": "Share",
+  "note": "Button: share the AI result"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Shift",
+  "source": "Shift",
+  "note": "VoiceOver label of the shift key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Show key",
+  "source": "Show key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sign in and add credit under Billing.",
+  "source": "Sign in and add credit under Billing.",
+  "note": "Billing is a section name on the OpenAI Platform website"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sign in with your Google account.",
+  "source": "Sign in with your Google account.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Simplify",
+  "source": "Simplify",
+  "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Simplifying",
+  "source": "Simplifying",
+  "note": "Shown while the Simplify tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Singlish → English",
+  "source": "Singlish → English",
+  "note": "Onboarding page 3 label. Singlish = Sinhala typed in English letters\nPaywall feature. Singlish = Sinhala typed in English letters"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Singlish, Hinglish, Arabizi or any mix. We detect it and give you natural English.",
+  "source": "Singlish, Hinglish, Arabizi or any mix. We detect it and give you natural English.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sinhala",
+  "source": "Sinhala",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Skip",
+  "source": "Skip",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Social media posts",
+  "source": "Social media posts",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Soft and light",
+  "source": "Soft and light",
+  "note": "Description of the Lavender keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sorry to ask, but would it be okay to move our call to Friday?",
+  "source": "Sorry to ask, but would it be okay to move our call to Friday?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Space",
+  "source": "Space",
+  "note": "VoiceOver label of the space bar"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Spanish",
+  "source": "Spanish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Speech recognition is not available right now.",
+  "source": "Speech recognition is not available right now.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Start free trial",
+  "source": "Start free trial",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Start writing",
+  "source": "Start writing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Start your free trial",
+  "source": "Start your free trial",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Start your free trial in the Key Brain app to use AI tools.",
+  "source": "Start your free trial in the Key Brain app to use AI tools.",
+  "note": "Keyboard error: AI tools need a subscription"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Step by step",
+  "source": "Step by step",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Stop dictation",
+  "source": "Stop dictation",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Studies & assignments",
+  "source": "Studies & assignments",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Subscribe to keep writing with Key Brain.",
+  "source": "Subscribe to keep writing with Key Brain.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Subscriptions aren't available right now. Please try again later.",
+  "source": "Subscriptions aren't available right now. Please try again later.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Suggest\nreplies",
+  "source": "Suggest\nreplies",
+  "note": "Big button in the keyboard's Reply tab; the line break splits it over two short lines"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Suggest new replies",
+  "source": "Suggest new replies",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Suggest replies to the copied message",
+  "source": "Suggest replies to the copied message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Suggests replies to the message you copied",
+  "source": "Suggests replies to the message you copied",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Summarize",
+  "source": "Summarize",
+  "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Summarizing",
+  "source": "Summarizing",
+  "note": "Shown while the Summarize tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Swedish",
+  "source": "Swedish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Switch",
+  "source": "Switch",
+  "note": "Button after an error with the user's own AI key: choose another AI (e.g. Key Brain AI)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Switch AI",
+  "source": "Switch AI",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Switch to Key Brain",
+  "source": "Switch to Key Brain",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Symbols",
+  "source": "Symbols",
+  "note": "VoiceOver label of the key that shows the symbol keys"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tamil",
+  "source": "Tamil",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap %@ and see what Key Brain does with your message.",
+  "source": "Tap %@ and see what Key Brain does with your message.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Create API key and copy it.",
+  "source": "Tap Create API key and copy it.",
+  "note": "Create API key is the button name on Google AI Studio"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Create new secret key and copy it.",
+  "source": "Tap Create new secret key and copy it.",
+  "note": "Create new secret key is the button name on the OpenAI Platform website"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Suggest replies",
+  "source": "Tap Suggest replies",
+  "note": "Reply tab, step 3. 'Suggest replies' is the big button next to these steps: use the same words as that button"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap a tool to rewrite",
+  "source": "Tap a tool to rewrite",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap the button below — it opens Key Brain's page in the Settings app.",
+  "source": "Tap the button below — it opens Key Brain's page in the Settings app.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap the key",
+  "source": "Tap the key",
+  "note": "Onboarding demo: hint under the tool key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap the 🌐 globe key once to cycle keyboards, or hold it to choose.",
+  "source": "Tap the 🌐 globe key once to cycle keyboards, or hold it to choose.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap to add or remove. %lld of %lld chosen.",
+  "source": "Tap to add or remove. %1$lld of %2$lld chosen.",
+  "note": "Quick tools picker hint; the numbers are how many tools are chosen and the limit (3)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap “Keyboards”",
+  "source": "Tap “Keyboards”",
+  "note": "Setup step. “Keyboards” is the iOS Settings row name; use the name iOS shows in this language"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Terms of Use",
+  "source": "Terms of Use",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Testing",
+  "source": "Testing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Text in field",
+  "source": "Text in field",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Text is sent to the AI service only when you tap a tool.",
+  "source": "Text is sent to the AI service only when you tap a tool.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Thai",
+  "source": "Thai",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Thanks for supporting Key Brain. Every tool is unlocked.",
+  "source": "Thanks for supporting Key Brain. Every tool is unlocked.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|That doesn't look like a full API key. Copy the whole key and paste it again.",
+  "source": "That doesn't look like a full API key. Copy the whole key and paste it again.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|That isn't a full API key.",
+  "source": "That isn't a full API key.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The Own Key plan isn't available right now.",
+  "source": "The Own Key plan isn't available right now.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The Own Key plan's price couldn't be loaded. %@",
+  "source": "The Own Key plan's price couldn't be loaded. %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The configured API URL is not valid.",
+  "source": "The configured API URL is not valid.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The key couldn't be saved on this device (%lld). Try again.",
+  "source": "The key couldn't be saved on this device (%lld). Try again.",
+  "note": "The number is a Keychain error code"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The server returned an unexpected response.",
+  "source": "The server returned an unexpected response.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The text models your %@ key can use. Tapping one sends it a tiny test request first, and models that don't work are removed. Smaller models are faster and cost less; larger ones write better.",
+  "source": "The text models your %@ key can use. Tapping one sends it a tiny test request first, and models that don't work are removed. Smaller models are faster and cost less; larger ones write better.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The text you're rewriting is sent to an external AI service only when you tap a tool. Typing alone never leaves your device.",
+  "source": "The text you're rewriting is sent to an external AI service only when you tap a tool. Typing alone never leaves your device.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|There is no text to refine.",
+  "source": "There is no text to refine.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|These are preview prices. Add your RevenueCat API key to enable purchases.",
+  "source": "These are preview prices. Add your RevenueCat API key to enable purchases.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|This is your plan",
+  "source": "This is your plan",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|This key isn't allowed to use the %@ API. Check it in %@.",
+  "source": "This key isn't allowed to use the %1$@ API. Check it in %2$@.",
+  "note": "First %@ is Gemini or ChatGPT; second %@ is Google AI Studio or OpenAI Platform"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|This tone goes first on your keyboard. The others are always one tap away.",
+  "source": "This tone goes first on your keyboard. The others are always one tap away.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tip: tap the violet sparkle tab on the keyboard for AI tools. Hold the globe key to switch keyboards.",
+  "source": "Tip: tap the violet sparkle tab on the keyboard for AI tools. Hold the globe key to switch keyboards.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tips",
+  "source": "Tips",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|To English",
+  "source": "To English",
+  "note": "AI tool name: convert text typed in another language or in English letters into English"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tone",
+  "source": "Tone",
+  "note": "Keyboard AI panel tab with the tone-of-voice tools (Formal, Casual…)\nSection title for the tone options"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tones",
+  "source": "Tones",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tools",
+  "source": "Tools",
+  "note": "Title of the Tools tab"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translate",
+  "source": "Translate",
+  "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translate to",
+  "source": "Translate to",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translate to %@",
+  "source": "Translate to %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translating",
+  "source": "Translating",
+  "note": "Shown while the Translate tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Try again",
+  "source": "Try again",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Try it",
+  "source": "Try it",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Try the keyboard below, then choose a layout and color. Your choice applies the next time the keyboard opens.",
+  "source": "Try the keyboard below, then choose a layout and color. Your choice applies the next time the keyboard opens.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Turkish",
+  "source": "Turkish",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Turn off AI processing",
+  "source": "Turn off AI processing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Turn on Allow Full Access for Key Brain to use AI tools.",
+  "source": "Turn on Allow Full Access for Key Brain to use AI tools.",
+  "note": "Keyboard error. 'Allow Full Access' is the iOS keyboard setting: use iOS's own translation of it"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Turn on Allow Full Access so the keyboard can reach the AI. Your text is only sent when you tap a tool.",
+  "source": "Turn on Allow Full Access so the keyboard can reach the AI. Your text is only sent when you tap a tool.",
+  "note": "“Allow Full Access” is the iOS switch name; use the name iOS shows in this language"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Turn on Key Brain",
+  "source": "Turn on Key Brain",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type something first, then pick a tool.",
+  "source": "Type something first, then pick a tool.",
+  "note": "Keyboard error: an AI tool was tapped while the text field is empty"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type something, then tap a tool to rewrite it.",
+  "source": "Type something, then tap a tool to rewrite it.",
+  "note": "Placeholder in the keyboard's AI panel when the text field is empty"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type the way you think",
+  "source": "Type the way you think",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Typing + AI",
+  "source": "Typing + AI",
+  "note": "Keyboard style name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Ukrainian",
+  "source": "Ukrainian",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Undo",
+  "source": "Undo",
+  "note": "Button: puts back the text as it was before the AI tool changed it"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Unlock Key Brain Pro",
+  "source": "Unlock Key Brain Pro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Unlock every tool and tone",
+  "source": "Unlock every tool and tone",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Up to 3 tools sit right on your keyboard, one tap away. We picked a start for you.",
+  "source": "Up to 3 tools sit right on your keyboard, one tap away. We picked a start for you.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Upgrade to Pro",
+  "source": "Upgrade to Pro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Urdu",
+  "source": "Urdu",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use %@ for AI tools",
+  "source": "Use %@ for AI tools",
+  "note": "Argument is Gemini or ChatGPT"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use Key Brain in any language, even if your iPhone is set to another. The keyboard switches too.",
+  "source": "Use Key Brain in any language, even if your iPhone is set to another. The keyboard switches too.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use Key Brain's AI tools in every app — Messages, Mail, WhatsApp and more.",
+  "source": "Use Key Brain's AI tools in every app — Messages, Mail, WhatsApp and more.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use text",
+  "source": "Use text",
+  "note": "Button: replace the editor text with the AI result"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use these tools in any app you type in.",
+  "source": "Use these tools in any app you type in.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use your own AI key",
+  "source": "Use your own AI key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Use your own Gemini or ChatGPT key. Key Brain AI not included.",
+  "source": "Use your own Gemini or ChatGPT key. Key Brain AI not included.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Version",
+  "source": "Version",
+  "note": "Settings row: app version"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Vietnamese",
+  "source": "Vietnamese",
+  "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Violet",
+  "source": "Violet",
+  "note": "Keyboard color theme name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Weekly",
+  "source": "Weekly",
+  "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Welcome",
+  "source": "Welcome",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|What changes",
+  "source": "What changes",
+  "note": "Section title: what Humanize changes in your text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|What do you\nwrite most?",
+  "source": "What do you\nwrite most?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|What should\nwe call you?",
+  "source": "What should\nwe call you?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through Key Brain's AI service.",
+  "source": "While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through Key Brain's AI service.",
+  "note": "Argument is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|With nothing but a steely determination and a heart full of purpose, he embarked on a journey to distant lands, eager to share the knowledge and peace that had transformed his own.",
+  "source": "With nothing but a steely determination and a heart full of purpose, he embarked on a journey to distant lands, eager to share the knowledge and peace that had transformed his own.",
+  "note": "Sample text pre-filled in the editor so first-time users can try the AI tools; translate freely"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Work messages",
+  "source": "Work messages",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Working",
+  "source": "Working",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Working on it…",
+  "source": "Working on it…",
+  "note": "Onboarding demo: the AI is converting the message"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Works in every app",
+  "source": "Works in every app",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Worried",
+  "source": "Worried",
+  "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Would it be possible to move our call to Friday?",
+  "source": "Would it be possible to move our call to Friday?",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Write",
+  "source": "Write",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Write clearly and confidently in every app.",
+  "source": "Write clearly and confidently in every app.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Write or paste your text…",
+  "source": "Write or paste your text…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Writing replies…",
+  "source": "Writing replies…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Writing tools",
+  "source": "Writing tools",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Yearly",
+  "source": "Yearly",
+  "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You can change this anytime in Settings. Without it, AI tools that need the service stay off.",
+  "source": "You can change this anytime in Settings. Without it, AI tools that need the service stay off.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You can keep up to 3. Tap a numbered tool to remove it first.",
+  "source": "You can keep up to 3. Tap a numbered tool to remove it first.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You type",
+  "source": "You type",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You write",
+  "source": "You write",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You're all set",
+  "source": "You're all set",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You're all set! 🎉",
+  "source": "You're all set! 🎉",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You're all set,\n%@! 🎉",
+  "source": "You're all set,\n%@! 🎉",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your %@ account is out of API credit.",
+  "source": "Your %@ account is out of API credit.",
+  "note": "Keyboard error. %@ is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your %@ account is out of API credit. Add credit in %@.",
+  "source": "Your %1$@ account is out of API credit. Add credit in %2$@.",
+  "note": "First %@ is Google or OpenAI; second %@ is Google AI Studio or OpenAI Platform"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your %@ key can't use %@. Pick another model in Key Brain's Settings.",
+  "source": "Your %1$@ key can't use %2$@. Pick another model in Key Brain's Settings.",
+  "note": "First %@ is Gemini or ChatGPT; second %@ is an AI model id such as gemini-flash-latest"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your AI writing keyboard",
+  "source": "Your AI writing keyboard",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in Key Brain's Settings, or upgrade to Pro to use Key Brain AI.",
+  "source": "Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in Key Brain's Settings, or upgrade to Pro to use Key Brain AI.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your choice",
+  "source": "Your choice",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your first name",
+  "source": "Your first name",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your free trial has ended",
+  "source": "Your free trial has ended",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your idea: “%@”",
+  "source": "Your idea: “%@”",
+  "note": "Reply tab, step 2 once something is typed; the value is the user's typed text. Use your language's quotation marks"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your key can't use %@.",
+  "source": "Your key can't use %@.",
+  "note": "Keyboard error. %@ is an AI model id such as gemini-flash-latest"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your key can't use the %@ API.",
+  "source": "Your key can't use the %@ API.",
+  "note": "Keyboard error. %@ is Gemini or ChatGPT"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your key is saved in the iOS Keychain and sent only to %@. We never see it.",
+  "source": "Your key is saved in the iOS Keychain and sent only to %@. We never see it.",
+  "note": "Argument is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your keyboard",
+  "source": "Your keyboard",
+  "note": "Onboarding page 4 label above the title"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your keys",
+  "source": "Your keys",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your meaning stays the same",
+  "source": "Your meaning stays the same",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your message",
+  "source": "Your message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your name stays on this iPhone.",
+  "source": "Your name stays on this iPhone.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your own AI key",
+  "source": "Your own AI key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your own AI key is missing.",
+  "source": "Your own AI key is missing.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your own AI key is missing. Add it again in Key Brain's Settings.",
+  "source": "Your own AI key is missing. Add it again in Key Brain's Settings.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your plan: Own Key",
+  "source": "Your plan: Own Key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your purchase went through, but Pro isn't active yet. Tap Restore to try again.",
+  "source": "Your purchase went through, but Pro isn't active yet. Tap Restore to try again.",
+  "note": "Restore is the Restore button on the paywall"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your setup",
+  "source": "Your setup",
+  "note": "Label over the keyboard setup checklist"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your subscription has ended",
+  "source": "Your subscription has ended",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your text",
+  "source": "Your text",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your text changed, so nothing was replaced. Try again.",
+  "source": "Your text changed, so nothing was replaced. Try again.",
+  "note": "Keyboard error: the text was edited while an AI tool was running"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your text is used only to create your result. It isn't stored and isn't used to train AI models.",
+  "source": "Your text is used only to create your result. It isn't stored and isn't used to train AI models.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your tone",
+  "source": "Your tone",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your typing",
+  "source": "Your typing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your writing",
+  "source": "Your writing",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|continue",
+  "source": "continue",
+  "note": "Return key caption when the field's action is Continue (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|done",
+  "source": "done",
+  "note": "Return key caption that finishes editing (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|every %lld days",
+  "source": "every %lld days",
+  "note": "Billing period under the Own Key plan's price; count is 2 or more"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|every %lld months",
+  "source": "every %lld months",
+  "note": "Billing period under the Own Key plan's price; count is 2 or more"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|every %lld periods",
+  "source": "every %lld periods",
+  "note": "Billing period under the Own Key plan's price; count is 2 or more"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|every %lld weeks",
+  "source": "every %lld weeks",
+  "note": "Billing period under the Own Key plan's price; count is 2 or more"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|every %lld years",
+  "source": "every %lld years",
+  "note": "Billing period under the Own Key plan's price; count is 2 or more"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|go",
+  "source": "go",
+  "note": "Return key caption when the field's action is Go (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|iOS always uses the system keyboard for passwords and phone numbers — that's expected.",
+  "source": "iOS always uses the system keyboard for passwords and phone numbers — that's expected.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|in use",
+  "source": "in use",
+  "note": "Accessibility status of an AI provider's key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|join",
+  "source": "join",
+  "note": "Return key caption when the field's action is Join, e.g. a Wi-Fi network (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|key saved",
+  "source": "key saved",
+  "note": "Accessibility status of an AI provider's key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|next",
+  "source": "next",
+  "note": "Return key caption that moves to the next field (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|no key",
+  "source": "no key",
+  "note": "Accessibility status of an AI provider's key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|once",
+  "source": "once",
+  "note": "Billing period shown under the price of a one-time purchase"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per day",
+  "source": "per day",
+  "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per month",
+  "source": "per month",
+  "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per period",
+  "source": "per period",
+  "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per week",
+  "source": "per week",
+  "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per year",
+  "source": "per year",
+  "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|return",
+  "source": "return",
+  "note": "Caption of the keyboard's default return key (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|route",
+  "source": "route",
+  "note": "Return key caption in a maps field, gets directions (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|search",
+  "source": "search",
+  "note": "Return key caption in a search field (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|send",
+  "source": "send",
+  "note": "Return key caption in a messaging field (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|space",
+  "source": "space",
+  "note": "Caption on the space bar (like the iOS keyboard)"
+ }
+]
