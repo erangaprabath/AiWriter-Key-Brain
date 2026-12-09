@@ -17,7 +17,13 @@ enum AppGroup {
     /// Shared defaults visible to both app and keyboard. Falls back to
     /// `.standard` if the group is unavailable (e.g. entitlement missing),
     /// so the app still runs during early development.
+    /// On the Mac there is no keyboard extension to share with, so the Mac
+    /// app keeps its settings in its own defaults.
     static var defaults: UserDefaults {
-        UserDefaults(suiteName: identifier) ?? .standard
+        #if os(macOS)
+        return .standard
+        #else
+        return UserDefaults(suiteName: identifier) ?? .standard
+        #endif
     }
 }

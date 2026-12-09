@@ -15,6 +15,8 @@ struct SettingsKeyboard: Equatable {
     let quickTools: [QuickTool]
     /// Where Translate puts copied messages.
     let translateLanguage: Language
+    /// Return turns a message typed in their language into English first.
+    let convertsOnReturn: Bool
 
     /// "To English · Friendly · Grammar"
     var quickToolsSummary: String {
@@ -121,7 +123,8 @@ final class SettingsViewModel: ObservableObject {
             style: AppSettingsStore.shared.keyboardStyle,
             theme: AppSettingsStore.shared.keyboardTheme,
             quickTools: AppSettingsStore.shared.userProfile.keyboardQuickTools,
-            translateLanguage: AppSettingsStore.shared.userProfile.translateLanguage
+            translateLanguage: AppSettingsStore.shared.userProfile.translateLanguage,
+            convertsOnReturn: AppSettingsStore.shared.convertsOnReturn
         ))
     }
 
@@ -149,6 +152,11 @@ final class SettingsViewModel: ObservableObject {
         var profile = AppSettingsStore.shared.userProfile
         profile.translateTo = language.code
         AppSettingsStore.shared.userProfile = profile
+        loadKeyboard()
+    }
+
+    func setConvertsOnReturn(_ isOn: Bool) {
+        AppSettingsStore.shared.convertsOnReturn = isOn
         loadKeyboard()
     }
 

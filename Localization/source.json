@@ -15,6 +15,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|%@ %@",
+  "source": "%1$@ %2$@",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|%@ applied",
   "source": "%@ applied",
   "note": "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'"
@@ -23,6 +28,11 @@
   "key": "Core/Localizable.xcstrings|%@ bills you for AI use",
   "source": "%@ bills you for AI use",
   "note": "Argument is the AI company: Google or OpenAI"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ connected",
+  "source": "%@ connected",
+  "note": "Onboarding: the user's own AI key works; argument is Gemini or ChatGPT"
  },
  {
   "key": "Core/Localizable.xcstrings|%@ didn't accept this key. Check that you copied all of it, then try again.",
@@ -58,6 +68,11 @@
   "key": "Core/Localizable.xcstrings|%@ in progress",
   "source": "%@ in progress",
   "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|%@ in · %@ out",
+  "source": "%1$@ in · %2$@ out",
+  "note": "Tokens sent and received, e.g. 1,200 in · 300 out"
  },
  {
   "key": "Core/Localizable.xcstrings|%@ is limiting your key right now. Wait a minute, then try again.",
@@ -155,6 +170,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|%lld possible mistakes",
+  "source": "%lld possible mistakes",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|%lld tools",
   "source": "%lld tools",
   "note": "Number of writing tools; needs plural forms"
@@ -203,6 +223,11 @@
   "key": "Core/Localizable.xcstrings|/year",
   "source": "/year",
   "note": "Billing period shown right after a price, e.g. $39.99/year"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|1 possible mistake",
+  "source": "1 possible mistake",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|1 word",
@@ -265,9 +290,19 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Accept Google's terms",
+  "source": "Accept Google's terms",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Active",
   "source": "Active",
   "note": "Subscription status"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Activity",
+  "source": "Activity",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Add Key Brain AI: no API key or AI bills needed.",
@@ -335,9 +370,24 @@
   "note": "AI processing consent status"
  },
  {
+  "key": "Core/Localizable.xcstrings|Already turned it on? Tap the box below, hold 🌐 and choose Key Brain to confirm.",
+  "source": "Already turned it on? Tap the box below, hold 🌐 and choose Key Brain to confirm.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Animals & Nature",
+  "source": "Animals & Nature",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Another way in",
   "source": "Another way in",
   "note": "Tip title: a second route to add the keyboard"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Apology",
+  "source": "Apology",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|App language",
@@ -355,9 +405,19 @@
   "note": "Language name in the Translate list"
  },
  {
+  "key": "Core/Localizable.xcstrings|Ask to meet",
+  "source": "Ask to meet",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Auto",
   "source": "Auto",
   "note": "Keyboard color theme name: follows light/dark mode"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Average",
+  "source": "Average",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Back",
@@ -400,9 +460,24 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Birthday",
+  "source": "Birthday",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Birthday wish",
+  "source": "Birthday wish",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Bold brand violet",
   "source": "Bold brand violet",
   "note": "Description of the Violet keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Bold violet function keys",
+  "source": "Bold violet function keys",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Bring your own key",
@@ -490,6 +565,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Choose the language to translate into",
+  "source": "Choose the language to translate into",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Choose up to 3 tools to keep on your keyboard, one tap away. The rest are always in the ✦ panel.",
   "source": "Choose up to 3 tools to keep on your keyboard, one tap away. The rest are always in the ✦ panel.",
   "note": ""
@@ -508,6 +588,16 @@
   "key": "Core/Localizable.xcstrings|Classic",
   "source": "Classic",
   "note": "Keyboard color theme name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Clear learned words",
+  "source": "Clear learned words",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Clear learned words?",
+  "source": "Clear learned words?",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Clear text",
@@ -535,9 +625,19 @@
   "note": "Section title: keyboard color options"
  },
  {
+  "key": "Core/Localizable.xcstrings|Come back here and paste it. Key Brain checks it right away.",
+  "source": "Come back here and paste it. Key Brain checks it right away.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Come back to Key Brain and tap Paste.",
   "source": "Come back to Key Brain and tap Paste.",
   "note": "Paste is the system Paste button on this screen"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Complaint",
+  "source": "Complaint",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Confident",
@@ -547,6 +647,11 @@
  {
   "key": "Core/Localizable.xcstrings|Confirmed once you open Key Brain in any app.",
   "source": "Confirmed once you open Key Brain in any app.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Congrats",
+  "source": "Congrats",
   "note": ""
  },
  {
@@ -600,8 +705,23 @@
   "note": "Reply tab, step 1: copy the message you want to reply to"
  },
  {
+  "key": "Core/Localizable.xcstrings|Copy the message you want to simplify, then try again.",
+  "source": "Copy the message you want to simplify, then try again.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copy the message you want to translate, then try again.",
+  "source": "Copy the message you want to translate, then try again.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Copy the message you're replying to, then try again.",
   "source": "Copy the message you're replying to, then try again.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Copy your key",
+  "source": "Copy your key",
   "note": ""
  },
  {
@@ -650,6 +770,16 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Counts Key Brain's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
+  "source": "Counts Key Brain's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Counts Key Brain's requests only. OpenAI's usage page shows your whole account and what it costs.",
+  "source": "Counts Key Brain's requests only. OpenAI's usage page shows your whole account and what it costs.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Create a secret key",
   "source": "Create a secret key",
   "note": ""
@@ -673,6 +803,11 @@
   "key": "Core/Localizable.xcstrings|Dark ink keys",
   "source": "Dark ink keys",
   "note": "Description of the Midnight keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Day",
+  "source": "Day",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Delete",
@@ -715,6 +850,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Emoji",
+  "source": "Emoji",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Ends %@",
   "source": "Ends %@",
   "note": "Subscription status; argument is a date, e.g. Dec 5, 2026"
@@ -725,13 +865,28 @@
   "note": "Language name in the Translate list"
  },
  {
+  "key": "Core/Localizable.xcstrings|English on Return",
+  "source": "English on Return",
+  "note": "The keyboard's Return key turns a message typed in your language into English (Settings switch)"
+ },
+ {
   "key": "Core/Localizable.xcstrings|Every AI tool, in every app. Cancel anytime.",
   "source": "Every AI tool, in every app. Cancel anytime.",
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Every Key Brain tool and tone",
+  "source": "Every Key Brain tool and tone",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
   "source": "Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Every Key Brain tool, the same as on the keyboard.",
+  "source": "Every Key Brain tool, the same as on the keyboard.",
   "note": ""
  },
  {
@@ -775,9 +930,19 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Fix",
+  "source": "Fix",
+  "note": "Keyboard button: fix the possible mistakes (runs Fix Grammar)"
+ },
+ {
   "key": "Core/Localizable.xcstrings|Fix Grammar",
   "source": "Fix Grammar",
   "note": "AI tool name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Fixes spelling and grammar in your text",
+  "source": "Fixes spelling and grammar in your text",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Fixing grammar",
@@ -785,8 +950,23 @@
   "note": "Shown while the Fix Grammar tool runs"
  },
  {
+  "key": "Core/Localizable.xcstrings|Flags",
+  "source": "Flags",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Flip the Key Brain switch on to add it to your keyboards.",
   "source": "Flip the Key Brain switch on to add it to your keyboards.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Flirty",
+  "source": "Flirty",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Follow up",
+  "source": "Follow up",
   "note": ""
  },
  {
@@ -795,9 +975,29 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Food & Drink",
+  "source": "Food & Drink",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Formal",
   "source": "Formal",
   "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Free",
+  "source": "Free",
+  "note": "Badge: costs nothing"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Free Gemini key",
+  "source": "Free Gemini key",
+  "note": "Onboarding card title: a free Google Gemini API key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Free keys have daily limits. On the free tier, Google may use what you send to improve its products.",
+  "source": "Free keys have daily limits. On the free tier, Google may use what you send to improve its products.",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Free trial · ends %@",
@@ -810,6 +1010,11 @@
   "note": "Language name in the Translate list"
  },
  {
+  "key": "Core/Localizable.xcstrings|Frequently Used",
+  "source": "Frequently Used",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Friday could work even better for our call. Shall we move it?",
   "source": "Friday could work even better for our call. Shall we move it?",
   "note": ""
@@ -818,6 +1023,11 @@
   "key": "Core/Localizable.xcstrings|Friendly",
   "source": "Friendly",
   "note": "Tone name for rewriting text"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|From Google. No card needed.",
+  "source": "From Google. No card needed.",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Full Access allowed",
@@ -848,6 +1058,11 @@
   "key": "Core/Localizable.xcstrings|Get a concise version of the text",
   "source": "Get a concise version of the text",
   "note": "Description of the Summarize tool"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Get a free\nGemini key.",
+  "source": "Get a free\nGemini key.",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Good afternoon",
@@ -885,6 +1100,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Got a message you can't read well? Copy it and tap Translate on the keyboard. Which language should it be in?",
+  "source": "Got a message you can't read well? Copy it and tap Translate on the keyboard. Which language should it be in?",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Grammar",
   "source": "Grammar",
   "note": "Short AI tool name for Fix Grammar (keyboard quick strip)"
@@ -893,6 +1113,11 @@
   "key": "Core/Localizable.xcstrings|Greek",
   "source": "Greek",
   "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Have a ChatGPT key instead?",
+  "source": "Have a ChatGPT key instead?",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Have your own Gemini or ChatGPT key?",
@@ -960,6 +1185,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|How to get your free key",
+  "source": "How to get your free key",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Humanize",
   "source": "Humanize",
   "note": "AI tool name: make text sound written by a person"
@@ -980,6 +1210,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|If it asks for a project, pick the one it suggests or tap Create project.",
+  "source": "If it asks for a project, pick the one it suggests or tap Create project.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Import a file",
   "source": "Import a file",
   "note": ""
@@ -995,9 +1230,19 @@
   "note": "Shown while the Improve tool runs"
  },
  {
+  "key": "Core/Localizable.xcstrings|In %@",
+  "source": "In %@",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|In any app, tap and hold the 🌐 globe key and pick Key Brain.",
   "source": "In any app, tap and hold the 🌐 globe key and pick Key Brain.",
   "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|In simple words",
+  "source": "In simple words",
+  "note": "Header above a copied message rewritten in plain words (keyboard Simplify)"
  },
  {
   "key": "Core/Localizable.xcstrings|Included in your Pro plan",
@@ -1013,6 +1258,16 @@
   "key": "Core/Localizable.xcstrings|Indonesian",
   "source": "Indonesian",
   "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Intro",
+  "source": "Intro",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Introduce myself",
+  "source": "Introduce myself",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|It will be deleted from this device. You can add a key again anytime.",
@@ -1095,6 +1350,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Key Brain will use your key for every tool.",
+  "source": "Key Brain will use your key for every tool.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Key checked and saved. AI tools now use %@.",
   "source": "Key checked and saved. AI tools now use %@.",
   "note": ""
@@ -1135,6 +1395,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Kind",
+  "source": "Kind",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Korean",
   "source": "Korean",
   "note": "Language name in the Translate list"
@@ -1145,6 +1410,11 @@
   "note": "Settings section title"
  },
  {
+  "key": "Core/Localizable.xcstrings|Late",
+  "source": "Late",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Lavender",
   "source": "Lavender",
   "note": "Keyboard color theme name"
@@ -1153,6 +1423,16 @@
   "key": "Core/Localizable.xcstrings|Layout",
   "source": "Layout",
   "note": "Section title: keyboard layout options"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Leave",
+  "source": "Leave",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Leave request",
+  "source": "Leave request",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Legal",
@@ -1210,6 +1490,16 @@
   "note": "Short AI tool name for Make Longer (keyboard quick strip)"
  },
  {
+  "key": "Core/Localizable.xcstrings|Looks just like Apple's keyboard",
+  "source": "Looks just like Apple's keyboard",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Made with",
+  "source": "Made with",
+  "note": "Settings footer, before a red heart: Made with ♥ in Sri Lanka"
+ },
+ {
   "key": "Core/Localizable.xcstrings|Make AI-written text sound like a person wrote it.",
   "source": "Make AI-written text sound like a person wrote it.",
   "note": ""
@@ -1245,6 +1535,11 @@
   "note": "Shown while the Direct tone runs"
  },
  {
+  "key": "Core/Localizable.xcstrings|Making it flirty",
+  "source": "Making it flirty",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Making it formal",
   "source": "Making it formal",
   "note": "Shown while the Formal tone runs"
@@ -1265,6 +1560,11 @@
   "note": "Shown while the Relaxed tone runs"
  },
  {
+  "key": "Core/Localizable.xcstrings|Making it romantic",
+  "source": "Making it romantic",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Making it worried",
   "source": "Making it worried",
   "note": "Shown while the Worried tone runs"
@@ -1275,6 +1575,11 @@
   "note": "Language name in the Translate list"
  },
  {
+  "key": "Core/Localizable.xcstrings|Malayalam",
+  "source": "Malayalam",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Manage",
   "source": "Manage",
   "note": "Opens the App Store page for managing the subscription"
@@ -1282,6 +1587,11 @@
  {
   "key": "Core/Localizable.xcstrings|Manage your subscription",
   "source": "Manage your subscription",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Meet",
+  "source": "Meet",
   "note": ""
  },
  {
@@ -1345,6 +1655,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Nepali",
+  "source": "Nepali",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Network error: %@",
   "source": "Network error: %@",
   "note": "%@ is the system's description of the network error"
@@ -1388,6 +1703,11 @@
   "key": "Core/Localizable.xcstrings|No replies came back. Try again.",
   "source": "No replies came back. Try again.",
   "note": "The AI returned no reply suggestions"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|No requests in the last 7 days",
+  "source": "No requests in the last 7 days",
+  "note": "Shown on the empty token usage chart"
  },
  {
   "key": "Core/Localizable.xcstrings|No rush, but could we do our call on Friday instead?",
@@ -1445,6 +1765,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Objects",
+  "source": "Objects",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Off",
   "source": "Off",
   "note": "AI processing consent status"
@@ -1453,6 +1778,11 @@
   "key": "Core/Localizable.xcstrings|Offline demo",
   "source": "Offline demo",
   "note": "AI engine status: no AI server, sample answers only"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|On this iPhone",
+  "source": "On this iPhone",
+  "note": "AI keys screen: the usage counts only this device's requests"
  },
  {
   "key": "Core/Localizable.xcstrings|On your keyboard",
@@ -1485,6 +1815,16 @@
   "note": "Opens the page where the user creates an API key, e.g. Open Google AI Studio"
  },
  {
+  "key": "Core/Localizable.xcstrings|Open Google AI Studio",
+  "source": "Open Google AI Studio",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Open OpenAI usage",
+  "source": "Open OpenAI usage",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Open Settings",
   "source": "Open Settings",
   "note": ""
@@ -1513,6 +1853,16 @@
   "key": "Core/Localizable.xcstrings|Optional: type your idea, in any language",
   "source": "Optional: type your idea, in any language",
   "note": "Reply tab, step 2: optionally type what you want to say"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Our lowest price: %@",
+  "source": "Our lowest price: %@",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Our lowest-price plan",
+  "source": "Our lowest-price plan",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Own Key",
@@ -1550,8 +1900,28 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Paste a message you got, then get 3 ready replies",
+  "source": "Paste a message you got, then get 3 ready replies",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Paste it here",
   "source": "Paste it here",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste it in Key Brain",
+  "source": "Paste it in Key Brain",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste my key",
+  "source": "Paste my key",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Paste without asking",
+  "source": "Paste without asking",
   "note": ""
  },
  {
@@ -1567,6 +1937,11 @@
  {
   "key": "Core/Localizable.xcstrings|Pay once, keep forever",
   "source": "Pay once, keep forever",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|People",
+  "source": "People",
   "note": ""
  },
  {
@@ -1595,8 +1970,18 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Pick what you're writing",
+  "source": "Pick what you're writing",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Pick your\nquick tools.",
   "source": "Pick your\nquick tools.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Pick-up Line",
+  "source": "Pick-up Line",
   "note": ""
  },
  {
@@ -1670,6 +2055,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Read messages\nin your language.",
+  "source": "Read messages\nin your language.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Read the Gemini API terms",
   "source": "Read the Gemini API terms",
   "note": "Link to Google's Gemini API terms"
@@ -1685,8 +2075,23 @@
   "note": "Keyboard setup status: added with Full Access"
  },
  {
+  "key": "Core/Localizable.xcstrings|Received",
+  "source": "Received",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Recommended",
   "source": "Recommended",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Refund",
+  "source": "Refund",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Refund request",
+  "source": "Refund request",
   "note": ""
  },
  {
@@ -1765,6 +2170,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Requests",
+  "source": "Requests",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Restore",
   "source": "Restore",
   "note": "Restores earlier App Store purchases"
@@ -1800,8 +2210,23 @@
   "note": "Description of the To English tool"
  },
  {
+  "key": "Core/Localizable.xcstrings|Romantic",
+  "source": "Romantic",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Run Key Brain on your own Google Gemini key. It's free to start and takes about 2 minutes.",
+  "source": "Run Key Brain on your own Google Gemini key. It's free to start and takes about 2 minutes.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
   "source": "Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Running late",
+  "source": "Running late",
   "note": ""
  },
  {
@@ -1825,6 +2250,11 @@
   "note": "Badge on the yearly plan; argument is a percentage, e.g. 58%"
  },
  {
+  "key": "Core/Localizable.xcstrings|Save money",
+  "source": "Save money",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Saved key ending in %@",
   "source": "Saved key ending in %@",
   "note": ""
@@ -1835,6 +2265,16 @@
   "note": "Description of the Rephrase tool"
  },
  {
+  "key": "Core/Localizable.xcstrings|Say no",
+  "source": "Say no",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Say no politely",
+  "source": "Say no politely",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Search languages",
   "source": "Search languages",
   "note": ""
@@ -1843,6 +2283,11 @@
   "key": "Core/Localizable.xcstrings|Secure fields",
   "source": "Secure fields",
   "note": "Tip title: password and phone-number fields"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sent",
+  "source": "Sent",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Server error %lld.",
@@ -1885,13 +2330,33 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Shows the message you copied in plain, simple words",
+  "source": "Shows the message you copied in plain, simple words",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Shows the message you copied in your language",
+  "source": "Shows the message you copied in your language",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Sign in and add credit under Billing.",
   "source": "Sign in and add credit under Billing.",
   "note": "Billing is a section name on the OpenAI Platform website"
  },
  {
+  "key": "Core/Localizable.xcstrings|Sign in with your Google account, the one you use for Gmail or YouTube. It's free.",
+  "source": "Sign in with your Google account, the one you use for Gmail or YouTube. It's free.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Sign in with your Google account.",
   "source": "Sign in with your Google account.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sign in, then add at least $5 of credit under Billing. A ChatGPT Plus plan doesn't cover this.",
+  "source": "Sign in, then add at least $5 of credit under Billing. A ChatGPT Plus plan doesn't cover this.",
   "note": ""
  },
  {
@@ -1900,9 +2365,24 @@
   "note": "AI tool name"
  },
  {
+  "key": "Core/Localizable.xcstrings|Simplify copied message",
+  "source": "Simplify copied message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Simplify or Translate it to read it, or Suggest replies",
+  "source": "Simplify or Translate it to read it, or Suggest replies",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Simplifying",
   "source": "Simplifying",
   "note": "Shown while the Simplify tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Simplifying the message…",
+  "source": "Simplifying the message…",
+  "note": "Keyboard: shown while a copied message is being simplified"
  },
  {
   "key": "Core/Localizable.xcstrings|Singlish → English",
@@ -1925,6 +2405,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Smileys",
+  "source": "Smileys",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Social media posts",
   "source": "Social media posts",
   "note": ""
@@ -1933,6 +2418,16 @@
   "key": "Core/Localizable.xcstrings|Soft and light",
   "source": "Soft and light",
   "note": "Description of the Lavender keyboard theme"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Soft lavender keys",
+  "source": "Soft lavender keys",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sorry",
+  "source": "Sorry",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Sorry to ask, but would it be okay to move our call to Friday?",
@@ -1952,6 +2447,11 @@
  {
   "key": "Core/Localizable.xcstrings|Speech recognition is not available right now.",
   "source": "Speech recognition is not available right now.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Sri Lanka",
+  "source": "Sri Lanka",
   "note": ""
  },
  {
@@ -2010,6 +2510,11 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Suggest replies",
+  "source": "Suggest replies",
+  "note": "Main button in the keyboard's Reply tab"
+ },
+ {
   "key": "Core/Localizable.xcstrings|Suggest replies to the copied message",
   "source": "Suggest replies to the copied message",
   "note": ""
@@ -2065,6 +2570,16 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Tap Copy next to the new key. It starts with AIza.",
+  "source": "Tap Copy next to the new key. It starts with AIza.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Create API key",
+  "source": "Tap Create API key",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Tap Create API key and copy it.",
   "source": "Tap Create API key and copy it.",
   "note": "Create API key is the button name on Google AI Studio"
@@ -2075,13 +2590,38 @@
   "note": "Create new secret key is the button name on the OpenAI Platform website"
  },
  {
+  "key": "Core/Localizable.xcstrings|Tap Simplify or Translate to read it your way",
+  "source": "Tap Simplify or Translate to read it your way",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Simplify to read it in plain words",
+  "source": "Tap Simplify to read it in plain words",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap Simplify to read it in plain words, or Suggest replies",
+  "source": "Tap Simplify to read it in plain words, or Suggest replies",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Tap Suggest replies",
   "source": "Tap Suggest replies",
   "note": "Reply tab, step 3. 'Suggest replies' is the big button next to these steps: use the same words as that button"
  },
  {
+  "key": "Core/Localizable.xcstrings|Tap a tone to rewrite",
+  "source": "Tap a tone to rewrite",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Tap a tool to rewrite",
   "source": "Tap a tool to rewrite",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tap here, then switch to Key Brain",
+  "source": "Tap here, then switch to Key Brain",
   "note": ""
  },
  {
@@ -2135,6 +2675,16 @@
   "note": "Language name in the Translate list"
  },
  {
+  "key": "Core/Localizable.xcstrings|Thank you",
+  "source": "Thank you",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Thanks",
+  "source": "Thanks",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Thanks for supporting Key Brain. Every tool is unlocked.",
   "source": "Thanks for supporting Key Brain. Every tool is unlocked.",
   "note": ""
@@ -2165,9 +2715,19 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|The first time, Google asks you to agree to its terms. Tick the box and continue.",
+  "source": "The first time, Google asks you to agree to its terms. Tick the box and continue.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|The key couldn't be saved on this device (%lld). Try again.",
   "source": "The key couldn't be saved on this device (%lld). Try again.",
   "note": "The number is a Keychain error code"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|The keyboard forgets the words it learned from your typing. They're only on this iPhone.",
+  "source": "The keyboard forgets the words it learned from your typing. They're only on this iPhone.",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|The server returned an unexpected response.",
@@ -2205,6 +2765,11 @@
   "note": "First %@ is Gemini or ChatGPT; second %@ is Google AI Studio or OpenAI Platform"
  },
  {
+  "key": "Core/Localizable.xcstrings|This month",
+  "source": "This month",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|This tone goes first on your keyboard. The others are always one tap away.",
   "source": "This tone goes first on your keyboard. The others are always one tap away.",
   "note": ""
@@ -2223,6 +2788,26 @@
   "key": "Core/Localizable.xcstrings|To English",
   "source": "To English",
   "note": "AI tool name: convert text typed in another language or in English letters into English"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Today",
+  "source": "Today",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Token usage",
+  "source": "Token usage",
+  "note": "AI keys screen: tokens used with the user's own key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tokens",
+  "source": "Tokens",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Tokens per day, last 7 days",
+  "source": "Tokens per day, last 7 days",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Tone",
@@ -2245,6 +2830,16 @@
   "note": "AI tool name"
  },
  {
+  "key": "Core/Localizable.xcstrings|Translate copied message",
+  "source": "Translate copied message",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translate into",
+  "source": "Translate into",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Translate to",
   "source": "Translate to",
   "note": ""
@@ -2258,6 +2853,16 @@
   "key": "Core/Localizable.xcstrings|Translating",
   "source": "Translating",
   "note": "Shown while the Translate tool runs"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Translating needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
+  "source": "Translating needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Travel & Places",
+  "source": "Travel & Places",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Try again",
@@ -2300,9 +2905,29 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Type a few words, then pick one",
+  "source": "Type a few words, then pick one",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type a few words, then pick what you're writing.",
+  "source": "Type a few words, then pick what you're writing.",
+  "note": "Placeholder in the keyboard's Write tab when the text field is empty"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type in your language, tap Return to turn it into English, then send.",
+  "source": "Type in your language, tap Return to turn it into English, then send.",
+  "note": "Explains the English on Return switch in Settings"
+ },
+ {
   "key": "Core/Localizable.xcstrings|Type something first, then pick a tool.",
   "source": "Type something first, then pick a tool.",
   "note": "Keyboard error: an AI tool was tapped while the text field is empty"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Type something, then tap a tone to rewrite it.",
+  "source": "Type something, then tap a tone to rewrite it.",
+  "note": "Placeholder in the keyboard's AI panel (Tone tab) when the text field is empty"
  },
  {
   "key": "Core/Localizable.xcstrings|Type something, then tap a tool to rewrite it.",
@@ -2323,6 +2948,11 @@
   "key": "Core/Localizable.xcstrings|Ukrainian",
   "source": "Ukrainian",
   "note": "Language name in the Translate list"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Understand a message",
+  "source": "Understand a message",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Undo",
@@ -2452,7 +3082,7 @@
  {
   "key": "Core/Localizable.xcstrings|Working on it…",
   "source": "Working on it…",
-  "note": "Onboarding demo: the AI is converting the message"
+  "note": "Keyboard: shown while a copied message is being simplified or translated\nOnboarding demo: the AI is converting the message"
  },
  {
   "key": "Core/Localizable.xcstrings|Works in every app",
@@ -2480,8 +3110,28 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Write for a situation",
+  "source": "Write for a situation",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Write or paste your text…",
   "source": "Write or paste your text…",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Writes the whole message from what you typed",
+  "source": "Writes the whole message from what you typed",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Writing a pick-up line",
+  "source": "Writing a pick-up line",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Writing a whole message needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
+  "source": "Writing a whole message needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
   "note": ""
  },
  {
@@ -2495,9 +3145,19 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|Writing your message",
+  "source": "Writing your message",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Yearly",
   "source": "Yearly",
   "note": "Plan name"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|You can also do this later in Settings.",
+  "source": "You can also do this later in Settings.",
+  "note": "Onboarding, free Gemini key step: it can be set up later"
  },
  {
   "key": "Core/Localizable.xcstrings|You can change this anytime in Settings. Without it, AI tools that need the service stay off.",
@@ -2577,7 +3237,7 @@
  {
   "key": "Core/Localizable.xcstrings|Your idea: “%@”",
   "source": "Your idea: “%@”",
-  "note": "Reply tab, step 2 once something is typed; the value is the user's typed text. Use your language's quotation marks"
+  "note": "Keyboard Write tab: the text the message will be written from. Use your language's quotation marks"
  },
  {
   "key": "Core/Localizable.xcstrings|Your key can't use %@.",
@@ -2600,8 +3260,18 @@
   "note": "Onboarding page 4 label above the title"
  },
  {
+  "key": "Core/Localizable.xcstrings|Your keyboard, language, privacy and AI keys.",
+  "source": "Your keyboard, language, privacy and AI keys.",
+  "note": ""
+ },
+ {
   "key": "Core/Localizable.xcstrings|Your keys",
   "source": "Your keys",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your language, even typed in English letters, to English",
+  "source": "Your language, even typed in English letters, to English",
   "note": ""
  },
  {
@@ -2663,6 +3333,11 @@
   "key": "Core/Localizable.xcstrings|Your text changed, so nothing was replaced. Try again.",
   "source": "Your text changed, so nothing was replaced. Try again.",
   "note": "Keyboard error: the text was edited while an AI tool was running"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|Your text goes straight to Google, not through Key Brain",
+  "source": "Your text goes straight to Google, not through Key Brain",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|Your text is used only to create your result. It isn't stored and isn't used to train AI models.",
@@ -2730,6 +3405,16 @@
   "note": ""
  },
  {
+  "key": "Core/Localizable.xcstrings|iOS asks before Key Brain reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
+  "source": "iOS asks before Key Brain reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
+  "note": "Paste from Other Apps and Allow are the names of the iOS setting and option for this app"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|in",
+  "source": "in",
+  "note": "Settings footer: Made with ♥ in [Sri Lanka flag]"
+ },
+ {
   "key": "Core/Localizable.xcstrings|in use",
   "source": "in use",
   "note": "Accessibility status of an AI provider's key"
@@ -2743,6 +3428,11 @@
   "key": "Core/Localizable.xcstrings|key saved",
   "source": "key saved",
   "note": "Accessibility status of an AI provider's key"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|love",
+  "source": "love",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|next",
@@ -2773,6 +3463,11 @@
   "key": "Core/Localizable.xcstrings|per period",
   "source": "per period",
   "note": "Billing period under the Own Key plan's price"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|per request",
+  "source": "per request",
+  "note": ""
  },
  {
   "key": "Core/Localizable.xcstrings|per week",
@@ -2808,5 +3503,20 @@
   "key": "Core/Localizable.xcstrings|space",
   "source": "space",
   "note": "Caption on the space bar (like the iOS keyboard)"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|this month",
+  "source": "this month",
+  "note": "After the month's token total, e.g. 8.1K this month"
+ },
+ {
+  "key": "Core/Localizable.xcstrings|tokens",
+  "source": "tokens",
+  "note": ""
+ },
+ {
+  "key": "Core/Localizable.xcstrings|tokens · %lld requests",
+  "source": "tokens · %lld requests",
+  "note": "Under a token count, e.g. tokens · 12 requests"
  }
 ]

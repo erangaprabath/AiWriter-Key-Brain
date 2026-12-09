@@ -54,7 +54,8 @@ struct SettingsView: View {
                             onOpenQuickTools: { showQuickTools = true },
                             onPasteHelp: { showPasteHelp = true },
                             onClearLearned: { confirmsClearLearned = true },
-                            onTranslateLanguage: { showTranslateLanguages = true }
+                            onTranslateLanguage: { showTranslateLanguages = true },
+                            onConvertsOnReturn: viewModel.setConvertsOnReturn
                         )
                         .sheet(isPresented: $showTranslateLanguages) {
                             TranslateLanguagePicker(selected: viewModel.translateLanguage) { language in

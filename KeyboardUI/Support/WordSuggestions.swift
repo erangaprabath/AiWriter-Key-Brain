@@ -47,13 +47,29 @@ final class WordSuggestions {
     func misspellings(in sentence: String, isKnown: (String) -> Bool) -> (count: Int, words: Int) {
         let words = sentence.split { !$0.isLetter && $0 != "'" }.map(String.init)
         var count = 0
-        for word in words where word.count > 1 && !isKnown(word) {
+        for word in words where word.count > 1 && !isKnown(word) && !Self.isChatShortForm(word) {
             let range = NSRange(location: 0, length: (word as NSString).length)
             let miss = checker.rangeOfMisspelledWord(in: word, range: range, startingAt: 0, wrap: false, language: language)
             if miss.location != NSNotFound { count += 1 }
         }
         return (count, words.count)
     }
+
+    /// How people text ("btw", "lol", "im"): not spelling mistakes, so the
+    /// "Fix" hint doesn't offer to turn a chat into formal English.
+    static func isChatShortForm(_ word: String) -> Bool {
+        let word = word.lowercased()
+        return chatShortForms.contains(word) || word.wholeMatch(of: /(ha){2,}h?|(he){2,}|l+o+l+|lmf?a+o+/) != nil
+    }
+
+    private static let chatShortForms: Set<String> = [
+        "btw", "lol", "lmao", "rofl", "tbh", "ngl", "idk", "idc", "rn", "omg", "wdym", "wyd", "hbu", "wbu",
+        "tmrw", "tmr", "pls", "plz", "thx", "ty", "tysm", "np", "imo", "imho", "fr", "bc", "cuz", "coz",
+        "nvm", "jk", "brb", "ttyl", "gtg", "g2g", "lmk", "smh", "irl", "dm", "fyi", "asap", "ikr", "ily",
+        "u", "ur", "r", "ya", "yea", "ye", "yh", "nah", "k", "kk", "ok", "okk", "gonna", "wanna", "gotta",
+        "im", "ive", "dont", "cant", "didnt", "doesnt", "isnt", "wasnt", "thats", "whats", "youre", "theyre",
+        "ill", "id", "hes", "shes", "lets", "sry", "srry", "bday", "gn", "gm", "hru", "wassup", "sup",
+    ]
 
     /// `spellingFixes: false` gives completions only (for romanized typing).
     func suggestions(for word: String, spellingFixes: Bool = true) -> [String] {

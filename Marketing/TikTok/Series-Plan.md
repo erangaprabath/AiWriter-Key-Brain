@@ -133,6 +133,28 @@ Two kinds of episode, mixed through the series:
 - **End:** "Be proud of that. Part 2 of the series → follow."
 - **Caption:** `For every bilingual brain out there 💜 #TranslatedInMyHead`
 
+### 11. Big words from the boss ✅ made (fix episode)
+`Episodes/ep11-big-words-from-the-boss.mp4` · 25.6 s · cover: `Episodes/ep11-cover.png`
+
+- **Hook:** "POV 😵: Your boss sends a message full of big words."
+- **Beats:**
+  1. **Wait… what? 🤔:** the manager writes "Pursuant to our discussion, kindly expedite the deliverables and revert at the earliest."
+  2. **Copy it. Tap Simplify 👇:** the keyboard offers Reply · Simplify · Translate. Tap Simplify: "In simple words: Please finish the work quickly and reply to me soon." "Oh. That's all? 😅"
+  3. **Reply in Singlish 👇:** type `hari, mama ada iwara karala kiyannam`.
+  4. **Tap ✦ To English:** it becomes "Sure, I'll finish it today and let you know." "Perfect English ✨"
+  5. **Send:** "Understood + replied ⚡"
+- **End:** "Read it simple. Reply in your language. Send perfect English." Then Key Brain, AI keyboard for iPhone.
+- **Before posting:** check that Simplify and To English give this output in the live app (Simplify uses Key Brain AI's Summarize until the server has its own Simplify).
+- **Caption:** `When the boss says "revert at the earliest" 😵‍💫 Copy it → Simplify → reply in Singlish → perfect English ✨ #TranslatedInMyHead #officelife #corporatejargon #singlish #srilanka`
+
+- **Other languages** (renderer ids `11-ja`, `11-es`, `11-fr`, `11-ar`): `Episodes/ep11-big-words-from-the-boss-<lang>.mp4`, cover `Episodes/ep11-cover-<lang>.png`. Captions, the typed reply and the keyboard's labels are in that language (the labels are the app's own translations). The boss's message and the English results stay English in every version.
+  - Typed replies: ja `hai, kyou owarasete renraku shimasu` (romaji) · es `claro, lo termino hoy y le aviso` · fr `d'accord, je le finis aujourd'hui et je vous préviens` · ar `akeed, bkhalleha elyom w bakhabrak` (Arabizi).
+  - Have a native speaker check the captions before posting, and run each reply through the live app first.
+  - **Caption ja:** `上司の「難しい英語」、もう怖くない 😵‍💫 コピー →「やさしく」→ ローマ字で返信 → 完璧な英語 ✨ #英語 #ビジネス英語 #英語が苦手 #外資系 #キーボード`
+  - **Caption es:** `Cuando tu jefe escribe "revert at the earliest" 😵‍💫 Cópialo → Simplificar → responde en español → inglés perfecto ✨ #inglés #aprenderingles #trabajo #oficina #iphone`
+  - **Caption fr:** `Quand ton boss écrit "revert at the earliest" 😵‍💫 Copie → Simplifier → réponds en français → anglais parfait ✨ #anglais #apprendrelanglais #boulot #bureau #iphone`
+  - **Caption ar:** `لما مديرك يكتب "revert at the earliest" 😵‍💫 انسخ ← تبسيط ← رد بالعربيزي ← إنجليزية مثالية ✨ #انجليزي #تعلم_الانجليزية #وظيفة #عمل #ايفون`
+
 ---
 
 ## Facts used on screen (always show the source)

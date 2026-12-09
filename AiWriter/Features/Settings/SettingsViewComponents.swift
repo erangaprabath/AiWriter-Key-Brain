@@ -108,6 +108,41 @@ struct SettingsRow: View {
     }
 }
 
+/// A settings row with a switch.
+struct SettingsToggleRow: View {
+    let icon: String
+    let title: String
+    var subtitle: String? = nil
+    let isOn: Bool
+    let onChange: (Bool) -> Void
+
+    var body: some View {
+        Toggle(isOn: Binding(get: { isOn }, set: onChange)) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(width: 32, height: 32)
+                    .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.body)
+                        .foregroundStyle(Theme.textPrimary)
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                }
+            }
+        }
+        .tint(Theme.accent)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: 56)
+    }
+}
+
 private struct SettingsRowButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -132,6 +167,7 @@ struct SettingsKeyboardSectionView: View {
     var onPasteHelp: () -> Void = {}
     var onClearLearned: () -> Void = {}
     var onTranslateLanguage: () -> Void = {}
+    var onConvertsOnReturn: (Bool) -> Void = { _ in }
 
     var body: some View {
         switch state {
@@ -143,7 +179,8 @@ struct SettingsKeyboardSectionView: View {
                                      onOpenAppearance: onOpenAppearance,
                                      onOpenQuickTools: onOpenQuickTools, onPasteHelp: onPasteHelp,
                                      onClearLearned: onClearLearned,
-                                     onTranslateLanguage: onTranslateLanguage)
+                                     onTranslateLanguage: onTranslateLanguage,
+                                     onConvertsOnReturn: onConvertsOnReturn)
         case .failure(let error):
             SettingsKeyboardFailureView(error: error, onOpenGuide: onOpenGuide)
         }
@@ -165,6 +202,7 @@ private struct SettingsKeyboardDataView: View {
     var onPasteHelp: () -> Void = {}
     var onClearLearned: () -> Void = {}
     var onTranslateLanguage: () -> Void = {}
+    var onConvertsOnReturn: (Bool) -> Void = { _ in }
 
     private var statusText: String {
         if keyboard.status.isComplete { return String(localized: "Ready", comment: "Keyboard setup status: added with Full Access") }
@@ -188,6 +226,11 @@ private struct SettingsKeyboardDataView: View {
         SettingsRow(icon: "character.bubble",
                     title: String(localized: "Translate into", comment: "Onboarding summary and Settings row: the language copied messages are translated into"),
                     value: keyboard.translateLanguage.displayName, trailing: .chevron, action: onTranslateLanguage)
+        SettingsDivider()
+        SettingsToggleRow(icon: "return",
+                          title: String(localized: "English on Return", comment: "Settings switch: the keyboard's Return key turns a message typed in your language into English"),
+                          subtitle: String(localized: "Type in your language, tap Return to turn it into English, then send.", comment: "Explains the English on Return switch in Settings"),
+                          isOn: keyboard.convertsOnReturn, onChange: onConvertsOnReturn)
         SettingsDivider()
         SettingsRow(icon: "doc.on.clipboard",
                     title: String(localized: "Paste without asking", comment: "Settings row: stop iOS's Allow Paste question for Key Brain"),

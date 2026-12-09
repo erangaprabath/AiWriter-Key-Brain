@@ -32,6 +32,7 @@ final class AppSettingsStore: @unchecked Sendable {
         static let learnedWordsReset = "keyboard.learnedWordsReset"
         static let appLanguage = "appLanguage"
         static let userProfile = "userProfile"
+        static let convertsOnReturn = "keyboard.convertsOnReturn"
         static func ownKeyModel(_ provider: AIProvider) -> String { "ownKey.model.\(provider.rawValue)" }
         static func ownKeyModels(_ provider: AIProvider) -> String { "ownKey.models.\(provider.rawValue)" }
         static func ownKeyBadModels(_ provider: AIProvider) -> String { "ownKey.badModels.\(provider.rawValue)" }
@@ -71,6 +72,14 @@ final class AppSettingsStore: @unchecked Sendable {
     /// Whether the user has an active Pro entitlement. Written by the app
     /// (from RevenueCat) and read by the keyboard extension, which can't run
     /// purchases itself.
+    /// Return on a message typed in another language (Singlish, Hinglish…)
+    /// turns it into English first; Return again sends or starts a new line.
+    /// On unless turned off in Settings.
+    var convertsOnReturn: Bool {
+        get { defaults.object(forKey: Key.convertsOnReturn) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.convertsOnReturn) }
+    }
+
     var isPro: Bool {
         get { defaults.bool(forKey: Key.isPro) }
         set { defaults.set(newValue, forKey: Key.isPro) }

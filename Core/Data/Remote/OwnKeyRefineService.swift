@@ -38,14 +38,49 @@ struct OwnKeyRefineService: AIRefineService {
         let source = source ?? settings.userProfile.typing.flatMap(Self.typingHint)
         let instructions = RefinePrompts.instructions(for: mode, targetLanguage: targetLanguage, source: source)
         let result = try await run(provider, text: trimmed, instructions: instructions)
+        return Self.matchingEnding(try await translatedAgainIfNeeded(result, mode: mode, provider: provider,
+                                                                     text: trimmed, instructions: instructions),
+                                   input: trimmed, mode: mode)
+    }
 
+    private func translatedAgainIfNeeded(_ result: String, mode: RefineMode, provider: AIProvider,
+                                         text trimmed: String, instructions: String) async throws -> String {
         // "To English" must translate. Same words back usually means romanized
         // words (e.g. "mata heta enna bae") were only respelled: ask once more.
         // (Religious phrases such as "Allahu Akbar" are meant to stay as typed.)
-        if mode == .transliterate, Self.sameWords(result, trimmed) {
-            return try await run(provider, text: trimmed, instructions: instructions + RefinePrompts.translateAgainNote)
-        }
-        return result
+        // Words left in Sinhala, Chinese… ("මං just got home"): same, ask once more,
+        // then drop a stray word or two if the model still leaves them.
+        guard mode == .transliterate,
+              Self.sameWords(result, trimmed) || Self.hasOtherScript(result) else { return result }
+        let again = try await run(provider, text: trimmed, instructions: instructions + RefinePrompts.translateAgainNote)
+        return Self.droppingStrayScriptWords(again)
+    }
+
+    /// Letters outside the Latin script (Sinhala, Tamil, Chinese, Arabic…).
+    static func isOtherScript(_ scalar: Unicode.Scalar) -> Bool {
+        scalar.properties.isAlphabetic && scalar.value > 0x024F && !(0x1E00...0x1EFF).contains(scalar.value)
+    }
+
+    static func hasOtherScript(_ text: String) -> Bool {
+        text.unicodeScalars.contains(where: isOtherScript)
+    }
+
+    /// "මං just got home" → "just got home": only when one or two words are
+    /// left in another script and the rest is a real English sentence.
+    static func droppingStrayScriptWords(_ text: String) -> String {
+        let words = text.split(separator: " ", omittingEmptySubsequences: false)
+        let stray = words.filter { $0.unicodeScalars.contains(where: isOtherScript) }
+        guard !stray.isEmpty, stray.count <= 2, words.count - stray.count >= 2 else { return text }
+        return words.filter { !$0.unicodeScalars.contains(where: isOtherScript) }.joined(separator: " ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    /// Texters don't end a message with a full stop. When the writer didn't,
+    /// a one-line casual result doesn't either ("can't make it tmrw bro.").
+    static func matchingEnding(_ result: String, input: String, mode: RefineMode) -> String {
+        guard RefinePrompts.usesChatStyle(mode), !input.hasSuffix("."), !result.contains("\n"),
+              result.hasSuffix("."), !result.hasSuffix(".."), result.count <= 160 else { return result }
+        return String(result.dropLast())
     }
 
     /// Letters only, lowercased: "Allahu Akbar!" and "allahu akbar" match.
@@ -178,7 +213,20 @@ struct OwnKeyRefineService: AIRefineService {
             }
             break
         }
-        return text
+        return removingDashes(text, input: input)
+    }
+
+    /// Em dashes (and spaced en dashes) are the clearest sign of AI-written
+    /// text, and models still use them when told not to. Turns them into a
+    /// comma, unless the user wrote one themselves. Number ranges ("2–3") stay.
+    static func removingDashes(_ text: String, input: String) -> String {
+        guard !input.contains("—"), !input.contains(" – ") else { return text }
+        var result = text.replacingOccurrences(of: #"\s*—\s*"#, with: ", ", options: .regularExpression)
+        result = result.replacingOccurrences(of: #"\s+–\s+"#, with: ", ", options: .regularExpression)
+        // ", ." / ", ," / ", " at a line end left by a dash next to punctuation.
+        result = result.replacingOccurrences(of: #", ([.,!?;:])"#, with: "$1", options: .regularExpression)
+        result = result.replacingOccurrences(of: #",[ \t]*$"#, with: "", options: [.regularExpression])
+        return result
     }
 
     /// The request body. `lowEffort` asks the model to think less, which keeps

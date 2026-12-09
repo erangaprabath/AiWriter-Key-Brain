@@ -67,7 +67,7 @@ enum Marketing {
             "switch": HeadlineCopy(line1: "Switch AI", prefix: "in ", highlight: "one tap",
                                    subtitle: "Key Brain AI, Gemini or ChatGPT, right from the keyboard"),
             "tones": HeadlineCopy(line1: "Sound exactly", highlight: "how you mean",
-                                  subtitle: "8 tones, from formal to friendly"),
+                                  subtitle: "11 tones, from formal to romantic"),
             "tools": HeadlineCopy(line1: "Every writing tool", prefix: "in ", highlight: "one place",
                                   subtitle: "Improve, rephrase, summarize and more"),
             "humanize": HeadlineCopy(line1: "Make AI text", prefix: "sound ", highlight: "human",
@@ -89,13 +89,35 @@ enum Marketing {
             "switch": HeadlineCopy(line1: "AIの切り替えも", highlight: "ワンタップ",
                                    subtitle: "Key Brain AI、Gemini、ChatGPTをキーボードからすぐに"),
             "tones": HeadlineCopy(line1: "伝えたい", highlight: "ニュアンス", suffix: "で",
-                                  subtitle: "フォーマルからフレンドリーまで、8つのトーン"),
+                                  subtitle: "フォーマルからロマンチックまで、11のトーン"),
             "tools": HeadlineCopy(line1: "書くためのツールが", highlight: "ひとつに",
                                   subtitle: "改善、言い換え、要約などがそろっています"),
             "humanize": HeadlineCopy(line1: "AIっぽい文章を", highlight: "人間らしく",
                                      subtitle: "自然なリズムと、ふだんの言葉で"),
             "setup": HeadlineCopy(line1: "設定は", highlight: "数秒", suffix: "で完了",
                                   subtitle: "あとは、文字を入力するすべてのアプリで使えます"),
+        ],
+        "ar": [
+            "hero": HeadlineCopy(line1: "اكتب بلغتك.", prefix: "وأرسل ", highlight: "إنجليزية مثالية",
+                                 subtitle: "لوحة مفاتيح بالذكاء الاصطناعي تحوّل طريقتك في الكتابة إلى إنجليزية واضحة"),
+            "languages": HeadlineCopy(line1: "تعمل بطريقتك", highlight: "الحقيقية في الكتابة",
+                                      subtitle: "اكتب لغتك بحروف إنجليزية، واحصل على إنجليزية طبيعية."),
+            "onetap": HeadlineCopy(line1: "صحّح أي رسالة", highlight: "بلمسة واحدة",
+                                   subtitle: "إعادة كتابة في مكانها، مع تراجع بلمسة واحدة"),
+            "replies": HeadlineCopy(line1: "ردّ", highlight: "بإنجليزية مثالية",
+                                    subtitle: "انسخ الرسالة، واضغط «رد»، واختر ردًا جاهزًا"),
+            "ownkey": HeadlineCopy(line1: "استخدم مفتاحك", highlight: "للذكاء الاصطناعي",
+                                   subtitle: "أضف مفتاح Google Gemini أو ChatGPT واختر النموذج"),
+            "switch": HeadlineCopy(line1: "بدّل الذكاء الاصطناعي", highlight: "بلمسة واحدة",
+                                   subtitle: "Key Brain AI أو Gemini أو ChatGPT من لوحة المفاتيح مباشرة"),
+            "tones": HeadlineCopy(line1: "تكلّم", highlight: "بالنبرة التي تريدها",
+                                  subtitle: "11 نبرة، من الرسمية إلى الرومانسية"),
+            "tools": HeadlineCopy(line1: "كل أدوات الكتابة", highlight: "في مكان واحد",
+                                  subtitle: "تحسين وإعادة صياغة وتلخيص والمزيد"),
+            "humanize": HeadlineCopy(line1: "اجعل نص الذكاء الاصطناعي", highlight: "بشريًا",
+                                     subtitle: "إيقاع طبيعي وكلمات يومية"),
+            "setup": HeadlineCopy(line1: "الإعداد في", highlight: "ثوانٍ",
+                                  subtitle: "ثم استخدمه في كل تطبيق تكتب فيه"),
         ],
     ]
 
@@ -130,12 +152,40 @@ enum Marketing {
             "Replace": "置き換え",
             "Your key stays on your iPhone, in the Keychain.": "キーはiPhoneのキーチェーンにだけ保存されます。",
         ],
+        "ar": [
+            "You type": "ما تكتبه",
+            "Perfect English": "إنجليزية مثالية",
+            "9+ languages": "أكثر من 9 لغات",
+            "and many more": "وغيرها الكثير",
+            "Before": "قبل",
+            "After": "بعد",
+            "Undo anytime": "تراجع في أي وقت",
+            "3 replies, 1 tap": "3 ردود بلمسة واحدة",
+            "Any chat app": "أي تطبيق دردشة",
+            "Stays on your iPhone": "يبقى على الـ iPhone",
+            "You wrote": "ما كتبته",
+            "Sounds like AI": "يبدو كذكاء اصطناعي",
+            "Sounds like you": "يبدو مثلك",
+            "Everyday words": "كلمات يومية",
+            "Same meaning": "المعنى نفسه",
+            "Add the keyboard": "أضف لوحة المفاتيح",
+            "Tap 🌐 and type": "اضغط 🌐 واكتب",
+            "AI TOOLS USE": "أدوات الذكاء الاصطناعي تستخدم",
+            "CHOOSE A MODEL": "اختر النموذج",
+            "API KEY": "مفتاح API",
+            "Fastest": "الأسرع",
+            "Best writing": "الأفضل كتابةً",
+            "Checked and working": "تم التحقق ويعمل",
+            "Replace": "استبدال",
+            "Your key stays on your iPhone, in the Keychain.": "يبقى مفتاحك على الـ iPhone في سلسلة المفاتيح.",
+        ],
     ]
 
     /// What the hero's "You type" card shows: how people of this language type.
     static var heroTyped: String {
         switch PosterLanguage.code {
         case "ja": return "明日は会社に行けないから、会議はオンラインにしよう"
+        case "ar": return "bokra ma a2dar aji el maktab, nkhalli el meeting online?"
         default: return "mata heta office enna bæ, meeting eka online karamu"
         }
     }

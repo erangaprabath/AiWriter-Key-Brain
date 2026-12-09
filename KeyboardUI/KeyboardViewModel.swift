@@ -268,6 +268,10 @@ final class KeyboardViewModel: ObservableObject {
     private var lastCopyCheck = Date.distantPast
     private var lastShiftTap: Date = .distantPast
     private var lastKeyWasSpace = false
+    /// Return leaves this text as it is: the English that Return just made,
+    /// the original after Undo, or text that failed to convert. So the second
+    /// Return always sends (or starts a new line).
+    private var returnKeepsText: String?
 
     /// Defaults are resolved here (on the main actor), not in the signature.
     init(editor: ProxyTextEditor, service: AIRefineService? = nil, enforcesSubscription: Bool = true,
@@ -406,6 +410,11 @@ final class KeyboardViewModel: ObservableObject {
     // MARK: - Typing
 
     func tap(_ kind: KeyKind) {
+        if case .returnKey = kind, viewState.runningMode == .transliterate { return }   // converting already
+        if case .returnKey = kind, convertsOnReturn() {
+            convertOnReturn()
+            return
+        }
         clearFinishedStatus()
         if endsWord(kind) { learnCurrentWord() }
         // Typing on hides the mistake hint; it's checked again at the next sentence end.
@@ -449,6 +458,45 @@ final class KeyboardViewModel: ObservableObject {
             updateAutoShift()
         }
         updateSuggestions()
+    }
+
+    // MARK: - English on Return
+
+    /// Return turns a message typed in their own language into English, so
+    /// there's no tool to open: type, Return, check it, send. Only in
+    /// chat-like fields (Return or Send, not Search or Go), when most of the
+    /// message isn't English. (Not tied to the onboarding typing language:
+    /// people who skipped it, or picked English, type Singlish too.)
+    private func convertsOnReturn() -> Bool {
+        guard switchesEngines, viewState.style == .typingAndAI, viewState.aiLock == nil,
+              ["return", "send"].contains(viewState.returnKeyTitle),
+              AppSettingsStore.shared.convertsOnReturn else { return false }
+        let message = editor.contextBeforeInput
+        guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              message != returnKeepsText, message != viewState.applied?.output else { return false }
+        if Self.isMostlyOtherScript(message) { return true }
+        // Learned words are left out: they include the user's own romanized words.
+        let check = wordSuggestions.misspellings(in: message) { _ in false }
+        return check.words > 0 && check.count * 2 > check.words
+    }
+
+    /// Most letters aren't Latin: typed in its own script (中文, 日本語,
+    /// العربية, हिन्दी, සිංහල…). The English spell check can't judge these:
+    /// Chinese and Japanese have no spaces, so a sentence is one "word".
+    static func isMostlyOtherScript(_ text: String) -> Bool {
+        var latin = 0, other = 0
+        for scalar in text.unicodeScalars where scalar.properties.isAlphabetic {
+            if scalar.value <= 0x024F || (0x1E00...0x1EFF).contains(scalar.value) { latin += 1 } else { other += 1 }
+        }
+        return other > latin
+    }
+
+    private func convertOnReturn() {
+        let message = editor.contextBeforeInput
+        returnKeepsText = message   // if it fails, the next Return sends it as typed
+        run(.transliterate, targetLanguage: nil, title: RefineMode.transliterate.title) { [weak self] output in
+            self?.returnKeepsText = output
+        }
     }
 
     // MARK: - Suggestions and cursor
@@ -928,7 +976,8 @@ final class KeyboardViewModel: ObservableObject {
         run(.compose, targetLanguage: situation.rawValue, title: situation.title)
     }
 
-    private func run(_ mode: RefineMode, targetLanguage: String?, title: String) {
+    private func run(_ mode: RefineMode, targetLanguage: String?, title: String,
+                     onApplied: ((String) -> Void)? = nil) {
         if let lock = viewState.aiLock {
             setFailure(lock)
             return
@@ -959,6 +1008,7 @@ final class KeyboardViewModel: ObservableObject {
                 refreshContext()
                 updateAutoShift()
                 let applied = KeyboardApplied(title: title, original: input, output: output)
+                onApplied?(output)
                 withAnimation(.easeOut(duration: 0.2)) { self.viewState.action = .data(.applied(applied)) }
                 autoClear(after: 6, ifStill: applied.id)
             } catch is CancellationError {
@@ -975,6 +1025,7 @@ final class KeyboardViewModel: ObservableObject {
         guard let applied = viewState.applied else { return }
         if editor.contextBeforeInput == applied.output {
             editor.replaceContextBefore(with: applied.original)
+            returnKeepsText = applied.original   // they want it as typed
         }
         refreshContext()
         updateAutoShift()

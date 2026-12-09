@@ -30,7 +30,7 @@ struct TonesPoster: View {
         (.friendly, "Hey! Would Friday work better for our call? Totally fine either way."),
         (.confident, "Let's move our call to Friday. That works best for me."),
         (.casual, "Can we push the call to Friday?"),
-        (.positive, "Friday could work even better for our call. Shall we move it?")
+        (.romantic, "Could we move our call to Friday? I can't wait to hear your voice.")
     ]
 
     var body: some View {

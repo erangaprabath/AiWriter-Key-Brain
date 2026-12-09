@@ -11,6 +11,7 @@
 //    /tmp/tiktok-render video   <episode> <out.mp4>
 //    /tmp/tiktok-render preview <episode> <out-folder> 1.0 4.5 …   (PNG stills at those seconds)
 //    /tmp/tiktok-render cover   <episode> <out.png> <seconds>
+//    /tmp/tiktok-render slides  boss-en <out-folder>                (photo slideshow PNGs; also quiz-en …)
 //
 
 import Foundation
@@ -18,10 +19,24 @@ import Foundation
 let episodes: [String: Episode] = [
     "1": Episode01.episode,
     "2": Episode02.episode
-]
+].merging(Episode11.all) { first, _ in first }   // "11", "11-ja", "11-es", "11-fr", "11-ar"
 
 MainActor.assumeIsolated {
     let args = CommandLine.arguments
+    // Photo slideshows: render slides <id> <folder>
+    if args.count >= 4, args[1] == "slides" {
+        guard let slides = Slides.slides(for: args[2]) ?? SlidesQuiz.slides(for: args[2]) ?? SlidesPain.slides(for: args[2]) ?? SlidesPhoto.slides(for: args[2]) ?? SlidesStuck.slides(for: args[2]) else { print("unknown slideshow \(args[2])"); exit(1) }
+        let folder = URL(fileURLWithPath: args[3])
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            for (index, slide) in slides.enumerated() {
+                guard let image = renderImage(slide.frame(width: Canvas.width, height: Canvas.height)) else { continue }
+                try writePNG(image, to: folder.appendingPathComponent(String(format: "%02d.png", index + 1)))
+            }
+            print("Wrote \(slides.count) slides to \(folder.path)")
+            exit(0)
+        } catch { print("Failed: \(error)"); exit(1) }
+    }
     guard args.count >= 4, let episode = episodes[args[2]] else {
         print("usage: render video|preview|cover <episode> <out> [seconds…]")
         exit(1)

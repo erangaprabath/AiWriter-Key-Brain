@@ -58,9 +58,33 @@ nonisolated struct RemoteConfig: Codable, Equatable, Sendable {
         let serverCompose: Bool?
     }
 
+    /// The AI instructions used with the user's own Gemini or ChatGPT key,
+    /// so they can be tuned without an App Store update. Optional, and so is
+    /// every field: whatever is missing uses the text built into the app
+    /// (RefinePrompts). Key Brain's own AI keeps its instructions on its server.
+    nonisolated struct Prompts: Codable, Equatable, Sendable {
+        /// Sound like a person, not an AI (every tool but Fix grammar).
+        let humanStyle: String?
+        /// Chat, dating and work style (tools whose result can be a text).
+        let chatStyle: String?
+        /// Fix grammar's rule about short forms (btw, lol).
+        let keepShortForms: String?
+        /// Sent again when To English came back untranslated.
+        let translateAgainNote: String?
+        /// "Write the result in English…" (every tool but Translate).
+        let englishRule: String?
+        /// A tool's task by its id ("transliterate", "improve", "flirty"…).
+        /// Placeholders: {hint} (transliterate: how the writer usually types),
+        /// {language} (translate), {situation} (compose).
+        let tasks: [String: String]?
+        /// Added at the end of every instruction, reply suggestions too.
+        let extraRules: String?
+    }
+
     let ai: AI
     let ownKey: OwnKey?
     let features: Features?
+    let prompts: Prompts?
 
     var serverSupportsReplies: Bool { features?.serverReplies == true }
     var serverSupportsSimplify: Bool { features?.serverSimplify == true }
@@ -90,7 +114,8 @@ nonisolated struct RemoteConfig: Codable, Equatable, Sendable {
             timeoutSeconds: 45
         ),
         ownKey: nil,
-        features: nil
+        features: nil,
+        prompts: nil
     )
 }
 

@@ -6,6 +6,26 @@
 //
 
 import SwiftUI
+import AppKit
+
+/// One of the app's tool icons (Fluent Emoji PNGs in the app's asset
+/// catalog), read straight from the project folder.
+struct AssetIcon: View {
+    let name: String
+    var size: CGFloat = 16
+
+    var body: some View {
+        if let image = NSImage(contentsOfFile: "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name)@3x.png") {
+            Image(nsImage: image).resizable().interpolation(.high).frame(width: size, height: size)
+        } else {
+            Color.clear.frame(width: size, height: size)
+        }
+    }
+}
+
+/// The app's Reply-button colour: ink to indigo.
+let replyFill = LinearGradient(colors: [Color(hex: 0x17122B), Color(hex: 0x3A2A8C)],
+                               startPoint: .leading, endPoint: .trailing)
 
 // MARK: - Colours
 
@@ -278,8 +298,31 @@ struct SectionLabel: View {
 
 // MARK: - Phone with the Key Brain keyboard
 
+/// The phone's own words (chat app and keyboard), in the video's language.
+/// Keyboard labels are the app's real translations (Core/Localizable.xcstrings).
+struct PhoneUI {
+    var manager = "Manager"
+    var online = "online"
+    var copied = "Copied"
+    var message = "Message"
+    var inSimpleWords = "In simple words"
+    var toEnglish = "To English"
+    /// "%@ applied" in the app.
+    var applied = "To English applied"
+    var undo = "Undo"
+    var reply = "Reply"
+    var simplify = "Simplify"
+    var translate = "Translate"
+    var friendly = "Friendly"
+    var space = "space"
+    var returnKey = "return"
+
+    static let english = PhoneUI()
+}
+
 /// Everything that changes on the phone over time.
 struct PhoneState {
+    var ui: PhoneUI = .english
     var fieldText: String = ""
     /// Field text is the English result (darker, bolder) rather than Singlish.
     var fieldIsEnglish = false
@@ -295,6 +338,17 @@ struct PhoneState {
     var pressedKey: String? = nil
     /// 0…1 sparkle burst on the field after converting.
     var sparkle: Double = 0
+    /// The message from the manager.
+    var incoming: String = "Are you coming to the office tomorrow?"
+    /// "Copied" shows under the incoming message.
+    var incomingCopied = false
+    /// The strip offers Reply · Simplify · Translate (something was copied).
+    var stripOffer = false
+    /// 0…1 while a finger taps Simplify.
+    var simplifyTap: Double = 0
+    /// The copied message in simple words, shown above the field.
+    var simplified: String? = nil
+    var simplifiedProgress: Double = 0
 }
 
 /// An iPhone showing a chat with the manager and the Key Brain keyboard.
@@ -312,7 +366,17 @@ struct PhoneMock: View {
             Rectangle().fill(Color(hex: 0xE2DEEC)).frame(height: 1)
             VStack(spacing: 10) {
                 Spacer(minLength: 0)
-                chatBubble("Are you coming to the office tomorrow?", outgoing: false, time: "11:38 PM")
+                chatBubble(state.incoming, outgoing: false, time: "11:38 PM")
+                if state.incomingCopied {
+                    HStack {
+                        Label(state.ui.copied, systemImage: "doc.on.doc.fill")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 9).padding(.vertical, 5)
+                            .background(Ink.violet, in: Capsule())
+                        Spacer()
+                    }
+                }
                 if let sent = state.sentText {
                     chatBubble(sent, outgoing: true, time: "11:39 PM ✓✓")
                         .scaleEffect(max(0.001, 0.85 + 0.15 * backOut(state.sentProgress)), anchor: .bottomTrailing)
@@ -321,6 +385,11 @@ struct PhoneMock: View {
             }
             .padding(.horizontal, 12)
             .padding(.vertical, 12)
+            if let simplified = state.simplified {
+                simplifiedCard(simplified)
+                    .scaleEffect(max(0.001, 0.9 + 0.1 * backOut(state.simplifiedProgress)), anchor: .bottom)
+                    .opacity(easeOut(state.simplifiedProgress))
+            }
             field
             KeyboardMock(state: state)
         }
@@ -340,19 +409,39 @@ struct PhoneMock: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Text("M")
+            Text(String(state.ui.manager.prefix(1)).uppercased())
                 .font(.system(size: 17, weight: .heavy))
                 .foregroundStyle(.white)
                 .frame(width: 38, height: 38)
                 .background(Ink.violet, in: Circle())
             VStack(alignment: .leading, spacing: 1) {
-                Text("Manager").font(.system(size: 16, weight: .bold)).foregroundStyle(Ink.paperText)
-                Text("online").font(.system(size: 12, weight: .medium)).foregroundStyle(Ink.paperMuted)
+                Text(state.ui.manager).font(.system(size: 16, weight: .bold)).foregroundStyle(Ink.paperText)
+                Text(state.ui.online).font(.system(size: 12, weight: .medium)).foregroundStyle(Ink.paperMuted)
             }
             Spacer()
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
+    }
+
+    /// The keyboard's Simplify result: "In simple words" and the message.
+    private func simplifiedCard(_ text: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                AssetIcon(name: "tool.simplify", size: 16)
+                Text(state.ui.inSimpleWords).font(.system(size: 13, weight: .bold)).foregroundStyle(Ink.paperText)
+            }
+            Text(text)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Ink.paperText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color(hex: 0xD5D6DB), lineWidth: 1))
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
     }
 
     private func chatBubble(_ text: String, outgoing: Bool, time: String) -> some View {
@@ -380,7 +469,7 @@ struct PhoneMock: View {
         HStack(alignment: .bottom, spacing: 8) {
             Group {
                 if state.fieldText.isEmpty {
-                    Text("Message").foregroundStyle(Color(hex: 0xA8A3B8))
+                    Text(state.ui.message).foregroundStyle(Color(hex: 0xA8A3B8))
                 } else {
                     Text(state.fieldText + (state.fieldIsEnglish ? "" : "|"))
                         .foregroundStyle(state.fieldIsEnglish ? Ink.paperText : Color(hex: 0x3C3850))
@@ -433,12 +522,14 @@ struct TapRing: View {
     }
 }
 
-/// The Key Brain keyboard (Typing + AI): tools strip, ✦ tab and keys.
+/// The Key Brain keyboard (Typing + AI), as the app looks now: Apple-style
+/// keys, the quick strip with the tool icons, and the ✦ tab.
 struct KeyboardMock: View {
     let state: PhoneState
 
     private let unit: CGFloat = 31.6
     private let gap: CGFloat = 5
+    private let base = Color(hex: 0xE2E3E8)
 
     var body: some View {
         VStack(spacing: 9) {
@@ -446,42 +537,49 @@ struct KeyboardMock: View {
             row(Array("qwertyuiop").map(String.init))
             row(Array("asdfghjkl").map(String.init))
             HStack(spacing: gap) {
-                key(symbol: "shift", width: unit * 1.35, function: true)
+                key(symbol: "shift", width: unit * 1.35)
                 ForEach(Array("zxcvbnm").map(String.init), id: \.self) { key(letter: $0) }
-                key(symbol: "delete.left", width: unit * 1.35, function: true)
+                key(symbol: "delete.left", width: unit * 1.35)
             }
             HStack(spacing: gap) {
-                key(label: "123", width: unit * 2.3, function: true)
-                key(label: "space", width: unit * 5.1, function: false, muted: true)
-                key(label: "return", width: unit * 2.3, function: true)
+                key(label: "123", width: unit * 1.25)
+                key(symbol: "face.smiling", width: unit * 1.25)
+                key(label: state.ui.space, width: unit * 5.1, muted: true)
+                key(label: state.ui.returnKey, width: unit * 2.3)
             }
             Capsule().fill(Ink.paperText.opacity(0.85)).frame(width: 120, height: 5).padding(.top, 8)
         }
         .padding(.top, 6)
         .padding(.bottom, 8)
         .frame(width: PhoneMock.screenWidth)
-        .background(Color(hex: 0xE9E6F1))
+        .background(base)
     }
 
     private var strip: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 5) {
             if state.stripConverted {
-                Label("Converted to English", systemImage: "checkmark.circle.fill")
+                Label(state.ui.applied, systemImage: "checkmark.circle.fill")
                     .font(.system(size: 13, weight: .bold))
                     .foregroundStyle(Color(hex: 0x15803D))
                 Spacer(minLength: 4)
-                Label("Undo", systemImage: "arrow.uturn.backward")
+                Label(state.ui.undo, systemImage: "arrow.uturn.backward")
                     .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(Color(hex: 0x5536E6))
+                    .foregroundStyle(.white)
                     .padding(.horizontal, 10)
-                    .frame(height: 30)
-                    .background(Color.white, in: Capsule())
+                    .frame(height: 28)
+                    .background(Ink.violet, in: Capsule())
+            } else if state.stripOffer {
+                offerButton(state.ui.reply, icon: "quick.reply")
+                offerButton(state.ui.simplify, icon: "tool.simplify")
+                    .scaleEffect(1 - 0.12 * sin(state.simplifyTap * .pi))
+                    .overlay { TapRing(progress: state.simplifyTap) }
+                offerButton(state.ui.translate, icon: "tool.translate")
             } else {
-                chip("To English", symbol: "character.book.closed", accent: true)
+                chip(state.ui.toEnglish, icon: "tool.transliterate")
                     .scaleEffect(1 - 0.12 * sin(state.toEnglishTap * .pi))
                     .overlay { TapRing(progress: state.toEnglishTap) }
-                chip("Improve", symbol: nil, accent: false)
-                chip("Grammar", symbol: nil, accent: false)
+                chip(state.ui.reply, icon: "quick.reply")
+                chip(state.ui.friendly, icon: "tool.friendly")
                 Spacer(minLength: 0)
             }
             Image(systemName: "sparkles")
@@ -494,15 +592,30 @@ struct KeyboardMock: View {
         .frame(height: 36)
     }
 
-    private func chip(_ title: String, symbol: String?, accent: Bool) -> some View {
+    private func chip(_ title: String, icon: String) -> some View {
         HStack(spacing: 4) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .bold)) }
-            Text(title).font(.system(size: 12.5, weight: .bold))
+            AssetIcon(name: icon, size: 15)
+            Text(title).font(.system(size: 12, weight: .bold)).lineLimit(1).minimumScaleFactor(0.75)
         }
-        .foregroundStyle(accent ? .white : Ink.paperText)
-        .padding(.horizontal, 10)
+        .foregroundStyle(Ink.paperText)
+        .padding(.horizontal, 9)
         .frame(height: 30)
-        .background(accent ? Ink.violet : Color.white, in: Capsule())
+        .background(Color.white, in: Capsule())
+    }
+
+    /// One of Reply · Simplify · Translate: the icon on a white disc, on the app's gradient.
+    private func offerButton(_ title: String, icon: String) -> some View {
+        HStack(spacing: 4) {
+            AssetIcon(name: icon, size: 12)
+                .frame(width: 18, height: 18)
+                .background(Color.white, in: Circle())
+            Text(title).font(.system(size: 11.5, weight: .bold)).lineLimit(1).minimumScaleFactor(0.8)
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 7)
+        .frame(maxWidth: .infinity)
+        .frame(height: 30)
+        .background(replyFill, in: Capsule())
     }
 
     private func row(_ letters: [String]) -> some View {
@@ -515,21 +628,19 @@ struct KeyboardMock: View {
         let pressed = state.pressedKey == letter
         return Text(letter)
             .font(.system(size: 19, weight: .regular))
-            .foregroundStyle(pressed ? .white : Ink.paperText)
+            .foregroundStyle(Color.black)
             .frame(width: unit, height: 40)
-            .background(pressed ? Ink.violet : Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .shadow(color: Color(hex: 0xB9B0DA), radius: 0, y: 1)
+            .background(pressed ? Color(hex: 0xD1D3D9) : Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .scaleEffect(pressed ? 1.12 : 1, anchor: .bottom)
     }
 
-    private func key(label: String = "", symbol: String? = nil, width: CGFloat, function: Bool, muted: Bool = false) -> some View {
+    private func key(label: String = "", symbol: String? = nil, width: CGFloat, muted: Bool = false) -> some View {
         Group {
             if let symbol { Image(systemName: symbol).font(.system(size: 15, weight: .medium)) }
             else { Text(label).font(.system(size: 14, weight: .regular)) }
         }
-        .foregroundStyle(muted ? Ink.paperMuted : Ink.paperText)
+        .foregroundStyle(muted ? Color(hex: 0x6E6E73) : Color.black)
         .frame(width: width, height: 40)
-        .background(function ? Color(hex: 0xD3CEE2) : Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-        .shadow(color: Color(hex: 0xB9B0DA), radius: 0, y: 1)
+        .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }

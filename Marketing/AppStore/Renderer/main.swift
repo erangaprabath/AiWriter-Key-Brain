@@ -80,6 +80,11 @@ MainActor.assumeIsolated {
             return
         }
 
+        if args.count >= 3, args[1] == "feature" {
+            try FeatureArtExport.run(folder: URL(fileURLWithPath: args[2]))
+            return
+        }
+
         guard args.count >= 2 else {
             print("usage: appstore-render <out-folder> [width height] | resize <width> <height> <out-folder> <files…>")
             exit(1)
@@ -91,9 +96,13 @@ MainActor.assumeIsolated {
         // Draw the vectors at the target size so text stays sharp.
         let scale = max(CGFloat(width) / Shot.width, CGFloat(height) / Shot.height)
         for (name, view) in screens {
+            // Arabic reads right to left: the posters mirror like the app does.
+            let rtl = PosterLanguage.code == "ar"
             let renderer = ImageRenderer(content: view
                 .frame(width: Shot.width, height: Shot.height)
-                .environment(\.colorScheme, .light))
+                .environment(\.colorScheme, .light)
+                .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
+                .environment(\.locale, Locale(identifier: PosterLanguage.code)))
             renderer.scale = scale
             renderer.isOpaque = true
             guard let image = renderer.cgImage else {

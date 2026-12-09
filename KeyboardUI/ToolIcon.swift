@@ -17,6 +17,8 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
+#elseif canImport(AppKit)
+import AppKit
 #endif
 
 /// Flat color icons (Microsoft Fluent Emoji, MIT licence: see
@@ -26,15 +28,43 @@ enum IconImages {
     private static var known: [String: Bool] = [:]
 
     static func has(_ name: String) -> Bool {
-        #if canImport(UIKit)
         if let cached = known[name] { return cached }
+        #if canImport(UIKit)
         let found = UIImage(named: name) != nil
+        #else
+        let found = macImage(name) != nil
+        #endif
         known[name] = found
         return found
+    }
+
+    /// The icon as a SwiftUI image: from the asset catalog in the app, or
+    /// straight from the catalog's files in the macOS screenshot renderer
+    /// (run from the project folder).
+    static func image(_ name: String) -> Image {
+        #if canImport(UIKit)
+        return Image(name)
         #else
-        return false
+        if let ns = macImage(name) { return Image(nsImage: ns) }
+        return Image(systemName: "questionmark")
         #endif
     }
+
+    #if !canImport(UIKit) && canImport(AppKit)
+    private static var macCache: [String: NSImage] = [:]
+    private static func macImage(_ name: String) -> NSImage? {
+        if let cached = macCache[name] { return cached }
+        // Key Brain for Mac ships the catalog; the screenshot renderer reads the files.
+        if let bundled = NSImage(named: name) {
+            macCache[name] = bundled
+            return bundled
+        }
+        let path = "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name)@3x.png"
+        guard let image = NSImage(contentsOfFile: path) else { return nil }
+        macCache[name] = image
+        return image
+    }
+    #endif
 }
 
 /// The PNG icon in full color. Where it sits on a colored background (a
@@ -48,14 +78,14 @@ private struct IconImage: View {
 
     var body: some View {
         if tint != nil {
-            Image(name).renderingMode(.original).resizable().interpolation(.high)
+            IconImages.image(name).renderingMode(.original).resizable().interpolation(.high)
                 .aspectRatio(contentMode: .fit)
                 .frame(width: size * 0.72, height: size * 0.72)
                 .frame(width: size, height: size)
                 .background(Color.white, in: Circle())
                 .accessibilityHidden(true)
         } else {
-            Image(name).renderingMode(.original).resizable().interpolation(.high)
+            IconImages.image(name).renderingMode(.original).resizable().interpolation(.high)
                 .aspectRatio(contentMode: .fit)
                 .frame(width: size, height: size)
                 .accessibilityHidden(true)

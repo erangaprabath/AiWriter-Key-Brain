@@ -77,10 +77,30 @@ final class DocumentProxyEditor: ProxyTextEditor {
         proxy.deleteBackward()
     }
 
+    /// Deletes until the old text is gone, not a set number of times: in
+    /// Sinhala, Tamil, Hindi… one backspace removes one vowel sign, not a whole
+    /// letter ("මං" takes two), so counting letters left pieces in front.
     func replaceContextBefore(with newText: String) {
         let existing = contextBeforeInput
-        for _ in 0..<existing.count {
-            proxy.deleteBackward()
+        guard !existing.isEmpty else {
+            proxy.insertText(newText)
+            return
+        }
+        proxy.deleteBackward()
+        var remaining = contextBeforeInput
+        if remaining == existing {
+            // This field doesn't report the change right away: count letters.
+            for _ in 1..<existing.count { proxy.deleteBackward() }
+        } else {
+            // Never more backspaces than code points, and stop if the text
+            // left isn't the start of what was there (something else changed).
+            var budget = existing.unicodeScalars.count - 1
+            while !remaining.isEmpty, budget > 0,
+                  existing.unicodeScalars.starts(with: remaining.unicodeScalars) {
+                proxy.deleteBackward()
+                budget -= 1
+                remaining = contextBeforeInput
+            }
         }
         proxy.insertText(newText)
     }

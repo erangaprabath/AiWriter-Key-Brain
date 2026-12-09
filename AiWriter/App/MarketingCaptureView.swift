@@ -34,6 +34,7 @@ struct MarketingCaptureView: View {
                     AIWriterView().tag(0).tabItem { Label("Write", systemImage: "square.and.pencil") }
                     EditingView().tag(1).tabItem { Label("Tools", systemImage: "wand.and.stars") }
                     HumanizationView().tag(2).tabItem { Label("Humanize", systemImage: "person.wave.2") }
+                    SettingsView(showsDone: false).tag(3).tabItem { Label("Settings", systemImage: "gearshape") }
                 }
                 .tint(Theme.accent)
             case "setup":

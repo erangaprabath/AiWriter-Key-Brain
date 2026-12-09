@@ -42,14 +42,14 @@ struct OwnKeyShot: View {
                 card(title: T("AI TOOLS USE")) {
                     engineRow(symbol: "sparkles", title: "Key Brain AI", detail: T("Included with Key Brain"), selected: false)
                     divider
-                    engineRow(symbol: "sparkle", title: "Google Gemini", detail: "gemini-flash-latest", selected: true)
+                    engineRow(symbol: "sparkle", title: "Google Gemini", detail: "gemini-3.5-flash-lite", selected: true)
                     divider
                     engineRow(symbol: "bubble.left.fill", title: "ChatGPT (OpenAI)", detail: "gpt-6.1-terra", selected: false)
                 }
                 card(title: T("CHOOSE A MODEL")) {
-                    modelRow("gemini-flash-latest", note: T("Recommended"), selected: true)
+                    modelRow("gemini-3.5-flash-lite", note: T("Recommended"), selected: true)
                     divider
-                    modelRow("gemini-3.5-flash-lite", note: T("Fastest"), selected: false)
+                    modelRow("gemini-flash-latest", note: T("Fastest"), selected: false)
                     divider
                     modelRow("gemini-4-hydrogen", note: T("Best writing"), selected: false)
                 }

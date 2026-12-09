@@ -23,7 +23,7 @@ enum AppLanguage {
     /// Every language Key Brain is translated into. More are prepared in
     /// Localization/tr/ (import them with Localization/merge_all.sh, then add
     /// their codes here and to the project's knownRegions).
-    static let supported = ["en", "ar", "es", "fr", "ja"]
+    static let supported = ["en", "ar", "es", "fr", "ja", "pt-BR"]
 
     // MARK: - Current language (safe from any thread)
 

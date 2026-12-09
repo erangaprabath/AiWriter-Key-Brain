@@ -25,12 +25,17 @@ struct KeychainOwnKeyStore: OwnKeyStoring {
     private static let service = "com.BigDream.keyBrain.own-ai-key"
 
     private func query(for provider: AIProvider) -> [String: Any] {
-        [
+        var query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: Self.service,
-            kSecAttrAccount as String: provider.rawValue,
-            kSecAttrAccessGroup as String: AppGroup.identifier
+            kSecAttrAccount as String: provider.rawValue
         ]
+        #if !os(macOS)
+        // The Mac app has no extension to share the key with: its key stays in
+        // the login keychain, readable by Key Brain for Mac only.
+        query[kSecAttrAccessGroup as String] = AppGroup.identifier
+        #endif
+        return query
     }
 
     func savedKey(for provider: AIProvider) throws -> SavedOwnKey? {
@@ -55,7 +60,9 @@ struct KeychainOwnKeyStore: OwnKeyStoring {
         try remove(for: provider)
         var item = query(for: provider)
         item[kSecValueData as String] = Data(key.utf8)
+        #if !os(macOS)
         item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        #endif
         let status = SecItemAdd(item as CFDictionary, nil)
         guard status == errSecSuccess else { throw OwnKeyError.storage(status: status) }
     }
