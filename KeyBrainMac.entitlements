@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<!-- Not sandboxed: Key Brain for Mac reads and replaces text in other apps
-	     through the Accessibility API, which the Mac App Store sandbox doesn't
-	     allow. Distributed as a direct download (Developer ID). -->
-</dict>
-</plist>

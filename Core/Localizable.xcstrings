@@ -792,6 +792,9 @@
         }
       }
     },
+    "%@ model" : {
+
+    },
     "%@ opens these at your cursor" : {
 
     },
@@ -830,9 +833,6 @@
           }
         }
       }
-    },
-    "%@ saved" : {
-
     },
     "%@ theme" : {
       "extractionState" : "stale",
@@ -1825,6 +1825,9 @@
         }
       }
     },
+    "Accessibility" : {
+
+    },
     "Active" : {
       "comment" : "Subscription status",
       "extractionState" : "stale",
@@ -2106,6 +2109,12 @@
           }
         }
       }
+    },
+    "Added %@ · in this Mac's Keychain" : {
+
+    },
+    "AI" : {
+
     },
     "AI engine" : {
       "extractionState" : "stale",
@@ -2709,6 +2718,9 @@
           }
         }
       }
+    },
+    "Any language" : {
+
     },
     "API key" : {
       "extractionState" : "stale",
@@ -3842,7 +3854,11 @@
         }
       }
     },
+    "Checking your key with the provider…" : {
+
+    },
     "Checking your key…" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -6856,7 +6872,6 @@
     },
     "Fix" : {
       "comment" : "Keyboard button: fix the possible mistakes (runs Fix Grammar)",
-      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -8874,6 +8889,12 @@
         }
       }
     },
+    "I usually type" : {
+
+    },
+    "If ⌃Space switches your keyboard language instead, choose another shortcut, or turn off “Select the previous input source” in System Settings › Keyboard › Keyboard Shortcuts › Input Sources." : {
+
+    },
     "If it asks for a project, pick the one it suggests or tap Create project." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -9196,9 +9217,6 @@
           }
         }
       }
-    },
-    "In use by another app" : {
-
     },
     "Included in your Pro plan" : {
       "extractionState" : "stale",
@@ -10799,7 +10817,7 @@
         }
       }
     },
-    "Lets Key Brain read and replace the text in the field you're typing in. Password fields are never read." : {
+    "Lets Key Brain read and replace the text in the field you're typing in, only when you press the shortcut. Password fields are never read." : {
 
     },
     "Letters" : {
@@ -12578,9 +12596,6 @@
         }
       }
     },
-    "No AI: tools only UPPERCASE the text, to try reading and replacing." : {
-
-    },
     "No API endpoint configured. Add one in Settings, or use the built-in demo model." : {
       "extractionState" : "stale",
       "localizations" : {
@@ -12939,6 +12954,7 @@
     },
     "Not set" : {
       "comment" : "Settings value: nothing chosen yet",
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -14289,6 +14305,7 @@
 
     },
     "Paste your key" : {
+      "extractionState" : "stale",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -15101,7 +15118,7 @@
         }
       }
     },
-    "Press the new shortcut… (Esc cancels)" : {
+    "Press keys…  esc cancels" : {
 
     },
     "Preview prices. Add your RevenueCat key to sell real plans." : {
@@ -17303,6 +17320,9 @@
         }
       }
     },
+    "Set" : {
+
+    },
     "Settings" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17481,9 +17501,6 @@
         }
       }
     },
-    "Shortcuts" : {
-
-    },
     "Show key" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -17518,6 +17535,9 @@
           }
         }
       }
+    },
+    "Show progress and Undo" : {
+
     },
     "Shows the message you copied in plain, simple words" : {
       "extractionState" : "stale",
@@ -19895,9 +19915,6 @@
         }
       }
     },
-    "Test mode (debug builds)" : {
-
-    },
     "Test mode is on, so you can skip this for now." : {
 
     },
@@ -21885,6 +21902,9 @@
           }
         }
       }
+    },
+    "Type in your own language in any app. Press ⌃Space. It becomes natural English." : {
+
     },
     "Type in your own language in any app. Press a shortcut.\nIt becomes natural English, right where you typed it." : {
 
@@ -23955,9 +23975,6 @@
         }
       }
     },
-    "Your AI key" : {
-
-    },
     "Your AI writing keyboard" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -24242,7 +24259,7 @@
         }
       }
     },
-    "Your key stays in this Mac's Keychain. Text goes straight from this Mac to Google or OpenAI." : {
+    "Your key stays in this Mac's Keychain. Your text goes straight from this Mac to Google or OpenAI, never to Key Brain's servers." : {
 
     },
     "Your keyboard" : {
@@ -24350,9 +24367,6 @@
           }
         }
       }
-    },
-    "Your language to natural English, in any app · v%@" : {
-
     },
     "Your language, even typed in English letters, to English" : {
       "extractionState" : "stale",
