@@ -23,6 +23,16 @@ extension OwnKeyError {
     /// True when the failure is about the model itself (it doesn't exist,
     /// isn't allowed for this key, or can't write text), not about the key,
     /// the account or the connection.
+    /// True when the provider is down or busy for a moment (503 overloaded,
+    /// 500/502/504, or too many requests): another model or key may work.
+    var isTemporary: Bool {
+        switch self {
+        case .rateLimited: return true
+        case .unexpected(_, let status): return [500, 502, 503, 504].contains(status)
+        default: return false
+        }
+    }
+
     var isModelProblem: Bool {
         switch self {
         case .modelUnavailable, .notAllowed, .emptyReply: return true

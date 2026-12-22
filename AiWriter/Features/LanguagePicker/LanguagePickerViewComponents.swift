@@ -56,7 +56,7 @@ private struct LanguagePickerRow: View {
             HStack(spacing: 12) {
                 if option.code == nil {
                     Image(systemName: "iphone")
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 32, height: 32)
                         .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 9, style: .continuous))

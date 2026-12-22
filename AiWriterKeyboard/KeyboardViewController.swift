@@ -21,6 +21,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        // Crash, hang and memory reports from iOS (the keyboard's own, since
+        // iOS ends keyboards that use too much memory).
+        MetricsReporter.start()
         // The language picked in the app (shared through the App Group).
         AppLanguage.refresh()
         setUpKeyboard()
@@ -68,17 +71,24 @@ final class KeyboardViewController: UIInputViewController {
         viewModel?.refreshContext()
     }
 
+    /// iOS is close to ending the keyboard for its memory use: note how much it
+    /// was using, so a "keyboard keeps switching back" report can be traced.
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        DiagnosticsLog.recordMemoryWarning()
+    }
+
     /// Keep the preview in sync as the user types with another keyboard / moves
     /// the cursor in the host field.
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
-        viewModel?.refreshContext()
+        viewModel?.scheduleContextRefresh()
     }
 
     /// Cursor moved (space-bar trackpad or a tap in the field): refresh suggestions.
     override func selectionDidChange(_ textInput: UITextInput?) {
         super.selectionDidChange(textInput)
-        viewModel?.refreshContext()
+        viewModel?.scheduleContextRefresh()
     }
 }
 

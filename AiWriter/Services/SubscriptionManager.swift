@@ -157,8 +157,29 @@ final class SubscriptionManager: ObservableObject {
         if !TestBuild.isActive, let entitlement = access.entitlement, entitlement.isActive,
            entitlement.periodType == .trial {
             trialEndDate = entitlement.expirationDate
+            SubscriptionDates.recordTrial(productID: entitlement.productIdentifier, trialEnd: entitlement.expirationDate)
+            // Remind the day before it bills; cancelled renewals need no reminder.
+            TrialReminder.sync(trialEnd: entitlement.expirationDate, willRenew: entitlement.willRenew)
+            // And before the first renewal of the plan it becomes (its period saved at purchase).
+            if entitlement.willRenew, let end = entitlement.expirationDate,
+               let period = SubscriptionDates.period(productID: entitlement.productIdentifier) {
+                RenewalReminder.syncAfterTrial(trialEnd: end, period: period)
+            } else {
+                RenewalReminder.removeAll()
+            }
         } else {
             trialEndDate = nil
+            TrialReminder.sync(trialEnd: nil, willRenew: false)
+            // Monthly: 5 days, 3 days and the day before each charge. Yearly: 7 days before.
+            let paid = TestBuild.isActive ? nil : access.entitlement.flatMap { $0.isActive ? $0 : nil }
+            let saved = paid.flatMap { SubscriptionDates.period(productID: $0.productIdentifier) }
+            if let paid {
+                SubscriptionDates.recordPaid(productID: paid.productIdentifier,
+                                             period: RenewalReminder.period(purchased: paid.latestPurchaseDate, renews: paid.expirationDate) ?? saved,
+                                             paidSince: paid.latestPurchaseDate, nextCharge: paid.expirationDate)
+            }
+            RenewalReminder.sync(renewal: paid?.expirationDate, purchased: paid?.latestPurchaseDate,
+                                 willRenew: paid?.willRenew ?? false, knownPeriod: saved)
         }
         #if DEBUG
         let known = [RevenueCatConfig.proEntitlement, RevenueCatConfig.ownKeyEntitlement]

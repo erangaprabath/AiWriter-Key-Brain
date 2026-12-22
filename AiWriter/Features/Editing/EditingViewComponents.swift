@@ -11,7 +11,12 @@ struct EditingToolsSection: View {
     let running: RefineMode?
     let onSelect: (RefineMode) -> Void
 
-    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    // One tile per row at accessibility text sizes, so tool names aren't cut off.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 2)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -83,11 +88,11 @@ private struct EditingSituationChip: View {
                 Text(situation.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .multilineTextAlignment(.leading)
             }
             .padding(.horizontal, 14)
-            .frame(height: 44)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
             .background(Theme.card, in: Capsule())
             .overlay(Capsule().stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)

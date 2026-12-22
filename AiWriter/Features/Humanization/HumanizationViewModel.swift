@@ -63,13 +63,17 @@ final class HumanizationViewModel: ObservableObject {
             return
         }
 
+        guard FirstWinGate.shared.mayRun() else { return }
+
         viewState.result = .loading(.humanize)
         task = Task { [weak self] in
             guard let self else { return }
             do {
+                _ = OwnKeyNotice.take()   // only this request's notice
                 let output = try await service.refine(input, mode: .humanize)
                 if Task.isCancelled { return }
-                viewState.result = .data(.result(AIResult(text: output, mode: .humanize)))
+                viewState.result = .data(.result(AIResult(text: output, mode: .humanize, note: OwnKeyNotice.take()?.message)))
+                FirstWinGate.shared.recordSuccess(input: input, output: output)
             } catch is CancellationError {
             } catch AIConsentError.required {
                 if Task.isCancelled { return }

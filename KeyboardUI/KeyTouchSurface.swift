@@ -13,7 +13,14 @@
 //  • the key is the one under the finger when it landed, so drifting is fine;
 //  • a tap near the edge of a letter or between letters goes to the letter
 //    that's likelier to come next (LetterModel), like iOS's hidden key sizing;
-//  • delete repeats while held; the space bar becomes a trackpad on a drag.
+//  • delete repeats while held; the space bar becomes a trackpad when held
+//    (or dragged well along), while a quick tap that slides a little is a space;
+//  • the margins around the keys count too (KeyboardKeysView's insets);
+//  • with swipe typing on, a finger that slides from a letter more than about
+//    a key's width draws a trail and, when it lifts, types the word its path
+//    spells (SwipeDecoder) instead of a letter;
+//  • holding a letter that has accents (French: e → é è ê ë) shows them in a
+//    row above it; slide to one and lift to type it.
 //
 
 import SwiftUI
@@ -23,6 +30,15 @@ import UIKit
 struct KeyFrame {
     let key: KeyboardKey
     let rect: CGRect
+}
+
+/// The accents shown above a held letter: each option's cell (in the key
+/// area's coordinates; the letter itself first, over its key) and the one
+/// under the finger.
+struct KeyAccentPopup: Equatable {
+    let options: [String]
+    let cells: [CGRect]
+    var selected: Int
 }
 
 struct KeyTouchSurface: UIViewRepresentable {
@@ -36,6 +52,16 @@ struct KeyTouchSurface: UIViewRepresentable {
     var context: () -> String = { "" }
     /// The keys being held (by id) and whether the space bar is a trackpad.
     let onPressedChange: (Set<String>, Bool) -> Void
+    /// Swipe typing is on here (English letters).
+    var swipes = false
+    /// A finished swipe's likeliest words, best first.
+    var onSwipe: ([String]) -> Void = { _ in }
+    /// The trail's colour.
+    var trailColor: UIColor = .systemBlue
+    /// Letters with accents to show when held, by lowercase key.
+    var accents: [String: [String]] = [:]
+    /// The accent row to draw (nil: none showing).
+    var onAccentsChange: (KeyAccentPopup?) -> Void = { _ in }
 
     func makeUIView(context: Context) -> KeyTouchView {
         let view = KeyTouchView()
@@ -58,6 +84,11 @@ struct KeyTouchSurface: UIViewRepresentable {
         view.letterModel = letterModel
         view.context = context
         view.onPressedChange = onPressedChange
+        view.swipes = swipes
+        view.onSwipe = onSwipe
+        view.trailColor = trailColor
+        view.accents = accents
+        view.onAccentsChange = onAccentsChange
     }
 }
 
@@ -69,14 +100,28 @@ final class KeyTouchView: UIView {
     var letterModel: LetterModel?
     var context: (() -> String)?
     var onPressedChange: ((Set<String>, Bool) -> Void)?
+    var swipes = false
+    var onSwipe: (([String]) -> Void)?
+    var trailColor: UIColor = .systemBlue {
+        didSet { trail.strokeColor = trailColor.withAlphaComponent(0.55).cgColor }
+    }
+    var accents: [String: [String]] = [:]
+    var onAccentsChange: ((KeyAccentPopup?) -> Void)?
 
     private struct ActiveTouch {
         let key: KeyboardKey
         let start: CGPoint
+        /// When the finger landed (UITouch timestamps).
+        let startTime: TimeInterval
         var cursorMode = false
         var applied: CGFloat = 0
         /// Where the finger is now (for touch-and-hold on space).
         var lastX: CGFloat
+        /// Where a letter's finger has been (for swipe typing).
+        var path: [CGPoint] = []
+        var swiping = false
+        /// Held long enough to show its accents (the finger picks one).
+        var accentPopup: KeyAccentPopup?
     }
 
     /// Fingers that are down, in the order they landed.
@@ -84,25 +129,56 @@ final class KeyTouchView: UIView {
     private var repeatTimer: Timer?
     private var repeatCount = 0
     private var spaceHoldTimer: Timer?
+    private var accentTimer: Timer?
     private var lastPublished: (Set<String>, Bool) = ([], false)
     private let selection = UISelectionFeedbackGenerator()
+    /// A light tap the moment a finger lands on a key, like the iPhone
+    /// keyboard's Haptic setting (Settings › Keyboard › Key taps). iOS plays
+    /// it only with Full Access.
+    private let keyTap = UIImpactFeedbackGenerator(style: .light)
+    static var playsKeyTaps = true
 
     private let cursorThreshold: CGFloat = 10   // drag needed to start moving the cursor
+    /// Fast typing: thumbs slide a little as they tap space. In a quick tap
+    /// only a long drag means the trackpad; otherwise it's a space.
+    private let quickTap: TimeInterval = 0.25
+    private let quickTapCursorThreshold: CGFloat = 40
     private let cursorStep: CGFloat = 7.5       // points per character, about as quick as iOS
     private let spaceHold: TimeInterval = 0.4   // touch and hold space: trackpad, like iOS
+    private let accentHold: TimeInterval = 0.4  // touch and hold a letter: its accents, like iOS
+
+    /// The swipe's trail, drawn over the keys while the finger moves.
+    private lazy var trail: CAShapeLayer = {
+        let trail = CAShapeLayer()
+        trail.fillColor = nil
+        trail.strokeColor = trailColor.withAlphaComponent(0.55).cgColor
+        trail.lineWidth = 7
+        trail.lineCap = .round
+        trail.lineJoin = .round
+        layer.addSublayer(trail)
+        return trail
+    }()
 
     // MARK: Touches
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches.sorted(by: { $0.timestamp < $1.timestamp }) {
             let point = touch.location(in: self)
+            // Another finger during a swipe or while picking an accent is
+            // ignored (it would end it as a letter).
+            if active.contains(where: { $0.info.swiping || $0.info.accentPopup != nil }) { continue }
             // Rollover: type what the fingers still down were pressing first
             // (before choosing this key, so its context includes them).
             commitHeldKeys()
             guard let key = resolveKey(at: point) else { continue }
-            active.append((ObjectIdentifier(touch), ActiveTouch(key: key, start: point, lastX: point.x)))
+            active.append((ObjectIdentifier(touch), ActiveTouch(key: key, start: point, startTime: touch.timestamp,
+                                                                lastX: point.x, path: [point])))
             // The iOS key click (silent unless "Keyboard Clicks" is on).
             UIDevice.current.playInputClick()
+            if Self.playsKeyTaps {
+                keyTap.impactOccurred(intensity: 0.7)
+                keyTap.prepare()   // ready for the next key, with no delay
+            }
             if key.kind == .delete {
                 onKey?(.delete)
                 startRepeatingDelete()
@@ -111,20 +187,34 @@ final class KeyTouchView: UIView {
                 selection.prepare()
                 startSpaceHold(for: ObjectIdentifier(touch))
             }
+            if accentOptions(for: key) != nil {
+                selection.prepare()
+                startAccentHold(for: ObjectIdentifier(touch))
+            }
         }
         publish()
     }
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
-            guard let index = index(of: touch), active[index].info.key.kind == .space else { continue }
+            guard let index = index(of: touch) else { continue }
+            if case .character = active[index].info.key.kind {
+                if active[index].info.accentPopup != nil {
+                    pickAccent(at: touch.location(in: self).x, index: index)
+                } else {
+                    followSwipe(touch, at: index, event: event)
+                }
+                continue
+            }
+            guard active[index].info.key.kind == .space else { continue }
             var info = active[index].info
             info.lastX = touch.location(in: self).x
             let dx = info.lastX - info.start.x
-            if !info.cursorMode, abs(dx) > cursorThreshold {
+            let threshold = touch.timestamp - info.startTime < quickTap ? quickTapCursorThreshold : cursorThreshold
+            if !info.cursorMode, abs(dx) > threshold {
                 spaceHoldTimer?.invalidate()
                 info.cursorMode = true
-                info.applied = dx > 0 ? cursorThreshold : -cursorThreshold
+                info.applied = dx > 0 ? threshold : -threshold   // start from here, no jump
                 selection.selectionChanged()
             }
             if info.cursorMode {
@@ -149,6 +239,12 @@ final class KeyTouchView: UIView {
             case .space:
                 spaceHoldTimer?.invalidate()
                 if !info.cursorMode { onKey?(.space) }
+            case .character where info.accentPopup != nil:
+                let popup = info.accentPopup!
+                onAccentsChange?(nil)
+                onKey?(.character(popup.options[popup.selected]))
+            case .character where info.swiping:
+                endSwipe(info.path + [touch.location(in: self)])
             default:
                 onKey?(info.key.kind)
             }
@@ -159,11 +255,72 @@ final class KeyTouchView: UIView {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             guard let index = index(of: touch) else { continue }
-            let kind = active.remove(at: index).info.key.kind
+            let info = active.remove(at: index).info
+            let kind = info.key.kind
+            if info.swiping { clearTrail() }
+            if info.accentPopup != nil { onAccentsChange?(nil) }
             if kind == .delete { stopRepeatingDelete() }
             if kind == .space { spaceHoldTimer?.invalidate() }
         }
         publish()
+    }
+
+    // MARK: Swipe typing
+
+    /// Records a letter's finger and turns it into a swipe once it has slid
+    /// about a key's width (alone on the keys: fast two-thumb typing is taps).
+    private func followSwipe(_ touch: UITouch, at index: Int, event: UIEvent?) {
+        guard swipes else { return }
+        var info = active[index].info
+        // Every point UIKit saw, not just the latest (fast swipes skip keys otherwise).
+        for sample in event?.coalescedTouches(for: touch) ?? [touch] {
+            info.path.append(sample.location(in: self))
+        }
+        if !info.swiping, active.count == 1, let width = letterKeyWidth,
+           SwipeDecoder.distance(info.start, touch.location(in: self)) > max(width * 0.9, 26) {
+            info.swiping = true
+            keyTap.prepare()
+        }
+        active[index].info = info
+        if info.swiping { drawTrail(info.path) }
+    }
+
+    private func endSwipe(_ path: [CGPoint]) {
+        clearTrail()
+        guard let width = letterKeyWidth else { return }
+        var centers: [Character: CGPoint] = [:]
+        for frame in frames {
+            if case .character(let letter) = frame.key.kind, letter.count == 1, let c = letter.lowercased().first {
+                centers[c] = CGPoint(x: frame.rect.midX, y: frame.rect.midY)
+            }
+        }
+        var decoder = SwipeDecoder(keyCenters: centers, keyWidth: width)
+        decoder.extraWords = LearnedWords.shared.frequentWords()
+        let words = decoder.words(for: path)
+        if !words.isEmpty, Self.playsKeyTaps { keyTap.impactOccurred(intensity: 0.7) }
+        onSwipe?(words)
+    }
+
+    /// A letter key's width (nil if no letter keys are showing).
+    private var letterKeyWidth: CGFloat? {
+        frames.first { if case .character = $0.key.kind { return true } else { return false } }?.rect.width
+    }
+
+    private func drawTrail(_ path: [CGPoint]) {
+        // The last 60 points: a fading tail, like other swipe keyboards.
+        let tail = path.suffix(60)
+        let line = UIBezierPath()
+        line.move(to: tail.first!)
+        for point in tail.dropFirst() { line.addLine(to: point) }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        trail.opacity = 1
+        trail.path = line.cgPath
+        CATransaction.commit()
+    }
+
+    private func clearTrail() {
+        trail.opacity = 0   // fades out (the layer's own animation)
     }
 
     /// Types the letters (and spaces) of fingers still down, oldest first.
@@ -171,6 +328,8 @@ final class KeyTouchView: UIView {
     private func commitHeldKeys() {
         active.removeAll { entry in
             switch entry.info.key.kind {
+            case .character where entry.info.swiping || entry.info.accentPopup != nil:
+                return false
             case .character:
                 onKey?(entry.info.key.kind)
                 return true
@@ -254,6 +413,51 @@ final class KeyTouchView: UIView {
         spaceHoldTimer = timer
     }
 
+    // MARK: Accents
+
+    /// The held letter's accents (nil: it has none, or swiping is on here).
+    private func accentOptions(for key: KeyboardKey) -> [String]? {
+        guard !swipes, case .character(let letter) = key.kind else { return nil }
+        return accents[letter.lowercased()]
+    }
+
+    /// Holding a letter that has accents shows them, the letter itself
+    /// over its key and the rest beside it (to the left near the right edge).
+    private func startAccentHold(for touch: ObjectIdentifier) {
+        accentTimer?.invalidate()
+        let timer = Timer(timeInterval: accentHold, repeats: false) { [weak self] _ in
+            guard let self, let index = self.active.firstIndex(where: { $0.touch == touch }),
+                  !self.active[index].info.swiping,
+                  let options = self.accentOptions(for: self.active[index].info.key),
+                  let rect = self.frames.first(where: { $0.key.id == self.active[index].info.key.id })?.rect
+            else { return }
+            let width = rect.width, height = rect.height + 4
+            let y = rect.minY - height - 8
+            let fitsRight = rect.minX + width * CGFloat(options.count) <= self.bounds.width
+            let cells = options.indices.map { i in
+                CGRect(x: rect.minX + (fitsRight ? 1 : -1) * width * CGFloat(i), y: y, width: width, height: height)
+            }
+            let popup = KeyAccentPopup(options: options, cells: cells, selected: 0)
+            self.active[index].info.accentPopup = popup
+            self.selection.selectionChanged()
+            self.onAccentsChange?(popup)
+            self.publish()   // the key's own preview gives way to the row
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        accentTimer = timer
+    }
+
+    /// The accent under the finger (the nearest end when it's past the row).
+    private func pickAccent(at x: CGFloat, index: Int) {
+        guard var popup = active[index].info.accentPopup else { return }
+        let nearest = popup.cells.indices.min { abs(popup.cells[$0].midX - x) < abs(popup.cells[$1].midX - x) } ?? 0
+        guard nearest != popup.selected else { return }
+        popup.selected = nearest
+        active[index].info.accentPopup = popup
+        selection.selectionChanged()
+        onAccentsChange?(popup)
+    }
+
     // MARK: Delete repeat
 
     private func startRepeatingDelete() {
@@ -288,7 +492,8 @@ final class KeyTouchView: UIView {
 
     /// Tells SwiftUI which keys to draw pressed, only when that changes.
     private func publish() {
-        let pressed = Set(active.map(\.info.key.id))
+        // A swipe shows its trail and a held letter its accents, not a key preview.
+        let pressed = Set(active.filter { !$0.info.swiping && $0.info.accentPopup == nil }.map(\.info.key.id))
         let cursor = active.contains { $0.info.cursorMode }
         guard pressed != lastPublished.0 || cursor != lastPublished.1 else { return }
         lastPublished = (pressed, cursor)

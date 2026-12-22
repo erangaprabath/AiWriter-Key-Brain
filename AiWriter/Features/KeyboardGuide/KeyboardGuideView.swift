@@ -33,6 +33,9 @@ struct KeyboardGuideView: View {
 
                     KeyboardGuideStepsView(steps: viewModel.viewState.content.steps)
 
+                    KeyboardGuideFullAccessView(uses: viewModel.viewState.content.fullAccessUses,
+                                                neverCollected: viewModel.viewState.content.neverCollected)
+
                     OpenSettingsButton(action: viewModel.openSettings)
 
                     KeyboardGuideTipsView(tips: viewModel.viewState.content.tips)

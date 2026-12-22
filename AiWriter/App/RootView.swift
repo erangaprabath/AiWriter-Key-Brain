@@ -3,21 +3,20 @@
 //  AiWriter
 //
 //  Launch flow: splash → (first launch) intro → AI consent → keyboard setup →
-//  paywall → home. The paywall can't be closed without an active trial or subscription;
-//  a purchase or restore goes straight home. If access ends while the app is
-//  open (trial over, subscription lapsed), the paywall comes back.
+//  home. There is no paywall at launch: new users get three free rewrites in
+//  the app first, and the paywall comes when they try the next one (FirstWinGate).
+//  The keyboard's AI tools still need a plan (KeyboardViewModel.aiLock).
 //
 
 import SwiftUI
 
 enum AppStage: Equatable {
-    case splash, onboarding, aiConsent, keyboardGuide, paywall, main
+    case splash, onboarding, aiConsent, keyboardGuide, main
 }
 
 struct RootView: View {
     @AppStorage("didCompleteOnboarding") private var didCompleteOnboarding = false
     @AppStorage("didSeeKeyboardGuide") private var didSeeKeyboardGuide = false
-    @ObservedObject private var subscriptions = SubscriptionManager.shared
     @ObservedObject private var language = AppLanguageCenter.shared
 
     @State private var stage: AppStage = .splash
@@ -40,10 +39,6 @@ struct RootView: View {
                         didSeeKeyboardGuide = true
                         advance(from: .keyboardGuide)
                     }
-                case .paywall:
-                    PaywallView(isRequired: true) {
-                        withAnimation(.easeInOut(duration: 0.35)) { stage = .main }
-                    }
                 case .main:
                     MainTabView()
                 }
@@ -56,12 +51,6 @@ struct RootView: View {
         .environment(\.locale, language.locale)
         .environment(\.layoutDirection, language.layoutDirection)
         .preferredColorScheme(.light)
-        .onChange(of: subscriptions.hasAccess) { _, hasAccess in
-            // Trial ended or subscription lapsed while the app was open.
-            if !hasAccess, stage == .main {
-                withAnimation(.easeInOut(duration: 0.35)) { stage = .paywall }
-            }
-        }
     }
 
     private func advance(from current: AppStage) {
@@ -70,17 +59,15 @@ struct RootView: View {
         }
     }
 
-    /// Skips any step the user has already done; the paywall only when they
-    /// already have access.
+    /// Skips any step the user has already done.
     private func nextStage(after current: AppStage) -> AppStage {
-        let order: [AppStage] = [.splash, .onboarding, .aiConsent, .keyboardGuide, .paywall, .main]
+        let order: [AppStage] = [.splash, .onboarding, .aiConsent, .keyboardGuide, .main]
         let start = (order.firstIndex(of: current) ?? 0) + 1
         for candidate in order[start...] {
             switch candidate {
             case .onboarding where didCompleteOnboarding: continue
             case .aiConsent where AppSettingsStore.shared.aiConsent != .unknown: continue
             case .keyboardGuide where didSeeKeyboardGuide: continue
-            case .paywall where subscriptions.hasAccess: continue
             default: return candidate
             }
         }
@@ -91,6 +78,7 @@ struct RootView: View {
 struct MainTabView: View {
     @ObservedObject private var consent = AIConsentCenter.shared
     @ObservedObject private var subscriptions = SubscriptionManager.shared
+    @ObservedObject private var firstWin = FirstWinGate.shared
     @State private var showsOwnKeySetup = false
 
     var body: some View {
@@ -111,6 +99,10 @@ struct MainTabView: View {
         .preferredColorScheme(.light)
         .sheet(isPresented: $consent.isPresentingPrompt) {
             AIConsentView(context: .prompt)
+        }
+        // The free rewrites are used up and there's no plan yet.
+        .sheet(isPresented: $firstWin.isPresentingPaywall) {
+            PaywallView()
         }
         // Own Key plan with no key yet: help them add one first.
         .sheet(isPresented: $showsOwnKeySetup) {

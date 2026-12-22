@@ -30,6 +30,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "52C1AC0B3017609400F5EDC7"
                BuildableName = "AiWriter.app"
+               BlueprintName = "AiWriter"
                ReferencedContainer = "container:AiWriter.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -65,6 +66,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "52C1AC0B3017609400F5EDC7"
             BuildableName = "AiWriter.app"
+            BlueprintName = "AiWriter"
             ReferencedContainer = "container:AiWriter.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
@@ -83,6 +85,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "52C1AC0B3017609400F5EDC7"
             BuildableName = "AiWriter.app"
+            BlueprintName = "AiWriter"
             ReferencedContainer = "container:AiWriter.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

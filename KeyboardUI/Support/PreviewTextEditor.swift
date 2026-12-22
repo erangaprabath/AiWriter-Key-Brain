@@ -24,10 +24,18 @@ final class PreviewTextEditor: ObservableObject, ProxyTextEditor {
     var contextBeforeInput: String { text }
 
     func insertText(_ newText: String) {
+        if let selection, text.hasSuffix(selection) { text.removeLast(selection.count) }
+        selection = nil
         text.append(newText)
     }
 
     func deleteBackward() {
+        // A selection (always at the end here) goes as a whole.
+        if let selection, text.hasSuffix(selection) {
+            text.removeLast(selection.count)
+            self.selection = nil
+            return
+        }
         guard !text.isEmpty else { return }
         text.removeLast()
     }
@@ -55,4 +63,19 @@ final class PreviewTextEditor: ObservableObject, ProxyTextEditor {
     /// Set by the app to the iPhone's own light/dark setting, so the preview
     /// shows what the real keyboard will look like (the app itself is light).
     var prefersDarkKeyboard = false
+
+    var isSensitiveField: Bool { false }
+    var allowsAutocorrection: Bool { true }
+
+    // The preview has no selection or clipboard unless a design check sets
+    // them (KeyboardProbeView): the selection is the end of the text, and
+    // the clipboard is its own, not the iPhone's.
+    var selection: String?
+    var clipboard: String?
+    var selectedText: String? { selection }
+    var canPaste: Bool { clipboard != nil }
+    func clipboardText() -> String? { clipboard }
+    func copyToClipboard(_ text: String) { clipboard = text }
+    var linkCopyCount: Int? { nil }
 }
+

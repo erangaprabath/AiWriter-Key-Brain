@@ -2,17 +2,7 @@
   "images": [
     {
       "idiom": "universal",
-      "scale": "1x"
-    },
-    {
-      "idiom": "universal",
-      "scale": "2x",
-      "filename": "tool.formal@2x.png"
-    },
-    {
-      "idiom": "universal",
-      "scale": "3x",
-      "filename": "tool.formal@3x.png"
+      "filename": "tool.formal.svg"
     }
   ],
   "info": {
@@ -20,6 +10,7 @@
     "version": 1
   },
   "properties": {
-    "preserves-vector-representation": false
+    "preserves-vector-representation": true,
+    "template-rendering-intent": "template"
   }
 }

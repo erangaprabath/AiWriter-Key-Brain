@@ -87,14 +87,18 @@ final class EditingViewModel: ObservableObject {
             return
         }
 
+        guard FirstWinGate.shared.mayRun() else { return }
+
         viewState.result = .loading(mode)
         task = Task { [weak self] in
             guard let self else { return }
             do {
+                _ = OwnKeyNotice.take()   // only this request's notice
                 let output = try await service.refine(input, mode: mode, targetLanguage: target, source: nil)
                 if Task.isCancelled { return }
                 viewState.runningSituation = nil
-                viewState.result = .data(.result(AIResult(text: output, mode: mode)))
+                viewState.result = .data(.result(AIResult(text: output, mode: mode, note: OwnKeyNotice.take()?.message)))
+                FirstWinGate.shared.recordSuccess(input: input, output: output)
             } catch is CancellationError {
             } catch AIConsentError.required {
                 if Task.isCancelled { return }
@@ -119,6 +123,7 @@ final class EditingViewModel: ObservableObject {
             viewState.replies = .failure(ReplyError.noMessage)
             return
         }
+        guard FirstWinGate.shared.mayRun() else { return }
         replyTask?.cancel()
         viewState.replies = .loading
         replyTask = Task { [weak self] in
@@ -127,6 +132,7 @@ final class EditingViewModel: ObservableObject {
                 let replies = try await replyService.suggestReplies(to: message, draft: nil)
                 if Task.isCancelled { return }
                 viewState.replies = .data(EditingReplies(suggestions: replies))
+                FirstWinGate.shared.recordSuccess()
             } catch is CancellationError {
             } catch AIConsentError.required {
                 if Task.isCancelled { return }

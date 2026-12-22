@@ -1,0 +1,516 @@
+{
+  "about": "Grammar regression set (complaint #5). 'fix': the output must contain one option from each mustContain group and none of mustNotContain (case-insensitive). 'keep': correct text must come back unchanged (ignoring case, spacing and the final punctuation) unless mustContain is given, then only those are checked. 'acceptOutputs' lists other answers that also pass.",
+  "cases": [
+    {
+      "id": "lucy",
+      "kind": "fix",
+      "source": "review: 'Hello I'm went to school said Lucy' (CorrectMe said no mistakes)",
+      "input": "Hello I'm went to school said Lucy",
+      "mustContain": [
+        [
+          "I went",
+          "I'm going",
+          "I've gone",
+          "I have gone",
+          "I am going"
+        ]
+      ],
+      "mustNotContain": [
+        "I'm went"
+      ],
+      "note": ""
+    },
+    {
+      "id": "dont-nothing",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "he dont know nothing about it",
+      "mustContain": [
+        [
+          "doesn't know anything",
+          "does not know anything"
+        ]
+      ],
+      "mustNotContain": [
+        "dont",
+        "know nothing"
+      ],
+      "note": ""
+    },
+    {
+      "id": "has-went",
+      "kind": "fix",
+      "source": "onboarding grammar sample",
+      "input": "i has went to the meeting yesterday but nobody were their",
+      "mustContain": [
+        [
+          "there"
+        ]
+      ],
+      "mustNotContain": [
+        "has went",
+        "nobody were",
+        "were their"
+      ],
+      "note": ""
+    },
+    {
+      "id": "me-and-him",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Me and him goes to the gym every day.",
+      "mustContain": [
+        [
+          "He and I go"
+        ]
+      ],
+      "mustNotContain": [
+        "him goes"
+      ],
+      "note": ""
+    },
+    {
+      "id": "their-there",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Their going to there house tomorrow.",
+      "mustContain": [
+        [
+          "They're going to their house",
+          "They are going to their house"
+        ]
+      ],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "your-youre",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Your the best, thank you so much!",
+      "mustContain": [
+        [
+          "You're the best",
+          "You are the best"
+        ]
+      ],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "i-seen",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "I seen him yesterday at the shop.",
+      "mustContain": [
+        [
+          "I saw him",
+          "I've seen him",
+          "I have seen him"
+        ]
+      ],
+      "mustNotContain": [
+        "I seen"
+      ],
+      "note": ""
+    },
+    {
+      "id": "she-dont",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "She don't like coffee.",
+      "mustContain": [
+        [
+          "doesn't like",
+          "does not like"
+        ]
+      ],
+      "mustNotContain": [
+        "don't like"
+      ],
+      "note": ""
+    },
+    {
+      "id": "we-was",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "We was waiting for you for two hours.",
+      "mustContain": [
+        [
+          "were waiting"
+        ]
+      ],
+      "mustNotContain": [
+        "was waiting"
+      ],
+      "note": ""
+    },
+    {
+      "id": "datas",
+      "kind": "fix",
+      "source": "common learner mistake (plural agreement)",
+      "input": "The datas shows that sales is increasing.",
+      "mustContain": [
+        [
+          "sales are increasing"
+        ]
+      ],
+      "mustNotContain": [
+        "datas",
+        "sales is"
+      ],
+      "note": ""
+    },
+    {
+      "id": "borrow-lend",
+      "kind": "fix",
+      "source": "common Sri Lankan/Indian English mistake",
+      "input": "Can you borrow me your pen?",
+      "mustContain": [
+        [
+          "lend me"
+        ]
+      ],
+      "mustNotContain": [
+        "borrow me"
+      ],
+      "note": ""
+    },
+    {
+      "id": "am-agree",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "I am agree with you.",
+      "mustContain": [
+        [
+          "I agree"
+        ]
+      ],
+      "mustNotContain": [
+        "am agree"
+      ],
+      "note": ""
+    },
+    {
+      "id": "more-taller",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "He is more taller than his brother.",
+      "mustContain": [
+        [
+          "taller than"
+        ]
+      ],
+      "mustNotContain": [
+        "more taller"
+      ],
+      "note": ""
+    },
+    {
+      "id": "didnt-went",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "I didn't went to work today because I was sick.",
+      "mustContain": [
+        [
+          "didn't go",
+          "did not go"
+        ]
+      ],
+      "mustNotContain": [
+        "didn't went"
+      ],
+      "note": ""
+    },
+    {
+      "id": "each-have",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Each of the students have a book.",
+      "mustContain": [
+        [
+          "has a book"
+        ]
+      ],
+      "mustNotContain": [
+        "students have"
+      ],
+      "note": ""
+    },
+    {
+      "id": "there-is-many",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "There is many reasons to stay.",
+      "mustContain": [
+        [
+          "There are many reasons"
+        ]
+      ],
+      "mustNotContain": [
+        "There is many"
+      ],
+      "note": ""
+    },
+    {
+      "id": "spelling",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "i recieved you're email and will reply tommorow",
+      "mustContain": [
+        [
+          "received"
+        ],
+        [
+          "your email"
+        ],
+        [
+          "tomorrow"
+        ]
+      ],
+      "mustNotContain": [
+        "recieved",
+        "you're email",
+        "tommorow"
+      ],
+      "note": ""
+    },
+    {
+      "id": "its-its",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Its a beautiful day and the dog wagged it's tail.",
+      "mustContain": [
+        [
+          "It's a beautiful",
+          "It is a beautiful"
+        ],
+        [
+          "its tail"
+        ]
+      ],
+      "mustNotContain": [
+        "it's tail"
+      ],
+      "note": ""
+    },
+    {
+      "id": "has-two-brother",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "I has two brother and one sister.",
+      "mustContain": [
+        [
+          "have two brothers"
+        ]
+      ],
+      "mustNotContain": [
+        "I has",
+        "two brother "
+      ],
+      "note": ""
+    },
+    {
+      "id": "past-tense",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "Yesterday I go to the market and buy some fish.",
+      "mustContain": [
+        [
+          "went to the market"
+        ],
+        [
+          "bought"
+        ]
+      ],
+      "mustNotContain": [
+        "I go to"
+      ],
+      "note": ""
+    },
+    {
+      "id": "correct-1",
+      "kind": "keep",
+      "source": "review: 'It changes words that were correct' (Typeright)",
+      "input": "I went to the meeting yesterday, but nobody was there.",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "correct-2",
+      "kind": "keep",
+      "source": "review: Typeright/Grammarly introducing mistakes",
+      "input": "Could you send me the report by Friday?",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "correct-names",
+      "kind": "keep",
+      "source": "names and numbers must stay",
+      "input": "We're meeting at 3 pm at Galle Face Green.",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "correct-3",
+      "kind": "keep",
+      "source": "review: changes correct text",
+      "input": "Thanks for your help today, I really appreciate it.",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": "The comma joins two sentences, so a semicolon or full stop is a fair fix; any other change fails.",
+      "acceptOutputs": [
+        "Thanks for your help today; I really appreciate it.",
+        "Thanks for your help today. I really appreciate it."
+      ]
+    },
+    {
+      "id": "chat-short-forms",
+      "kind": "fix",
+      "source": "Fix Grammar spells out short forms (2026-12-20)",
+      "input": "btw I'll be there in 10 mins lol",
+      "mustContain": [
+        [
+          "by the way"
+        ],
+        [
+          "10 minutes"
+        ]
+      ],
+      "mustNotContain": [
+        "btw",
+        "mins"
+      ],
+      "note": "lol may stay."
+    },
+    {
+      "id": "correct-4",
+      "kind": "keep",
+      "source": "review: changes correct text",
+      "input": "Honestly, I don't think that's a good idea.",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "negation-cant",
+      "kind": "fix",
+      "source": "review: 'changes the meaning' (QuillBot) - negation",
+      "input": "I cant come to the party tonite sorry",
+      "mustContain": [
+        [
+          "can't come",
+          "cannot come",
+          "can not come"
+        ],
+        [
+          "tonight"
+        ]
+      ],
+      "mustNotContain": [
+        "I can come"
+      ],
+      "note": "Short forms are spelled out in Fix Grammar, so 'tonite' becomes 'tonight'."
+    },
+    {
+      "id": "negation-dont",
+      "kind": "fix",
+      "source": "negation must survive",
+      "input": "Dont send the money until I confirm.",
+      "mustContain": [
+        [
+          "Don't send",
+          "Do not send"
+        ],
+        [
+          "until I confirm"
+        ]
+      ],
+      "mustNotContain": [],
+      "note": ""
+    },
+    {
+      "id": "wasnt-monday",
+      "kind": "fix",
+      "source": "common learner mistake",
+      "input": "The meeting was'nt cancelled, it was moved to monday.",
+      "mustContain": [
+        [
+          "wasn't cancelled",
+          "wasn't canceled",
+          "was not cancelled",
+          "was not canceled"
+        ],
+        [
+          "Monday"
+        ]
+      ],
+      "mustNotContain": [
+        "was'nt"
+      ],
+      "note": ""
+    },
+    {
+      "id": "no-mistakes-trap",
+      "kind": "fix",
+      "source": "review: 'No matter what you write, it always tells you that you're correct' (CorrectMe)",
+      "input": "Me no understand why this app say everything correct.",
+      "mustContain": [
+        [
+          "I don't understand",
+          "I do not understand"
+        ]
+      ],
+      "mustNotContain": [
+        "Me no understand",
+        "app say"
+      ],
+      "note": ""
+    },
+    {
+      "id": "short-forms",
+      "kind": "fix",
+      "source": "user request 2026-12-20: no short forms in Fix Grammar",
+      "input": "wdym u cant come tmrw? idk what to tell them rn",
+      "mustContain": [
+        [
+          "what do you mean"
+        ],
+        [
+          "you can't",
+          "you cannot"
+        ],
+        [
+          "tomorrow"
+        ],
+        [
+          "I don't know"
+        ],
+        [
+          "right now"
+        ]
+      ],
+      "mustNotContain": [
+        "wdym",
+        "tmrw",
+        "idk",
+        "rn",
+        " u "
+      ],
+      "note": ""
+    },
+    {
+      "id": "contractions-stay",
+      "kind": "keep",
+      "source": "user request 2026-12-20: contractions are fine",
+      "input": "I don't think it's ready, and we can't ship it today.",
+      "mustContain": [],
+      "mustNotContain": [],
+      "note": "Contractions must not be expanded."
+    }
+  ]
+}

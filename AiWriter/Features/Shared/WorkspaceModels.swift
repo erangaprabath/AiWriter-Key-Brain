@@ -10,6 +10,8 @@ import Foundation
 struct AIResult: Equatable {
     let text: String
     let mode: RefineMode
+    /// Something the user should know, e.g. their Gemini credit ran out and ChatGPT did it.
+    var note: String? = nil
 }
 
 enum WorkspaceOutcome: Equatable {

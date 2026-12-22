@@ -8,15 +8,24 @@
 import SwiftUI
 import AppKit
 
-/// One of the app's tool icons (Fluent Emoji PNGs in the app's asset
-/// catalog), read straight from the project folder.
+/// One of the app's tool icons (Phosphor duotone SVGs in the app's asset
+/// catalog), read straight from the project folder and drawn in the tool's
+/// color (the light shades: the chips and buttons behind them are white).
 struct AssetIcon: View {
     let name: String
     var size: CGFloat = 16
+    var color: Color? = nil
+
+    private static let tints: [String: UInt] = [
+        "tool.transliterate": 0x6D4AFF, "quick.reply": 0x0891B2, "tool.simplify": 0x65A30D,
+        "tool.translate": 0x4F46E5, "tool.friendly": 0xE11D48,
+    ]
 
     var body: some View {
-        if let image = NSImage(contentsOfFile: "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name)@3x.png") {
-            Image(nsImage: image).resizable().interpolation(.high).frame(width: size, height: size)
+        if let image = NSImage(contentsOfFile: "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name).svg") {
+            Image(nsImage: image).renderingMode(.template).resizable().interpolation(.high)
+                .foregroundStyle(color ?? Color(hex: Self.tints[name] ?? 0xFFFFFF))
+                .frame(width: size, height: size)
         } else {
             Color.clear.frame(width: size, height: size)
         }

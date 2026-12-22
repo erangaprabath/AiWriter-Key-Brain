@@ -29,6 +29,13 @@ struct ResultCardView: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
+            if let note = result.note {
+                Label(note, systemImage: "info.circle.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+
             if primary != nil || secondary != nil {
                 HStack(spacing: 10) {
                     if let secondary {
@@ -200,10 +207,17 @@ struct ResultFailureCard: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
-                Button("Try again", action: onRetry)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(minHeight: 32)
+                HStack(spacing: 20) {
+                    Button("Try again", action: onRetry)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                        .accessibilityIdentifier("result.retry")
+                    // Not for "type some text" or "you're offline": support can't help there.
+                    if (error as? APIError)?.isOnTheUsersSide != true {
+                        ContactSupportButton()
+                    }
+                }
             }
             Spacer(minLength: 0)
         }

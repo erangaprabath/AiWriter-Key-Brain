@@ -11,7 +11,7 @@
 
 import Foundation
 
-enum AppGroup {
+nonisolated enum AppGroup {
     static let identifier = "group.com.BigDream.AiWriter"
 
     /// Shared defaults visible to both app and keyboard. Falls back to

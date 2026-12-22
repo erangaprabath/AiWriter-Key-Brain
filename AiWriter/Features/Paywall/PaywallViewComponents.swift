@@ -20,16 +20,19 @@ struct PaywallBackgroundView: View {
 
 struct PaywallCloseButton: View {
     let action: () -> Void
+    /// The circle grows with the text size, so the ✕ always fits inside it.
+    @ScaledMetric(relativeTo: .subheadline) private var circle: CGFloat = 32
 
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark")
-                .font(.system(size: 14, weight: .bold))
+                .font(.subheadline.weight(.bold))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(Theme.textSecondary)
-                .frame(width: 32, height: 32)
+                .frame(width: min(circle, 48), height: min(circle, 48))
                 .background(Theme.card, in: Circle())
                 .overlay(Circle().stroke(Theme.cardStroke, lineWidth: 1))
-                .frame(width: 44, height: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
@@ -44,25 +47,15 @@ struct PaywallHeroView: View {
     let subtitle: String
 
     var body: some View {
-        VStack(spacing: 10) {
-            ZStack(alignment: .bottomTrailing) {
-                Circle()
-                    .fill(Theme.accent.opacity(0.28))
-                    .frame(width: 100, height: 100)
-                    .blur(radius: 30)
-                    .frame(width: 52, height: 52)
-                BrandMark(size: 52)
-                Text("PRO")
-                    .font(.caption2.weight(.heavy))
-                    .fontWidth(.expanded)
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 8).padding(.vertical, 4)
-                    .background(Theme.proGradient, in: Capsule())
-                    .overlay(Capsule().stroke(.white, lineWidth: 2))
-                    .offset(x: 18, y: 10)
-            }
-            .padding(.bottom, 4)
-            .accessibilityHidden(true)
+        // Short on purpose: the plans should be on screen without scrolling.
+        VStack(spacing: 8) {
+            Text("PRO")
+                .font(.caption2.weight(.heavy))
+                .fontWidth(.expanded)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10).padding(.vertical, 4)
+                .background(Theme.proGradient, in: Capsule())
+                .accessibilityHidden(true)
 
             VStack(spacing: 4) {
                 Text(title)
@@ -85,27 +78,38 @@ struct PaywallHeroView: View {
 
 struct PaywallFeaturesView: View {
     let features: [PaywallFeature]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // Two benefits per row keeps every plan above the fold.
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)],
+        // Two benefits per row keeps every plan above the fold; one per row at
+        // accessibility text sizes so the benefit names aren't cut off.
+        let count = typeSize.isAccessibilitySize ? 1 : 2
+        VStack(alignment: .leading, spacing: 10) {
+        Text("What you get", comment: "Paywall: heading over the list of benefits")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(Theme.textSecondary)
+            .accessibilityAddTraits(.isHeader)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: count),
                   alignment: .leading, spacing: 10) {
             ForEach(features) { feature in
                 HStack(spacing: 8) {
-                    Image(systemName: feature.icon)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(width: 26, height: 26)
-                        .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    if !typeSize.isAccessibilitySize {
+                        Image(systemName: feature.icon)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(width: 26, height: 26)
+                            .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    }
                     Text(feature.title)
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.85)
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.85)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
             }
+        }
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -151,7 +155,7 @@ private struct PaywallStatusDataView: View {
         if status.isOwnKey {
             HStack(spacing: 14) {
                 Image(systemName: "key.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(Theme.accent)
                     .frame(width: 44, height: 44)
                     .background(Theme.softViolet, in: Circle())
@@ -174,7 +178,7 @@ private struct PaywallStatusDataView: View {
         } else if status.isPro {
             HStack(spacing: 14) {
                 Image(systemName: "crown.fill")
-                    .font(.system(size: 18, weight: .semibold))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
                     .frame(width: 44, height: 44)
                     .background(Theme.proGradient, in: Circle())
@@ -258,14 +262,22 @@ private struct PaywallPlansDataView: View {
             }
             let ownKeyPlans = plans.filter(\.isOwnKey)
             if !ownKeyPlans.isEmpty {
-                HStack(spacing: 6) {
-                    Image(systemName: "key.fill")
-                    Text("Have your own Gemini or ChatGPT key?")
+                // Always shown and promoted: the cheapest plan, and Gemini keys are free.
+                VStack(alignment: .leading, spacing: 2) {
+                    Label(String(localized: "Or bring your own AI key", comment: "Paywall heading over the Own Key plan"),
+                          systemImage: "key.fill")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Gemini keys are free from Google. Use yours and pay less for every tool.",
+                         comment: "Paywall line over the Own Key plan")
+                        .font(.caption)
+                        .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 2)
+                .padding(.top, 6)
+                .padding(.bottom, 4)
                 ForEach(ownKeyPlans) { plan in
                     PaywallPlanCard(plan: plan, isSelected: plan.id == selectedID) { onSelect(plan) }
                 }
@@ -278,6 +290,7 @@ private struct PaywallPlansDataView: View {
             }
         }
         .sensoryFeedback(.selection, trigger: selectedID)
+
     }
 }
 
@@ -285,6 +298,7 @@ private struct PaywallPlanCard: View {
     let plan: PaywallPlan
     let isSelected: Bool
     let onTap: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: onTap) {
@@ -296,7 +310,7 @@ private struct PaywallPlanCard: View {
                     if isSelected {
                         Circle().fill(Theme.accent).frame(width: 24, height: 24)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 11, weight: .heavy))
+                            .font(.caption2.weight(.heavy))
                             .foregroundStyle(.white)
                     }
                 }
@@ -305,33 +319,29 @@ private struct PaywallPlanCard: View {
                     Text(plan.title)
                         .font(.headline)
                         .foregroundStyle(Theme.textPrimary)
-                    Text(plan.detail)
-                        .font(.footnote)
-                        .foregroundStyle(Theme.textSecondary)
+                    if !plan.detail.isEmpty {
+                        Text(plan.detail)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.textSecondary)
+                    }
+                    // Just the length: the dates are in the timeline under the plans.
                     if let trial = plan.trialText {
-                        Text(plan.trialEndText.map {
-                            String(localized: "\(trial) · ends \($0)",
-                                   comment: "Free trial length and the date it ends, e.g. 3-day free trial · ends Dec 5")
-                        } ?? trial)
+                        Text(trial)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(Theme.success)
                     }
+                    // At accessibility sizes the price goes under the plan name.
+                    if typeSize.isAccessibilitySize { price(alignment: .leading) }
                 }
 
                 Spacer(minLength: 8)
 
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(plan.price)
-                        .font(.headline)
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.textPrimary)
-                    Text(plan.period)
-                        .font(.caption)
-                        .foregroundStyle(Theme.textSecondary)
-                }
+                if !typeSize.isAccessibilitySize { price(alignment: .trailing) }
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            // Room for the "Save" badge so it doesn't cover the plan name.
+            .padding(.top, typeSize.isAccessibilitySize && plan.badge != nil ? 28 : 0)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(isSelected ? Theme.softViolet.opacity(0.6) : Theme.card)
@@ -355,6 +365,18 @@ private struct PaywallPlanCard: View {
         .buttonStyle(PressScaleStyle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func price(alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            Text(plan.price)
+                .font(.headline)
+                .monospacedDigit()
+                .foregroundStyle(Theme.textPrimary)
+            Text(plan.period)
+                .font(.caption)
+                .foregroundStyle(Theme.textSecondary)
+        }
     }
 }
 
@@ -383,6 +405,74 @@ private struct PaywallPlansFailureView: View {
     }
 }
 
+// MARK: - Trial timeline
+
+/// Today → reminder → plan starts, shown for a plan with a free trial so nobody
+/// is surprised by the first charge (complaints.md #1).
+struct PaywallTrialTimelineView: View {
+    let plan: PaywallPlan
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private struct Step: Identifiable {
+        let id: Int
+        let icon: String
+        let when: String
+        let what: String
+    }
+
+    private var steps: [Step] {
+        guard let end = plan.trialEnds else { return [] }
+        var steps = [Step(id: 0, icon: "lock.open.fill",
+                          when: String(localized: "Today", comment: "Trial timeline: the day the free trial starts"),
+                          what: String(localized: "Free", comment: "Trial timeline: today costs nothing"))]
+        if let reminder = TrialReminder.fireDate(trialEnd: end) {
+            steps.append(Step(id: 1, icon: "bell.fill",
+                              when: PaywallDates.short(reminder),
+                              what: String(localized: "Reminder", comment: "Trial timeline: we send a reminder the day before the trial ends")))
+        }
+        steps.append(Step(id: 2, icon: "creditcard.fill",
+                          when: PaywallDates.short(end),
+                          what: "\(plan.price)\(plan.period)"))
+        return steps
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            layout {
+                ForEach(steps) { step in
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Image(systemName: step.icon)
+                            .font(.footnote)
+                            .foregroundStyle(Theme.accent)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(step.when).font(.footnote.weight(.semibold)).foregroundStyle(Theme.textPrimary)
+                            Text(step.what).font(.footnote).foregroundStyle(Theme.textSecondary)
+                        }
+                    }
+                    .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity, alignment: .leading)
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            if let end = plan.trialEnds {
+                Text("Cancel before \(PaywallDates.short(end)) and you pay nothing.",
+                     comment: "Under the trial timeline; the argument is the date the trial ends")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.success)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .accessibilityIdentifier("paywall.trialTimeline")
+    }
+}
+
 // MARK: - Footer (sticky CTA + legal)
 
 struct PaywallFooterView: View {
@@ -393,6 +483,9 @@ struct PaywallFooterView: View {
     let onPurchase: () -> Void
     let onRestore: () -> Void
     let onDone: () -> Void
+    /// False at accessibility text sizes: the fine print and links then sit at
+    /// the end of the scrolling content, so the sticky footer stays small.
+    var showsDetails: Bool = true
 
     var body: some View {
         VStack(spacing: 10) {
@@ -410,14 +503,33 @@ struct PaywallFooterView: View {
                 )
                 .disabled(plan == nil)
 
-                Text(finePrint)
-                    .font(.caption)
-                    .foregroundStyle(Theme.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+                if showsDetails { PaywallFinePrint(plan: plan) }
             }
 
-            HStack(spacing: 8) {
+            if showsDetails { PaywallLegalRow(isRestoring: isRestoring, onRestore: onRestore) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
+        .background(
+            Theme.canvas
+                .shadow(color: Theme.shadowLifted, radius: 16, x: 0, y: -4)
+                .ignoresSafeArea()
+        )
+    }
+}
+
+/// Terms, Privacy and Restore: in a row, or stacked at accessibility sizes.
+struct PaywallLegalRow: View {
+    let isRestoring: Bool
+    let onRestore: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        layout {
                 PaywallLegalButton(title: String(localized: "Terms of Use"), url: AppLinks.termsOfUse)
                 PaywallLegalButton(title: String(localized: "Privacy Policy"), url: AppLinks.privacyPolicy)
                 Button(action: onRestore) {
@@ -431,23 +543,28 @@ struct PaywallFooterView: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .padding(.horizontal, 12)
-                    .frame(height: 32)
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 32)
                     .background(Theme.card, in: Capsule())
                     .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
                     .frame(minHeight: 44)
                 }
                 .disabled(isRestoring)
                 .accessibilityLabel("Restore purchases")
-            }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 14)
-        .padding(.bottom, 6)
-        .background(
-            Theme.canvas
-                .shadow(color: Theme.shadowLifted, radius: 16, x: 0, y: -4)
-                .ignoresSafeArea()
-        )
+    }
+}
+
+/// Price, trial and renewal terms under the buy button.
+struct PaywallFinePrint: View {
+    let plan: PaywallPlan?
+
+    var body: some View {
+        Text(finePrint)
+            .font(.caption)
+            .foregroundStyle(Theme.textSecondary)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var finePrint: String {
@@ -487,12 +604,13 @@ struct PaywallLegalButton: View {
         Link(destination: url) {
             HStack(spacing: 4) {
                 Text(title)
-                Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .bold))
+                Image(systemName: "arrow.up.right").font(.caption2.weight(.bold))
             }
             .font(.caption.weight(.semibold))
             .foregroundStyle(Theme.accent)
             .padding(.horizontal, 12)
-            .frame(height: 32)
+            .padding(.vertical, 6)
+            .frame(minHeight: 32)
             .background(Theme.softViolet, in: Capsule())
             .frame(minHeight: 44)
         }
@@ -508,6 +626,7 @@ struct PaywallEntryCard: View {
     /// When the user's free trial ends (nil = not on a trial).
     var trialEnds: Date? = nil
     let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var subtitle: String {
         if let trialEnds, isPro || isOwnKey {
@@ -521,11 +640,15 @@ struct PaywallEntryCard: View {
     var body: some View {
         Button(action: onOpen) {
             HStack(spacing: 14) {
-                Image(systemName: isOwnKey && !isPro ? "key.fill" : "crown.fill")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Theme.accent)
-                    .frame(width: 44, height: 44)
-                    .background(.white, in: Circle())
+                // Decorative: dropped at accessibility sizes to give the text room.
+                if !typeSize.isAccessibilitySize {
+                    Image(systemName: isOwnKey && !isPro ? "key.fill" : "crown.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(width: 44, height: 44)
+                        .background(.white, in: Circle())
+                        .accessibilityHidden(true)
+                }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(isPro ? "Key Brain Pro" : (isOwnKey ? "Own Key plan" : "Upgrade to Pro"))
                         .font(.headline)

@@ -193,7 +193,7 @@ private struct OwnKeyEngineRow: View {
                     switch option.engine {
                     case .keyBrain:
                         Image(systemName: "sparkles")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 34, height: 34)
                             .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -214,7 +214,7 @@ private struct OwnKeyEngineRow: View {
                 }
                 Spacer(minLength: 8)
                 Image(systemName: option.isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
+                    .font(.title2)
                     .foregroundStyle(option.isSelected ? Theme.accent : Theme.cardStroke)
             }
             .padding(.horizontal, 14)
@@ -448,7 +448,7 @@ private struct OwnKeyField: View {
 
             Button(action: onToggleVisibility) {
                 Image(systemName: isVisible ? "eye.slash" : "eye")
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.callout.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
                     .frame(width: 44, height: 44)
                     .contentShape(Rectangle())
@@ -591,7 +591,7 @@ private struct OwnKeyConnectedCard: View {
                     ProviderLogoTile(provider: connection.provider, size: 44)
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 15, weight: .bold))
+                                .font(.subheadline.weight(.bold))
                                 .foregroundStyle(.white, Theme.success)
                                 .background(Circle().fill(.white).padding(1))
                                 .offset(x: 5, y: 5)
@@ -918,7 +918,7 @@ struct OwnKeyNotesView: View {
                 ForEach(notes) { note in
                     HStack(alignment: .top, spacing: 14) {
                         Image(systemName: note.icon)
-                            .font(.system(size: 16, weight: .semibold))
+                            .font(.callout.weight(.semibold))
                             .foregroundStyle(Theme.accent)
                             .frame(width: 40, height: 40)
                             .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
@@ -988,7 +988,7 @@ private struct OwnKeyPlanDataView: View {
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 0) {
                     Text(plan.price)
-                        .font(.system(size: 28, weight: .bold))
+                        .font(.title.weight(.bold))
                         .foregroundStyle(Theme.textPrimary)
                     Text(plan.period)
                         .font(.caption)
@@ -1070,7 +1070,7 @@ private struct OwnKeyUsageCard: View {
                             .accessibilityAddTraits(.isHeader)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
                             Text(summary.month.totalTokens, format: .number.notation(.compactName))
-                                .font(.system(size: 34, weight: .bold, design: .rounded))
+                                .font(.system(.largeTitle, design: .rounded, weight: .bold))
                                 .foregroundStyle(Theme.textPrimary)
                                 .contentTransition(.numericText())
                             Text("this month", comment: "After the month's token total, e.g. 8.1K this month")
@@ -1195,5 +1195,65 @@ private struct OwnKeyUsageStat: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.softViolet.opacity(0.6), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: - Paste after the key page
+
+/// Shown when the user comes back from the key page: Apple's Paste button
+/// (no "Allow Paste?" question) pastes the copied key, and Key Brain checks
+/// and saves it straight away.
+struct OwnKeyPasteFromPageView: View {
+    let provider: AIProvider
+    let onPaste: (String) -> Void
+    let onOpenAgain: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        SoftCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Copied your key?", comment: "Card after the user closes Google AI Studio or OpenAI Platform")
+                            .font(.headline)
+                            .foregroundStyle(Theme.textPrimary)
+                        Text(String(localized: "Tap Paste. Key Brain checks your \(provider.keyName) and saves it.",
+                                    comment: "Card after the key page; the argument is e.g. Gemini API key"))
+                            .font(.subheadline)
+                            .foregroundStyle(Theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Button(action: onDismiss) {
+                        Image(systemName: "xmark")
+                            .font(.footnote.weight(.semibold))
+                            .foregroundStyle(Theme.textSecondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(String(localized: "Not now"))
+                    .accessibilityIdentifier("ownKey.pasteFromPage.dismiss")
+                }
+
+                PasteButton(payloadType: String.self) { strings in
+                    let text = strings.joined()
+                    Task { @MainActor in onPaste(text) }
+                }
+                .labelStyle(.titleAndIcon)
+                .buttonBorderShape(.capsule)
+                .tint(Theme.accent)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("ownKey.pasteFromPage.paste")
+
+                Button(action: onOpenAgain) {
+                    Text(String(localized: "Open \(provider.keyPageName) again",
+                                comment: "The argument is Google AI Studio or OpenAI Platform"))
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 44)
+                }
+                .accessibilityIdentifier("ownKey.pasteFromPage.openAgain")
+            }
+        }
+        .accessibilityIdentifier("ownKey.pasteFromPage")
     }
 }

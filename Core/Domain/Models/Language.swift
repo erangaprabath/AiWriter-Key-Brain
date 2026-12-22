@@ -52,6 +52,7 @@ struct Language: Identifiable, Hashable, Sendable {
         case "ur": return String(localized: "Urdu", comment: "Language name in the Translate list")
         case "ml": return String(localized: "Malayalam", comment: "Language name in the Translate list")
         case "ne": return String(localized: "Nepali", comment: "Language name in the Translate list")
+        case "mr": return String(localized: "Marathi", comment: "Language name in the Translate list")
         default:   return name
         }
     }

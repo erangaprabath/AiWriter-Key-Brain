@@ -6,35 +6,38 @@
   <title>Privacy Policy · Key Brain</title>
   <meta name="description" content="How the Key Brain app and keyboard handle your information.">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/styles.css?v=4">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>Key Brain</span></a>
+      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Key Brain</span></a>
       <nav class="nav" aria-label="Site">
+        <a href="/mac">Mac</a>
         <a href="/support">Support</a>
         <a href="/privacy" aria-current="page">Privacy</a>
         <a href="/terms">Terms</a>
+        <a class="nav-cta" href="/mac#download">Download for Mac</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <span class="eyebrow">Legal</span>
       <h1>Privacy Policy</h1>
-      <p class="updated">Effective November 15, 2026</p>
+      <p class="updated">Effective December 19, 2026</p>
 
-      <p>This policy explains how <strong>Key Brain</strong> (the iPhone and iPad app and its keyboard, together the “App”) handles your information. The App is provided by Eranga Prabath (“we”, “us”).</p>
+      <p>This policy explains how <strong>Key Brain</strong> (the iPhone and iPad app and its keyboard, and the Mac app, together the “App”) handles your information. The App is provided by Eranga Prabath (“we”, “us”).</p>
 
       <section class="summary" aria-labelledby="short">
         <h2 id="short">The short version</h2>
         <ul>
           <li>No account is needed, and we don't show ads or use tracking or analytics tools.</li>
-          <li>Text leaves your device only when you tap an AI tool, and only with your permission.</li>
-          <li>Text sent for AI processing isn't stored and isn't used to train AI models.</li>
-          <li>The keyboard doesn't record what you type.</li>
+          <li><strong>Key Brain AI runs on OpenAI's GPT models</strong>, through the OpenAI API. Text is sent only when you use an AI tool (a tap on iPhone, a shortcut on Mac), and only after you agree.</li>
+          <li><strong>Key Brain doesn't store your text and never uses it to train AI models</strong>, and OpenAI doesn't use API data for training. If you add your own Gemini or OpenAI key, your text goes straight from your device to that company under your account's terms.</li>
+          <li>The keyboard doesn't record what you type, and the Mac app never reads password fields.</li>
           <li>Payments are handled by Apple. We never see your card details.</li>
         </ul>
       </section>
@@ -45,6 +48,7 @@
           <li><a href="#what">Information we process</a></li>
           <li><a href="#ai">AI processing</a></li>
           <li><a href="#keyboard">The Key Brain keyboard</a></li>
+          <li><a href="#mac">Key Brain for Mac</a></li>
           <li><a href="#use">How we use information</a></li>
           <li><a href="#sharing">Who we share it with</a></li>
           <li><a href="#retention">How long we keep it</a></li>
@@ -60,7 +64,13 @@
       <h2 id="what">1. Information we process</h2>
 
       <h3>Text you choose to rewrite</h3>
-      <p>When you tap an AI tool (for example Improve, To English, a tone or Humanize), the text you are rewriting and the name of the tool are sent to our server to create the result. Nothing is sent while you are simply typing, and no account, name, email or device identifier is attached to the request.</p>
+      <p>When you use an AI tool (for example Improve, To English, a tone, Humanize, Reply, Simplify or Translate), we send:</p>
+      <ul>
+        <li>the text you are working on (in the keyboard, the text before the cursor in the current field);</li>
+        <li>a message you copied, only when you tap Reply, Simplify or Translate for it;</li>
+        <li>the tool you chose and its options, such as a tone or the language to translate into.</li>
+      </ul>
+      <p>With <em>English on Return</em> turned on, pressing Return in a chat field also sends that message, to be turned into English. This text goes to our server, which passes it to OpenAI's GPT models to create the result (see <a href="#ai">AI processing</a>). Nothing is sent while you are simply typing, and no account, name, email, contacts or device identifier is attached to the request.</p>
 
       <h3>Dictation</h3>
       <p>If you use dictation in the App, your speech is converted to text using Apple's speech recognition, which may process audio on Apple's servers under <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>. You can turn off microphone and speech recognition access at any time in iOS Settings.</p>
@@ -81,8 +91,13 @@
       <p>From time to time, the App downloads a small settings file from our website, for example to find the address of our AI server. This request contains no personal information. Our website host receives basic connection information, such as your IP address, as with any website visit.</p>
 
       <h2 id="ai">2. AI processing</h2>
-      <p>Key Brain uses an external AI service to rewrite, translate and polish text. Before any text is sent, the App asks for your permission. If you don't allow it, AI tools that need the service stay off, and you can still type with the keyboard.</p>
-      <p>Text sent for AI processing is used only to create your result. <strong>It isn't stored by us or by the AI service, and it isn't used to train AI models.</strong></p>
+      <p><strong>Key Brain AI</strong> (rewriting, translating, replies and the other tools) runs on <strong>GPT models from OpenAI, L.L.C.</strong>, through the <strong>OpenAI API</strong>. See <a href="https://openai.com/policies/privacy-policy/">OpenAI's Privacy Policy</a> and <a href="https://developers.openai.com/api/docs/guides/your-data">how OpenAI handles API data</a>.</p>
+      <p><strong>Google LLC</strong> receives your text through the <strong>Gemini API</strong> only if you add your own Gemini key (see below). See the <a href="https://ai.google.dev/gemini-api/terms">Gemini API Additional Terms</a> and the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+      <p><strong>Your permission comes first.</strong> Before any text is sent, the App shows you each service that can receive it (Key Brain AI, OpenAI and Google), what each one does with it, what is sent and when, and asks you to agree. If you don't agree, AI tools stay off, and you can still type with the keyboard. You can change your choice at any time in Settings → Privacy → AI processing.</p>
+      <p><strong>Not stored, not used for training.</strong> Text sent to Key Brain AI is used only to create your result. We don't store it, and we never use it, or let it be used, to train AI models. OpenAI doesn't use data sent through its API to train its models. Under its API terms, OpenAI may keep it for up to 30 days only to detect and prevent abuse, and then deletes it.</p>
+      <p><strong>Equal protection.</strong> We share text with OpenAI only under its API data terms, which require it to protect the text with at least the same level of protection described in this policy, and to use it only to provide the service.</p>
+      <h3>Using your own AI key</h3>
+      <p>Instead of Key Brain AI, you can use your own Google Gemini or OpenAI API key. Your key is stored in your device's Keychain. When you use a tool, the text and the tool's instructions are sent directly from your device to Google or OpenAI, not to our server. That provider handles them under its own terms and privacy policy, which can differ from ours. For example, Google may use content sent with a free Gemini key to improve its products. Check your provider's terms if this matters to you.</p>
       <p>AI results can be inaccurate. Please review them before you send or rely on them.</p>
 
       <h2 id="keyboard">3. The Key Brain keyboard</h2>
@@ -94,7 +109,17 @@
       </ul>
       <p>You can turn off Full Access at any time in iOS Settings → General → Keyboard → Keyboards → Key Brain. Typing keeps working; AI tools won't.</p>
 
-      <h2 id="use">4. How we use information</h2>
+      <h2 id="mac">4. Key Brain for Mac</h2>
+      <p>The Mac app runs in your menu bar. To change text in other apps, macOS requires you to allow it under <strong>System Settings → Privacy &amp; Security → Accessibility</strong>. With that permission:</p>
+      <ul>
+        <li>Key Brain reads the text in the field you're typing in only when you press one of its shortcuts, and only to rewrite it.</li>
+        <li>It doesn't record keystrokes, take screenshots or read other text on your screen.</li>
+        <li>It never reads password and other secure fields.</li>
+        <li>In apps that don't share their text directly, it briefly uses the clipboard to copy and replace the text, then puts your previous clipboard back.</li>
+      </ul>
+      <p>Your settings, shortcuts and the answers you give in the welcome screen are stored only on your Mac. You can turn off the permission at any time in System Settings; Key Brain then can't change any text.</p>
+
+      <h2 id="use">5. How we use information</h2>
       <ul>
         <li>To create the AI results you ask for.</li>
         <li>To provide subscriptions, free trials and restored purchases.</li>
@@ -103,40 +128,41 @@
       </ul>
       <p>We don't sell your information, use it for advertising, or build a profile of you.</p>
 
-      <h2 id="sharing">5. Who we share it with</h2>
+      <h2 id="sharing">6. Who we share it with</h2>
       <ul>
-        <li><strong>Our AI service provider</strong>, only the text you choose to rewrite, to create your result, under terms that don't allow it to be stored or used for training.</li>
+        <li><strong>OpenAI (OpenAI API)</strong>, which runs Key Brain AI's GPT models: only the text described in <a href="#what">section 1</a>, sent through our server, to create your result. It may not use it to train its models.</li>
+        <li><strong>Google or OpenAI directly</strong>, only if you add your own key: the same text goes straight from your device to that company under your account's terms with it.</li>
         <li><strong>Vercel</strong>, which hosts our website and the App's settings file. It receives basic connection information when you visit the website or the App downloads its settings. See the <a href="https://vercel.com/legal/privacy-policy">Vercel Privacy Policy</a>.</li>
         <li><strong>RevenueCat</strong>, to manage subscriptions. See the <a href="https://www.revenuecat.com/privacy/">RevenueCat Privacy Policy</a>.</li>
         <li><strong>Apple</strong>, for purchases, the App Store and speech recognition.</li>
         <li><strong>Authorities</strong>, if we are legally required to.</li>
       </ul>
 
-      <h2 id="retention">6. How long we keep it</h2>
-      <p>Text sent for AI processing isn't kept after your result is returned. Subscription records are kept by Apple and RevenueCat for as long as needed to provide your purchases and meet legal obligations. Settings on your device are removed when you delete the App.</p>
+      <h2 id="retention">7. How long we keep it</h2>
+      <p>We don't keep text sent for AI processing after your result is returned, and we never use it for training. OpenAI may keep it for up to 30 days under its API terms, only to detect abuse. Subscription records are kept by Apple and RevenueCat for as long as needed to provide your purchases and meet legal obligations. Settings on your device are removed when you delete the App.</p>
 
-      <h2 id="choices">7. Your choices and rights</h2>
+      <h2 id="choices">8. Your choices and rights</h2>
       <ul>
         <li>Turn AI processing on or off in the App: Settings → Privacy → AI processing.</li>
-        <li>Turn off the keyboard's Full Access in iOS Settings.</li>
+        <li>Turn off the keyboard's Full Access in iOS Settings, or Key Brain's Accessibility permission in macOS System Settings.</li>
         <li>Manage or cancel your subscription in your Apple ID settings.</li>
-        <li>Delete the App to remove all data stored on your device.</li>
+        <li>Delete the App to remove the data stored on your device. On Mac, you can also remove your saved key in Key Brain's Settings.</li>
       </ul>
       <p>Depending on where you live (for example under the GDPR or CCPA), you may have rights to access, correct or delete personal information, or to object to its processing. Because we don't keep your text or create accounts, we usually hold nothing that identifies you, but you can contact us to make a request.</p>
 
-      <h2 id="children">8. Children</h2>
+      <h2 id="children">9. Children</h2>
       <p>The App isn't directed to children under 13, and we don't knowingly collect information from them. If you believe a child has provided information, contact us and we will help.</p>
 
-      <h2 id="security">9. Security</h2>
+      <h2 id="security">10. Security</h2>
       <p>Requests between the App and our server are encrypted in transit (HTTPS). No method of transmission is completely secure, but we work to protect the information we handle.</p>
 
-      <h2 id="transfers">10. International transfers</h2>
-      <p>Our server and service providers may process information in countries other than yours. Where required, we rely on appropriate safeguards for those transfers.</p>
+      <h2 id="transfers">11. International transfers</h2>
+      <p>Our server and service providers, including Google and OpenAI, may process information in countries other than yours, such as the United States. Where required, we rely on appropriate safeguards for those transfers.</p>
 
-      <h2 id="changes">11. Changes to this policy</h2>
+      <h2 id="changes">12. Changes to this policy</h2>
       <p>We may update this policy. We will change the effective date above and, for significant changes, let you know in the App.</p>
 
-      <h2 id="contact">12. Contact us</h2>
+      <h2 id="contact">13. Contact us</h2>
       <p>Questions or requests about privacy: <a href="mailto:eranga87prabath@gmail.com">eranga87prabath@gmail.com</a></p>
     </div>
   </main>
@@ -144,7 +170,13 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Eranga Prabath</span>
-      <span><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/mac">Key Brain for Mac</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </nav>
     </div>
   </footer>
 </body>

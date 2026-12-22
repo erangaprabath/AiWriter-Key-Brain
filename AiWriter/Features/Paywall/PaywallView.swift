@@ -9,6 +9,7 @@ struct PaywallView: View {
     
     @StateObject private var viewModel: PaywallViewModel
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     
     private let isRequired: Bool
     /// Called once access is granted (purchase or restore). Without it the
@@ -33,8 +34,6 @@ struct PaywallView: View {
                         subtitle: viewModel.viewState.subheadline
                     )
                     
-                    PaywallFeaturesView(features: viewModel.viewState.features)
-                    
                     PaywallStatusSectionView(
                         state: viewModel.viewState.status,
                         onManage: viewModel.manageSubscription
@@ -48,10 +47,32 @@ struct PaywallView: View {
                             onSelect: viewModel.select,
                             onRetry: { Task { await viewModel.load() } }
                         )
+
+                        if let plan = viewModel.viewState.selectedPlan, plan.trialEnds != nil {
+                            PaywallTrialTimelineView(plan: plan)
+                        }
                     }
+
+                    // What's included comes after the choice, not before it.
+                    PaywallFeaturesView(features: viewModel.viewState.features)
+                        .padding(.top, 6)
+
+                    // At accessibility sizes the terms and links scroll with the
+                    // content instead of filling the sticky footer.
+                    if typeSize.isAccessibilitySize {
+                        if !viewModel.viewState.isPro {
+                            PaywallFinePrint(plan: viewModel.viewState.selectedPlan)
+                        }
+                        PaywallLegalRow(isRestoring: viewModel.viewState.isRestoring,
+                                        onRestore: viewModel.restore)
+                    }
+
+                    // A person to reach before and after paying (the top
+                    // complaint about other apps: no support once you've paid).
+                    SupportEmailLink(subject: SupportReport.billingSubject)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, isRequired ? 16 : 40)
+                .padding(.top, isRequired ? 16 : 28)
                 .padding(.bottom, 12)
             }
             .scrollIndicators(.hidden)
@@ -63,7 +84,8 @@ struct PaywallView: View {
                     isRestoring: viewModel.viewState.isRestoring,
                     onPurchase: viewModel.purchaseSelected,
                     onRestore: viewModel.restore,
-                    onDone: close
+                    onDone: close,
+                    showsDetails: !typeSize.isAccessibilitySize
                 )
             }
             

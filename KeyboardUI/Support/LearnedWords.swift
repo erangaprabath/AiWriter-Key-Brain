@@ -62,6 +62,12 @@ final class LearnedWords {
         (words[word.lowercased()]?.count ?? 0) >= Self.minimumUses
     }
 
+    /// How many times the word has been typed (0 if never).
+    func uses(of word: String) -> Int { words[word.lowercased()]?.count ?? 0 }
+
+    /// The word as the user last wrote it ("iPhone"), if learned.
+    func form(of word: String) -> String? { words[word.lowercased()]?.form }
+
     /// Learned words that start with what's typed (but are longer), most used
     /// first, shaped like the typing: "Kar" → "Karanawa".
     func completions(for prefix: String, limit: Int = 2) -> [String] {
@@ -76,6 +82,15 @@ final class LearnedWords {
             let form = match.value.form
             return capitalised ? form.prefix(1).uppercased() + form.dropFirst() : form
         }
+    }
+
+    /// The words typed most, as last written (for swipe typing), up to `limit`.
+    func frequentWords(limit: Int = 300) -> [String] {
+        words.values
+            .filter { $0.count >= Self.minimumUses }
+            .sorted { $0.count > $1.count }
+            .prefix(limit)
+            .map(\.form)
     }
 
     /// Clears everything when the app asked (Settings), once per request.

@@ -56,7 +56,7 @@ enum Theme {
     static let cardStroke = Color(hex: 0xE8E5F0)
     static let textPrimary = ink
     static let textSecondary = Color(hex: 0x5C586E)
-    static let textTertiary = Color(hex: 0x8A8699)
+    static let textTertiary = Color(hex: 0x6E6A82)   // 4.8:1 on canvas, 5.2:1 on white (WCAG AA)
     static let softViolet = Color(hex: 0xF1EEFF)
 
     // MARK: - Keyboard (extension)

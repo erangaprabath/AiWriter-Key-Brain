@@ -16,13 +16,14 @@ import UIKit
 final class WordSuggestions {
 
     private let checker = UITextChecker()
+    /// The dictionary for the user's English spelling (Settings › English
+    /// spelling), so "colour" isn't flagged or "fixed" for a UK user.
     private let language: String = {
         let available = UITextChecker.availableLanguages
-        if let preferred = Locale.preferredLanguages.lazy
-            .map({ $0.replacingOccurrences(of: "-", with: "_") })
-            .first(where: { available.contains($0) && $0.hasPrefix("en") }) {
-            return preferred
-        }
+        let chosen = AppSettingsStore.shared.englishSpelling.checkerLanguage
+        if available.contains(chosen) { return chosen }
+        // Canada and Australia without their own dictionary: British is closer.
+        if chosen != "en_US", available.contains("en_GB") { return "en_GB" }
         return available.contains("en_US") ? "en_US" : (available.first ?? "en_US")
     }()
 
@@ -74,14 +75,81 @@ final class WordSuggestions {
     /// `spellingFixes: false` gives completions only (for romanized typing).
     func suggestions(for word: String, spellingFixes: Bool = true) -> [String] {
         guard !word.isEmpty, word.count <= 32 else { return [] }
+        let misspelled = spellingFixes && isMisspelled(word)
+        return Self.pick(for: word, guesses: misspelled ? guesses(for: word) : [], completions: completions(for: word))
+    }
+
+    /// The same suggestions, worked out while typing. The spell checker only
+    /// runs on the main thread (where keys are handled too), and its calls can
+    /// take a while on a phone, so they're made one at a time: between them,
+    /// a key that's waiting is typed first, and a newer word cancels the rest.
+    func suggestionsWhileTyping(for word: String, spellingFixes: Bool = true) async throws -> [String] {
+        guard !word.isEmpty, word.count <= 32 else { return [] }
+        let misspelled = spellingFixes && isMisspelled(word)
+        try await Self.letWaitingKeysThrough()
+        let completions = completions(for: word)
+        var guesses: [String] = []
+        if misspelled {
+            try await Self.letWaitingKeysThrough()
+            guesses = self.guesses(for: word)   // the slowest call
+        }
+        return Self.pick(for: word, guesses: guesses, completions: completions)
+    }
+
+    /// `misspellings(in:isKnown:)` one word at a time, letting keys through
+    /// in between (it runs after a sentence, often while the next one starts).
+    func misspellingsWhileTyping(in sentence: String, isKnown: (String) -> Bool) async throws -> (count: Int, words: Int) {
+        let words = sentence.split { !$0.isLetter && $0 != "'" }.map(String.init)
+        var count = 0
+        for word in words where word.count > 1 && !isKnown(word) && !Self.isChatShortForm(word) {
+            try await Self.letWaitingKeysThrough()
+            if isMisspelled(word) { count += 1 }
+        }
+        return (count, words.count)
+    }
+
+    #if DEBUG
+    /// How long each step of `suggestionsWhileTyping` takes, in ms (for the benchmark).
+    func stepTimes(for word: String, spellingFixes: Bool = true) -> [Double] {
+        func time(_ work: () -> Void) -> Double {
+            let start = CFAbsoluteTimeGetCurrent(); work(); return (CFAbsoluteTimeGetCurrent() - start) * 1000
+        }
+        var misspelled = false
+        var steps = [time { misspelled = spellingFixes && isMisspelled(word) }, time { _ = completions(for: word) }]
+        if misspelled { steps.append(time { _ = guesses(for: word) }) }
+        return steps
+    }
+    #endif
+
+    /// Gives the run loop a turn, so touches already waiting are handled
+    /// before the next spell-checker call. Throws if the task was cancelled.
+    static func letWaitingKeysThrough() async throws {
+        try await Task.sleep(for: .milliseconds(1))
+    }
+
+    /// Not in iOS's spelling dictionary (for the user's English spelling).
+    func isMisspelled(_ word: String) -> Bool {
         let range = NSRange(location: 0, length: (word as NSString).length)
+        return checker.rangeOfMisspelledWord(in: word, range: range, startingAt: 0, wrap: false,
+                                             language: language).location != NSNotFound
+    }
 
-        let misspelled = spellingFixes && checker.rangeOfMisspelledWord(
-            in: word, range: range, startingAt: 0, wrap: false, language: language
-        ).location != NSNotFound
-        let guesses = misspelled ? (checker.guesses(forWordRange: range, in: word, language: language) ?? []) : []
-        let completions = checker.completions(forPartialWordRange: range, in: word, language: language) ?? []
+    /// iOS's spelling fixes for a misspelled word, likeliest first.
+    func spellingGuesses(for word: String) -> [String] { guesses(for: word) }
 
+    private func guesses(for word: String) -> [String] {
+        let range = NSRange(location: 0, length: (word as NSString).length)
+        return checker.guesses(forWordRange: range, in: word, language: language) ?? []
+    }
+
+    private func completions(for word: String) -> [String] {
+        let range = NSRange(location: 0, length: (word as NSString).length)
+        return checker.completions(forPartialWordRange: range, in: word, language: language) ?? []
+    }
+
+    /// Two at most, a spelling fix and a completion side by side, shaped
+    /// like the word typed (capitalised or not), never the word itself.
+    private static func pick(for word: String, guesses: [String], completions: [String]) -> [String] {
         // Interleave so a spelling fix and a completion can both make the cut.
         var candidates: [String] = []
         for index in 0..<max(guesses.count, completions.count) {

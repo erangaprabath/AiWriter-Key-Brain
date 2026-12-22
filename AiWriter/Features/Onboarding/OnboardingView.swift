@@ -29,7 +29,7 @@ struct OnboardingView: View {
                 )
 
                 OnboardingProgressBar(count: viewModel.viewState.steps.count,
-                                      index: viewModel.viewState.step.rawValue)
+                                      index: viewModel.viewState.stepIndex)
 
                 TabView(selection: stepBinding) {
                     ForEach(viewModel.viewState.steps) { step in
@@ -43,9 +43,18 @@ struct OnboardingView: View {
                             typingOptions: viewModel.typingOptions,
                             name: nameBinding,
                             onLanguage: viewModel.chooseLanguage,
+                            onHelp: viewModel.toggleHelp,
                             onTyping: viewModel.chooseTyping,
-                            onRunDemo: viewModel.runDemo,
-                            onReplayDemo: viewModel.startDemo,
+                            tryRun: viewModel.viewState.tryRun,
+                            asksAIConsent: viewModel.viewState.asksAIConsent,
+                            tryActions: OnboardingTryActions(
+                                onSelect: viewModel.selectTry,
+                                onInput: viewModel.updateTryInput,
+                                onRun: viewModel.runTry,
+                                onEdit: viewModel.editTry,
+                                onAllow: viewModel.allowAIAndTry,
+                                onExample: viewModel.showTryExample
+                            ),
                             onGoal: viewModel.toggleGoal,
                             onTone: viewModel.chooseTone,
                             quickToolLimitReached: viewModel.viewState.quickToolLimitReached,
@@ -64,8 +73,10 @@ struct OnboardingView: View {
                 OnboardingControls(
                     isFirst: viewModel.viewState.isFirst,
                     isLast: viewModel.viewState.isLast,
+                    asksForKey: viewModel.viewState.asksForKey,
                     onBack: viewModel.back,
-                    onNext: viewModel.advance
+                    onNext: viewModel.advance,
+                    onGetKey: { viewModel.openKeyPage(.gemini) }
                 )
             }
         }
@@ -75,7 +86,7 @@ struct OnboardingView: View {
         // The AI keys screen, on Gemini (free key guide) or ChatGPT.
         .sheet(item: keySetupBinding, onDismiss: viewModel.keySetupClosed) { provider in
             NavigationStack {
-                OwnKeyView(provider: provider)
+                OwnKeyView(provider: provider, offersPaste: viewModel.viewState.keySetupOffersPaste)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("Done") { viewModel.keySetupClosed() }
@@ -83,12 +94,20 @@ struct OnboardingView: View {
                     }
             }
         }
+        // Google AI Studio, inside the app (like Settings › AI keys). Closing it
+        // opens the AI keys screen on "Paste your key".
+        .inAppBrowser(url: keyPageURL, onDismiss: viewModel.keyPageClosed)
         .toolbar(.hidden, for: .navigationBar)
         .preferredColorScheme(.light)
     }
 
     private var stepBinding: Binding<OnboardingStep> {
         Binding(get: { viewModel.viewState.step }, set: { viewModel.goTo($0) })
+    }
+
+    /// The key page's address; Done leaves the provider for keyPageClosed to read.
+    private var keyPageURL: Binding<URL?> {
+        Binding(get: { viewModel.viewState.keyPageProvider?.keyPageURL }, set: { _ in })
     }
 
     private var keySetupBinding: Binding<AIProvider?> {

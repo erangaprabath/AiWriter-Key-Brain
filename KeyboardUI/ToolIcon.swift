@@ -21,9 +21,10 @@ import UIKit
 import AppKit
 #endif
 
-/// Flat color icons (Microsoft Fluent Emoji, MIT licence: see
-/// ToolIcons-LICENSE.txt) in ToolIcons.xcassets. Where a PNG isn't there
-/// (the macOS screenshot renderer) the drawn icons below are used instead.
+/// Two-tone line icons (Phosphor Icons, duotone, MIT licence: see
+/// ToolIcons-LICENSE.txt) in ToolIcons.xcassets, as vector template images
+/// colored with each tool's own color. Where an icon isn't there (the macOS
+/// screenshot renderer) the drawn icons below are used instead.
 enum IconImages {
     private static var known: [String: Bool] = [:]
 
@@ -59,37 +60,28 @@ enum IconImages {
             macCache[name] = bundled
             return bundled
         }
-        let path = "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name)@3x.png"
+        let path = "KeyboardUI/ToolIcons.xcassets/\(name).imageset/\(name).svg"
         guard let image = NSImage(contentsOfFile: path) else { return nil }
+        image.isTemplate = true
         macCache[name] = image
         return image
     }
     #endif
 }
 
-/// The PNG icon in full color. Where it sits on a colored background (a
-/// filled button, a chosen chip, the violet To English tile — callers pass a
-/// `tint` there), it goes on a small white disc so its colors still read;
-/// turning a color icon one flat color would leave a blob.
+/// A vector icon in one color: the tool's own color, or the color the
+/// caller passes (white on a filled button or the violet To English tile).
 private struct IconImage: View {
     let name: String
     let size: CGFloat
-    let tint: Color?
+    let color: Color
 
     var body: some View {
-        if tint != nil {
-            IconImages.image(name).renderingMode(.original).resizable().interpolation(.high)
-                .aspectRatio(contentMode: .fit)
-                .frame(width: size * 0.72, height: size * 0.72)
-                .frame(width: size, height: size)
-                .background(Color.white, in: Circle())
-                .accessibilityHidden(true)
-        } else {
-            IconImages.image(name).renderingMode(.original).resizable().interpolation(.high)
-                .aspectRatio(contentMode: .fit)
-                .frame(width: size, height: size)
-                .accessibilityHidden(true)
-        }
+        IconImages.image(name).renderingMode(.template).resizable().interpolation(.high)
+            .aspectRatio(contentMode: .fit)
+            .foregroundStyle(color)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }
 
@@ -103,7 +95,8 @@ struct ToolIcon: View {
 
     var body: some View {
         if IconImages.has("tool.\(mode.rawValue)") {
-            IconImage(name: "tool.\(mode.rawValue)", size: size, tint: color)
+            IconImage(name: "tool.\(mode.rawValue)", size: size,
+                      color: color ?? mode.iconTint(dark: palette.isDark))
         } else {
             IconArtwork(layers: ToolIconArt.layers(for: mode), size: size,
                         tint: color ?? mode.iconTint(dark: palette.isDark))
@@ -124,7 +117,8 @@ struct QuickToolIcon: View {
             ToolIcon(mode: mode, size: size, color: color)
         case .reply:
             if IconImages.has("quick.reply") {
-                IconImage(name: "quick.reply", size: size, tint: color)
+                IconImage(name: "quick.reply", size: size,
+                          color: color ?? tool.iconTint(dark: palette.isDark))
             } else {
                 IconArtwork(layers: ToolIconArt.replyLayers, size: size,
                             tint: color ?? tool.iconTint(dark: palette.isDark))
@@ -165,7 +159,8 @@ struct SituationIcon: View {
 
     var body: some View {
         if IconImages.has("situation.\(situation.rawValue)") {
-            IconImage(name: "situation.\(situation.rawValue)", size: size, tint: nil)
+            IconImage(name: "situation.\(situation.rawValue)", size: size,
+                      color: situation.iconTint(dark: palette.isDark))
         } else {
             IconArtwork(layers: SituationIconArt.layers(for: situation), size: size,
                         tint: situation.iconTint(dark: palette.isDark))
@@ -191,6 +186,7 @@ extension WritingSituation {
             case .congratulations: return (0xD97706, 0xFBBF24)   // amber
             case .introduce:       return (0x0284C7, 0x38BDF8)   // sky
             case .birthday:        return (0xC026D3, 0xE879F9)   // fuchsia
+            case .socialPost:      return (0x7C3AED, 0xA78BFA)   // violet
             }
         }()
         return Color(hex: dark ? darkHex : light)
@@ -533,6 +529,14 @@ enum SituationIconArt {
             pen.stroke(curve(pt(4.4, 15), pt(19.6, 15), control: pt(12, 17.6)), width: 1.5, opacity: 0.6)
             pen.stroke(line(pt(12, 6.8), pt(12, 11.2)), width: 2)
             pen.solid(sparkle(12, 4, 2))
+
+        case .socialPost:
+            // A megaphone: sharing with everyone.
+            let horn = line(pt(4, 10), pt(8, 10), pt(17, 5.5), pt(17, 18.5), pt(8, 14), pt(4, 14), pt(4, 10))
+            pen.soft(horn)
+            pen.stroke(horn)
+            pen.stroke(line(pt(8, 14), pt(9.5, 19), pt(12, 19), pt(11, 15.4)))
+            pen.stroke(line(pt(20, 10), pt(20, 14)), width: 2)
         }
     }
 }

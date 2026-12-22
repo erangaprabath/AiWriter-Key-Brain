@@ -140,6 +140,80 @@ struct KeyboardGuideStepsView: View {
     }
 }
 
+// MARK: - Why Full Access
+
+/// iOS warns that a keyboard with Full Access "can transmit anything you
+/// type". This says in plain words what Key Brain uses it for and what it
+/// never collects, right before the user decides.
+struct KeyboardGuideFullAccessView: View {
+    let uses: [KeyboardGuideStep]
+    let neverCollected: [KeyboardGuideStep]
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        BrandCard {
+            VStack(alignment: .leading, spacing: 14) {
+                SectionPill(text: String(localized: "Why Full Access?", comment: "Keyboard guide card title"), icon: "lock.shield")
+                Text("iOS shows a warning when you turn it on, because a keyboard with Full Access could send what you type. Here's what Key Brain actually does with it.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                KeyboardGuideFactList(title: String(localized: "Used only for", comment: "Full Access explainer heading"),
+                                      facts: uses, tint: Theme.accent)
+                KeyboardGuideFactList(title: String(localized: "Never collected", comment: "Full Access explainer heading"),
+                                      facts: neverCollected, tint: Theme.success)
+
+                Text("Without Full Access you can still type with Key Brain. Only the AI tools stop working.")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    openURL(AppLinks.privacyPolicy)
+                } label: {
+                    Label(String(localized: "Read the privacy policy"), systemImage: "arrow.up.right")
+                        .font(.footnote.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+                .tint(Theme.accent)
+                .accessibilityHint(String(localized: "Opens in Safari"))
+            }
+        }
+        .accessibilityIdentifier("keyboardGuide.fullAccess")
+    }
+}
+
+private struct KeyboardGuideFactList: View {
+    let title: String
+    let facts: [KeyboardGuideStep]
+    let tint: Color
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Theme.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(facts) { fact in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: fact.symbol)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(tint)
+                        .frame(width: 24)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(fact.title).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textPrimary)
+                        Text(fact.detail).font(.caption).foregroundStyle(Theme.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+    }
+}
+
 // MARK: - Open Settings button
 
 struct OpenSettingsButton: View {
