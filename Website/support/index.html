@@ -6,32 +6,35 @@
   <title>Support · Key Brain</title>
   <meta name="description" content="Help with setting up the Key Brain keyboard, AI tools and subscriptions.">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/styles.css?v=4">
 </head>
 <body>
+  <a class="skip" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>Key Brain</span></a>
+      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Key Brain</span></a>
       <nav class="nav" aria-label="Site">
+        <a href="/mac">Mac</a>
         <a href="/support" aria-current="page">Support</a>
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>
+        <a class="nav-cta" href="/mac#download">Download for Mac</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <div class="wrap">
       <span class="eyebrow">Help</span>
       <h1>Support</h1>
-      <p class="updated">Answers to common questions about the Key Brain app and keyboard.</p>
+      <p class="updated">Answers to common questions about Key Brain for iPhone and Key Brain for Mac. Jump to <a href="#setup">iPhone</a> or <a href="#mac">Mac</a>.</p>
 
       <div class="contact">
-        <p><strong>Need help?</strong> Email us and include your iPhone model and iOS version if something isn't working.</p>
+        <p><strong>Need help?</strong> Email us and include your device and its iOS or macOS version if something isn't working.</p>
         <a class="button" href="mailto:eranga87prabath@gmail.com?subject=Key%20Brain%20support">Email support</a>
       </div>
 
-      <h2 id="setup">Set up the keyboard</h2>
+      <h2 id="setup">Set up the iPhone keyboard</h2>
       <ol class="steps">
         <li>Open the <strong>Settings</strong> app on your iPhone.</li>
         <li>Go to <strong>General → Keyboard → Keyboards → Add New Keyboard</strong> and choose <strong>Key Brain</strong>.</li>
@@ -70,7 +73,7 @@
         </details>
         <details>
           <summary>How do I change the keyboard's layout or colors?</summary>
-          <p>In the Key Brain app, tap the gear icon, then <strong>Keyboard → Appearance</strong>. Choose <strong>Typing + AI</strong> or <strong>AI only</strong>, and one of five color themes. The keyboard updates the next time it opens.</p>
+          <p>In the Key Brain app, tap the gear icon, then <strong>Keyboard → Appearance</strong>. Choose <strong>Typing + AI</strong> or <strong>AI only</strong>, and one of four color themes. The keyboard updates the next time it opens.</p>
         </details>
         <details>
           <summary>Key Brain doesn't appear in some fields</summary>
@@ -84,6 +87,46 @@
             <li>Close the app you're typing in and open it again.</li>
             <li>If it still happens, restart your iPhone or <a href="mailto:eranga87prabath@gmail.com?subject=Key%20Brain%20support">email us</a>.</li>
           </ul>
+        </details>
+      </div>
+
+      <h2 id="mac">Key Brain for Mac</h2>
+      <ol class="steps">
+        <li>Download Key Brain from the <a href="/mac">Mac page</a>, drag it into your <strong>Applications</strong> folder and open it.</li>
+        <li>When asked, turn on <strong>Key Brain</strong> in <strong>System Settings → Privacy &amp; Security → Accessibility</strong>.</li>
+        <li>Paste your Google Gemini or OpenAI key on the welcome screen. It's saved in your Mac's Keychain.</li>
+        <li>In any app, type a message and press <strong>⌃⇧Space</strong> (Control-Shift-Space).</li>
+      </ol>
+      <p>You can open the welcome again at any time from the Key Brain icon in the menu bar: <strong>Welcome &amp; Setup…</strong></p>
+
+      <div class="faq">
+        <details>
+          <summary>Pressing the shortcut does nothing</summary>
+          <ul>
+            <li>Check that Key Brain is turned on in System Settings → Privacy &amp; Security → Accessibility. If it already is, turn it off and on again.</li>
+            <li>Make sure your cursor is in a text field. Key Brain changes the field you're typing in.</li>
+            <li>Another app may use the same keys. Open Key Brain's Settings → Shortcuts; it warns you about clashes and suggests free keys.</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Why does Key Brain need Accessibility?</summary>
+          <p>macOS requires this permission for any app that reads or replaces text in other apps. Key Brain only uses it when you press one of its shortcuts, and it never reads password fields. See our <a href="/privacy#mac">Privacy Policy</a>.</p>
+        </details>
+        <details>
+          <summary>How do I change the shortcuts?</summary>
+          <p>Click the Key Brain icon in the menu bar, open Settings, then Shortcuts. Click a shortcut to record new keys. You can also add up to three extra shortcuts, each running the tool you choose.</p>
+        </details>
+        <details>
+          <summary>How do I undo a change?</summary>
+          <p>Click <strong>Undo</strong> in the island that appears at the top of the screen right after the change.</p>
+        </details>
+        <details>
+          <summary>It doesn't work in one app</summary>
+          <p>Some apps don't let other apps read their text directly. Key Brain then falls back to copy and paste, which works in most places. If an app still doesn't work, email us its name.</p>
+        </details>
+        <details>
+          <summary>Can I use Key Brain AI on Mac?</summary>
+          <p>Not yet. Key Brain AI is coming soon to Mac. For now, use your own Google Gemini or OpenAI key.</p>
         </details>
       </div>
 
@@ -127,7 +170,13 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>© 2026 Eranga Prabath</span>
-      <span><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/mac">Key Brain for Mac</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </nav>
     </div>
   </footer>
 </body>

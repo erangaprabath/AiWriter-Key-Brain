@@ -5,10 +5,12 @@
 //  Runs an AI tool on the user's own key: the text goes straight from the
 //  device to Google (Gemini generateContent) or OpenAI (Responses API),
 //  whichever the user chose, with the model they picked for it.
-//  Key Brain's own AI service is never called from here.
+//  Key Brain's own AI service is never called from here. If the provider
+//  is busy (503 overloaded…), another model or the user's other key is tried.
 //
 
 import Foundation
+import NaturalLanguage
 
 struct OwnKeyRefineService: AIRefineService {
 
@@ -38,22 +40,84 @@ struct OwnKeyRefineService: AIRefineService {
         let source = source ?? settings.userProfile.typing.flatMap(Self.typingHint)
         let instructions = RefinePrompts.instructions(for: mode, targetLanguage: targetLanguage, source: source)
         let result = try await run(provider, text: trimmed, instructions: instructions)
-        return Self.matchingEnding(try await translatedAgainIfNeeded(result, mode: mode, provider: provider,
+        return Self.matchingEnding(try await translatedAgainIfNeeded(result, mode: mode, targetLanguage: targetLanguage,
+                                                                     provider: provider,
                                                                      text: trimmed, instructions: instructions),
                                    input: trimmed, mode: mode)
     }
 
-    private func translatedAgainIfNeeded(_ result: String, mode: RefineMode, provider: AIProvider,
-                                         text trimmed: String, instructions: String) async throws -> String {
+    private func translatedAgainIfNeeded(_ result: String, mode: RefineMode, targetLanguage: String?,
+                                         provider: AIProvider, text trimmed: String,
+                                         instructions: String) async throws -> String {
         // "To English" must translate. Same words back usually means romanized
         // words (e.g. "mata heta enna bae") were only respelled: ask once more.
         // (Religious phrases such as "Allahu Akbar" are meant to stay as typed.)
         // Words left in Sinhala, Chinese… ("මං just got home"): same, ask once more,
         // then drop a stray word or two if the model still leaves them.
+        // Translate gets one more try when the answer is in the wrong language:
+        // the wrong script (Sinhala when Hindi was asked, Hinglish when Hindi
+        // was…), the text back unchanged ("mata heta enna bæ" → Spanish), or
+        // clearly another language with the same letters (Spanish for Portuguese).
+        if mode == .translate, let code = targetLanguage,
+           !Self.isWritten(in: code, result)
+            || (code != "en" && Self.sameWords(result, trimmed) && !Self.hasOtherScript(trimmed))
+            || Self.isClearlyOtherLatinLanguage(result, than: code) {
+            let again = try await run(provider, text: trimmed,
+                                      instructions: instructions + RefinePrompts.translateTargetNote(code))
+            return again
+        }
         guard mode == .transliterate,
               Self.sameWords(result, trimmed) || Self.hasOtherScript(result) else { return result }
         let again = try await run(provider, text: trimmed, instructions: instructions + RefinePrompts.translateAgainNote)
         return Self.droppingStrayScriptWords(again)
+    }
+
+    /// Whether most letters of `text` are in the usual script of the language
+    /// `code` ("si" → Sinhala letters, "es" → Latin letters…). Names, brands
+    /// and links in Latin letters are fine as long as they aren't most of it.
+    /// Languages sharing a script (Spanish/Portuguese) can't be told apart here.
+    static func isWritten(in code: String, _ text: String) -> Bool {
+        let letters = text.unicodeScalars.filter { $0.properties.isAlphabetic }
+        guard letters.count >= 4 else { return true }
+        let inScript = letters.filter { isScript(of: code, $0) }.count
+        return Double(inScript) / Double(letters.count) >= 0.5
+    }
+
+    /// For languages written in Latin letters: whether Apple's language
+    /// detector is sure the text is some other language (Spanish when
+    /// Portuguese was asked). Short texts and close pairs (Malay/Indonesian,
+    /// the Scandinavian languages) aren't judged.
+    static func isClearlyOtherLatinLanguage(_ text: String, than code: String) -> Bool {
+        let latin: Set<String> = ["en", "es", "fr", "de", "it", "pt", "nl", "vi", "tr", "pl", "fi"]
+        guard latin.contains(code), text.split(separator: " ").count >= 5 else { return false }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.processString(text)
+        guard let (language, probability) = recognizer.languageHypotheses(withMaximum: 1).first,
+              probability >= 0.9 else { return false }
+        let detected = language.rawValue.split(separator: "-").first.map(String.init) ?? language.rawValue
+        return detected != code && latin.contains(detected)
+    }
+
+    private static func isScript(of code: String, _ scalar: Unicode.Scalar) -> Bool {
+        let v = scalar.value
+        func any(_ ranges: ClosedRange<UInt32>...) -> Bool { ranges.contains { $0.contains(v) } }
+        let cjk = any(0x4E00...0x9FFF, 0x3400...0x4DBF, 0xF900...0xFAFF)
+        switch code {
+        case "ar", "fa", "ur": return any(0x0600...0x06FF, 0x0750...0x077F, 0x08A0...0x08FF, 0xFB50...0xFDFF, 0xFE70...0xFEFF)
+        case "he": return any(0x0590...0x05FF, 0xFB1D...0xFB4F)
+        case "ru", "uk": return any(0x0400...0x04FF, 0x0500...0x052F)
+        case "el": return any(0x0370...0x03FF, 0x1F00...0x1FFF)
+        case "hi", "ne": return any(0x0900...0x097F, 0xA8E0...0xA8FF)
+        case "bn": return any(0x0980...0x09FF)
+        case "ta": return any(0x0B80...0x0BFF)
+        case "ml": return any(0x0D00...0x0D7F)
+        case "si": return any(0x0D80...0x0DFF)
+        case "th": return any(0x0E00...0x0E7F)
+        case "ko": return any(0xAC00...0xD7AF, 0x1100...0x11FF, 0x3130...0x318F)
+        case "ja": return any(0x3040...0x30FF, 0x31F0...0x31FF) || cjk
+        case "zh": return cjk
+        default:   return !isOtherScript(scalar)   // Latin-script languages
+        }
     }
 
     /// Letters outside the Latin script (Sinhala, Tamil, Chinese, Arabic…).
@@ -136,9 +200,44 @@ struct OwnKeyRefineService: AIRefineService {
 
     // MARK: - One provider
 
+    /// Runs on the chosen key and model. When the provider is down or busy
+    /// for a moment (503 "overloaded", 500, 429…), it doesn't give up:
+    /// 1. it tries another recommended model on the same key (Google's
+    ///    overload and free-tier limits are per model);
+    /// 2. then the user's other saved key, if they added one (Gemini ⇄ ChatGPT).
+    /// Key Brain AI isn't called here: if everything fails, the first error is
+    /// thrown and RoutingRefineService tries Key Brain AI as the last step.
     private func run(_ provider: AIProvider, text: String, instructions: String) async throws -> String {
-        guard let saved = try store.savedKey(for: provider) else { throw OwnKeyError.missingKey }
         let model = OwnKeyRouting.model(for: provider, settings: settings)
+        do {
+            return try await run(provider, model: model, text: text, instructions: instructions)
+        } catch let first as OwnKeyError where first.isTemporary || first == .noCredit(provider) {
+            if first.isTemporary, let backup = backupModel(for: provider, besides: model),
+               let result = try? await run(provider, model: backup, text: text, instructions: instructions) {
+                return result
+            }
+            for other in AIProvider.allCases where other != provider {
+                guard ((try? store.savedKey(for: other)) ?? nil) != nil else { continue }
+                if let result = try? await run(other, model: OwnKeyRouting.model(for: other, settings: settings),
+                                                text: text, instructions: instructions) {
+                    if first == .noCredit(provider) { OwnKeyNotice.record(.ranOnOtherKey(outOfCredit: provider, used: other)) }
+                    return result
+                }
+            }
+            if Task.isCancelled { throw CancellationError() }
+            throw first
+        }
+    }
+
+    /// The best other recommended model this key can use, for when the chosen one is busy.
+    private func backupModel(for provider: AIProvider, besides model: String) -> String? {
+        let usable = OwnKeyRouting.usableModels(for: provider, settings: settings)
+        return OwnKeyRouting.preferredModels(for: provider)
+            .first { $0 != model && (usable.isEmpty || usable.contains($0)) }
+    }
+
+    private func run(_ provider: AIProvider, model: String, text: String, instructions: String) async throws -> String {
+        guard let saved = try store.savedKey(for: provider) else { throw OwnKeyError.missingKey }
 
         do {
             return try await send(provider, key: saved.key, model: model, text: text,
@@ -344,5 +443,35 @@ private nonisolated struct ProviderReply: Decodable, Sendable {
             .filter { $0.type == partType }
             .compactMap(\.text)
             .joined()
+    }
+}
+
+/// Something the user should know about a request that still worked, e.g.
+/// "Your Google credit has run out, so ChatGPT did this." The screen that ran
+/// the tool takes it right after the result and shows it next to it.
+nonisolated enum OwnKeyNotice: Equatable, Sendable {
+    case ranOnOtherKey(outOfCredit: AIProvider, used: AIProvider)
+
+    var message: String {
+        switch self {
+        case .ranOnOtherKey(let empty, let used):
+            return String(localized: "Your \(empty.company) credit has run out, so your \(used.shortName) key did this. Add credit in \(empty.keyPageName).",
+                          comment: "First %@ is Google or OpenAI; second %@ is ChatGPT or Gemini; third %@ is Google AI Studio or OpenAI Platform")
+        }
+    }
+
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var pending: OwnKeyNotice?
+
+    static func record(_ notice: OwnKeyNotice) {
+        lock.lock(); defer { lock.unlock() }
+        pending = notice
+    }
+
+    /// The notice from the last request, if any; clears it.
+    static func take() -> OwnKeyNotice? {
+        lock.lock(); defer { lock.unlock() }
+        defer { pending = nil }
+        return pending
     }
 }

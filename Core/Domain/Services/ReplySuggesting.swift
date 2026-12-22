@@ -100,10 +100,37 @@ struct RoutingReplyService: ReplySuggesting {
     }
 
     func suggestReplies(to message: String, draft: String?) async throws -> [String] {
+        var replies: [String]
+        // Card and bank details stay on the iPhone (see SensitiveDataMasker).
+        var masker = SensitiveDataMasker.Session()
+        let maskedMessage = masker.mask(message)
+        let maskedDraft = draft.map { masker.mask($0) }
+        do {
+            replies = try await routedReplies(to: maskedMessage, draft: maskedDraft)
+            replies = replies.map(masker.restorer.restore)
+        } catch {
+            LastErrorLog.record(error, tool: "replies")  // for Contact support
+            throw error
+        }
+        // The user's English spelling, and every reply starts its sentences
+        // with a capital, like typed text.
+        let spelling = AppSettingsStore.shared.englishSpelling
+        return replies.map { SentenceCase.capitalizingSentences(SpellingConverter.convert($0, to: spelling)) }
+    }
+
+    private func routedReplies(to message: String, draft: String?) async throws -> [String] {
         guard !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { throw ReplyError.noMessage }
         guard AppSettingsStore.shared.aiConsent == .granted else { throw AIConsentError.required }
         if OwnKeyRouting.activeProvider() != nil {
-            return try await ownKey.suggestReplies(to: message, draft: draft)
+            do {
+                return try await ownKey.suggestReplies(to: message, draft: draft)
+            } catch let error as OwnKeyError where OwnKeyRouting.mayFallBackToKeyBrainAI(after: error)
+                                                   && AppAPI.isConfigured
+                                                   && RemoteConfigStore.shared.current.serverSupportsReplies {
+                // Their providers are down or busy: Key Brain AI instead.
+                guard let replies = try? await remote.suggestReplies(to: message, draft: draft) else { throw error }
+                return replies
+            }
         }
         guard OwnKeyRouting.keyBrainAIAllowed() else { throw OwnKeyError.keyBrainAINotIncluded }
         guard RemoteConfigStore.shared.current.serverSupportsReplies else { throw ReplyError.unavailable }

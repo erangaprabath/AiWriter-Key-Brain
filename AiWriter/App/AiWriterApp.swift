@@ -22,6 +22,8 @@ struct AiWriterApp: App {
         }
         #endif
         SubscriptionManager.shared.configure()
+        // Crash, hang and memory reports from iOS, for "Contact support".
+        MetricsReporter.start()
     }
 
     var body: some Scene {
@@ -56,6 +58,15 @@ struct AiWriterApp: App {
             } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "settings" {
                 // Design checks: KB_SCREEN=settings opens Settings as in the tab bar.
                 SettingsView(showsDone: false)
+            } else if ProcessInfo.processInfo.environment["KB_GRAMMAR_EVAL"] != nil {
+                // The grammar regression set (Scripts/grammar_eval/run.sh).
+                GrammarEvalView()
+            } else if ProcessInfo.processInfo.environment["KB_AUTOCORRECT_TEST"] != nil {
+                // Prints AUTOCORRECT lines to the console (see AutocorrectCheck).
+                Text(verbatim: "Autocorrect check: see the console").onAppear { AutocorrectCheck.run() }
+            } else if ProcessInfo.processInfo.environment["KB_SUGGESTION_BENCH"] != nil {
+                // Prints BENCH lines to the console (see SuggestionBenchmark).
+                Text(verbatim: "Suggestion benchmark: see the console").onAppear { SuggestionBenchmark.run() }
             } else if let probe = ProcessInfo.processInfo.environment["KB_KEYBOARD_PROBE"] {
                 KeyboardProbeView(dark: probe == "dark")
             } else {
@@ -72,6 +83,8 @@ struct AiWriterApp: App {
             // Pick up a moved AI server without an App Store update.
             .onChange(of: scenePhase, initial: true) { _, phase in
                 if phase == .active { RemoteConfigStore.shared.refreshIfStale() }
+                // Leaving the app: the draft is saved now, not after the usual short wait.
+                if phase == .background { WorkspaceStore.shared.save() }
             }
     }
 }

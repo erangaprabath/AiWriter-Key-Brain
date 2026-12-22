@@ -17,6 +17,22 @@ struct SettingsKeyboard: Equatable {
     let translateLanguage: Language
     /// Return turns a message typed in their language into English first.
     let convertsOnReturn: Bool
+    /// The suggestion bar offers the next word after a space.
+    let predictsNextWord: Bool
+    /// The keyboard fixes a missing or swapped letter when a word is finished.
+    var autocorrects: Bool = true
+    /// A light haptic tap on every key press.
+    var keyTaps: Bool = true
+    /// Slide across the letters to type a word.
+    var swipeTyping: Bool = true
+    /// The languages the keyboard types (English first); the language key
+    /// switches between them.
+    let keyboardLanguages: [KeyboardInputLanguage]
+
+    /// "English, Sinhala, Tamil"
+    var keyboardLanguagesSummary: String {
+        keyboardLanguages.map(\.displayName).formatted(.list(type: .and, width: .narrow))
+    }
 
     /// "To English · Friendly · Grammar"
     var quickToolsSummary: String {
@@ -54,9 +70,18 @@ struct SettingsOwnKey: Equatable {
 struct SettingsLanguage: Equatable {
     /// The language's own name, e.g. "සිංහල", "Español", "English".
     let currentName: String
+    /// The English spelling the user picked; nil follows the iPhone's region.
+    let chosenSpelling: EnglishSpelling?
+    /// The spelling in use (the choice, or the region's).
+    let spelling: EnglishSpelling
+    /// What "Automatic" means on this iPhone.
+    let regionSpelling: EnglishSpelling
 
     static func current() -> SettingsLanguage {
-        SettingsLanguage(currentName: AppLanguage.nativeName(AppLanguage.code))
+        SettingsLanguage(currentName: AppLanguage.nativeName(AppLanguage.code),
+                         chosenSpelling: AppSettingsStore.shared.chosenEnglishSpelling,
+                         spelling: AppSettingsStore.shared.englishSpelling,
+                         regionSpelling: .forCurrentRegion)
     }
 }
 
@@ -124,7 +149,12 @@ final class SettingsViewModel: ObservableObject {
             theme: AppSettingsStore.shared.keyboardTheme,
             quickTools: AppSettingsStore.shared.userProfile.keyboardQuickTools,
             translateLanguage: AppSettingsStore.shared.userProfile.translateLanguage,
-            convertsOnReturn: AppSettingsStore.shared.convertsOnReturn
+            convertsOnReturn: AppSettingsStore.shared.convertsOnReturn,
+            predictsNextWord: AppSettingsStore.shared.predictsNextWord,
+            autocorrects: AppSettingsStore.shared.autocorrects,
+            keyTaps: AppSettingsStore.shared.keyTaps,
+            swipeTyping: AppSettingsStore.shared.swipeTyping,
+            keyboardLanguages: AppSettingsStore.shared.keyboardInputLanguages
         ))
     }
 
@@ -144,6 +174,12 @@ final class SettingsViewModel: ObservableObject {
         viewState.language = .data(.current())
     }
 
+    /// nil = follow the iPhone's region. The keyboard picks it up next time it opens.
+    func chooseEnglishSpelling(_ spelling: EnglishSpelling?) {
+        AppSettingsStore.shared.chosenEnglishSpelling = spelling
+        loadLanguage()
+    }
+
     /// The keyboard keeps its learned words in its own storage; this tells it
     /// to erase them the next time it opens.
     var translateLanguage: Language { AppSettingsStore.shared.userProfile.translateLanguage }
@@ -157,6 +193,26 @@ final class SettingsViewModel: ObservableObject {
 
     func setConvertsOnReturn(_ isOn: Bool) {
         AppSettingsStore.shared.convertsOnReturn = isOn
+        loadKeyboard()
+    }
+
+    func setKeyTaps(_ isOn: Bool) {
+        AppSettingsStore.shared.keyTaps = isOn
+        loadKeyboard()
+    }
+
+    func setSwipeTyping(_ isOn: Bool) {
+        AppSettingsStore.shared.swipeTyping = isOn
+        loadKeyboard()
+    }
+
+    func setAutocorrects(_ isOn: Bool) {
+        AppSettingsStore.shared.autocorrects = isOn
+        loadKeyboard()
+    }
+
+    func setPredictsNextWord(_ isOn: Bool) {
+        AppSettingsStore.shared.predictsNextWord = isOn
         loadKeyboard()
     }
 

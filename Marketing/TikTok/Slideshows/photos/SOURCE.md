@@ -1,5 +1,7 @@
 # Photo sources
 
+> **2026-12-20:** no slideshow uses these photos any more. Backgrounds are now calm scenes drawn in code (`CalmScene` in `Renderer/SlidesTone.swift`). The files stay here only for reference.
+
 All photos are from Pexels (https://www.pexels.com), downloaded 2026-12-04 under the Pexels License: free for commercial use, no attribution required.
 Pexels rules: don't suggest the people endorse the product, and don't show them in a demeaning way. Slides use them only as mood ("stressed at work"); no slide says the person uses Key Brain.
 
@@ -26,3 +28,4 @@ Each file is named `pexels-<id>.jpg`; the photo's page is https://www.pexels.com
 | pexels-15304367.jpg | "Texting her": slide 3, meet Key Brain |
 | pexels-7534378.jpg | "Texting her": slide 4, don't know how to flirt |
 | pexels-9383914.jpg | "Texting her": slide 5, sweet message |
+| (reused) 20819356, 7476968, 15917686, 6383268, 13573552, 15304367 | "Type how you talk" (`talk/en`): hook, robot translation, Singlish, Hinglish, Tanglish, end |

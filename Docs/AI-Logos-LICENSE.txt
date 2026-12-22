@@ -1,0 +1,3 @@
+logo.gemini and logo.openai: from Simple Icons (https://simpleicons.org), CC0 1.0.
+Google Gemini is a trademark of Google LLC; OpenAI and ChatGPT are trademarks of
+OpenAI. Used only to identify the AI services that process the user's text.

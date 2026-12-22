@@ -37,6 +37,7 @@ struct AIWriterView: View {
 
                     ScrollViewReader { proxy in
                         ScrollView {
+                            let signature = viewModel.signature
                             VStack(alignment: .leading, spacing: 24) {
                                 DashboardSetupBannerView(
                                     state: viewModel.viewState.setup,
@@ -45,6 +46,8 @@ struct AIWriterView: View {
 
                                 ComposerCard(
                                     text: $workspace.text,
+                                    // The signature tool's example: tap the tool to try it on this.
+                                    placeholder: signature.example,
                                     isFocused: $focused,
                                     attachments: workspace.attachments,
                                     onRemoveAttachment: workspace.removeAttachment,
@@ -55,6 +58,11 @@ struct AIWriterView: View {
                                     transcript: speech.transcript,
                                     micError: speech.errorMessage
                                 )
+                                // Onboarding answers may have changed the signature tool.
+                                .onAppear { workspace.refreshSample(signature.example) }
+
+                                // How many free rewrites are left (hidden with a plan).
+                                FreeRewritesNote()
 
                                 WorkspaceResultSection(
                                     state: viewModel.viewState.result,
@@ -65,14 +73,19 @@ struct AIWriterView: View {
                                 )
                                 .id(ResultAnchor.id)
 
-                                Group {
-                                    SignatureActionCard(
-                                        isRunning: viewModel.viewState.result.runningMode == .transliterate,
-                                        onConvert: run(.transliterate)
-                                    )
+                                // Outside the disabled group: with an empty editor it runs on the example.
+                                SignatureActionCard(
+                                    tool: signature,
+                                    isRunning: viewModel.viewState.result.runningMode == signature.mode,
+                                    onConvert: {
+                                        focused = false
+                                        viewModel.runSignature()
+                                    }
+                                )
 
+                                Group {
                                     DashboardQuickActions(
-                                        modes: AIWriterViewModel.quickModes,
+                                        modes: viewModel.quickModes(without: signature),
                                         running: viewModel.viewState.result.runningMode,
                                         onSelect: { mode in run(mode)() }
                                     )

@@ -82,9 +82,11 @@ struct OnboardingStepPage: View {
     let typingOptions: [TypingLanguage]
     let name: Binding<String>
     let onLanguage: (LanguageOption) -> Void
+    var onHelp: (HelpGoal) -> Void = { _ in }
     let onTyping: (TypingLanguage) -> Void
-    let onRunDemo: () -> Void
-    let onReplayDemo: () -> Void
+    var tryRun: OnboardingTryRunState = .data(.idle)
+    var asksAIConsent = false
+    var tryActions = OnboardingTryActions()
     let onGoal: (WritingGoal) -> Void
     let onTone: (RefineMode) -> Void
     let quickToolLimitReached: Bool
@@ -123,7 +125,7 @@ struct OnboardingStepPage: View {
     }
 
     private var header: some View {
-        OnboardingHeader(step: step, profile: profile, demo: demo)
+        OnboardingHeader(step: step, profile: profile)
     }
 
     @ViewBuilder
@@ -131,8 +133,9 @@ struct OnboardingStepPage: View {
         switch step {
         case .language:  OnboardingLanguageStep(state: languages, onSelect: onLanguage)
         case .name:      OnboardingNameStep(name: name, onSubmit: onNext)
+        case .help:      OnboardingHelpStep(state: profile, onToggle: onHelp)
         case .typing:    OnboardingTypingStep(state: profile, options: typingOptions, onSelect: onTyping)
-        case .tryIt:     OnboardingTryStep(state: demo, isActive: isActive, onRun: onRunDemo, onReplay: onReplayDemo)
+        case .tryIt:     OnboardingTryStep(state: demo, run: tryRun, asksAIConsent: asksAIConsent, actions: tryActions)
         case .translateTo: OnboardingTranslateStep(state: profile, onSelect: onTranslate)
         case .goals:     OnboardingGoalsStep(state: profile, onToggle: onGoal)
         case .tone:      OnboardingToneStep(state: profile, onSelect: onTone)
@@ -149,16 +152,10 @@ struct OnboardingStepPage: View {
 private struct OnboardingHeader: View {
     let step: OnboardingStep
     let profile: OnboardingProfileState
-    let demo: OnboardingDemoState
 
     private var firstName: String? {
         if case .data(let profile) = profile { return profile.firstName }
         return nil
-    }
-
-    private var toolTitle: String {
-        if case .data(let demo) = demo { return demo.tool.title }
-        return RefineMode.transliterate.title
     }
 
     var body: some View {
@@ -184,6 +181,7 @@ private struct OnboardingHeader: View {
         switch step {
         case .language:  return (String(localized: "Welcome", comment: "Onboarding step label"), "hand.wave")
         case .name:      return (String(localized: "About you", comment: "Onboarding step label"), "person")
+        case .help:      return (String(localized: "What you need", comment: "Onboarding step label"), "sparkles")
         case .typing:    return (String(localized: "Your typing", comment: "Onboarding step label"), "character.bubble")
         case .tryIt:     return (String(localized: "Try it", comment: "Onboarding step label"), "hand.tap")
         case .translateTo: return (String(localized: "Translate", comment: "AI tool name"), "character.bubble")
@@ -202,11 +200,13 @@ private struct OnboardingHeader: View {
             return String(localized: "Hi! Let's set up\nKey Brain for you.", comment: "Onboarding title; \\n is a deliberate line break")
         case .name:
             return String(localized: "What should\nwe call you?", comment: "Onboarding title; \\n is a deliberate line break")
-        case .typing:
+        case .help:
             if let firstName {
-                return String(localized: "Nice to meet you, \(firstName)!\nHow do you type?",
+                return String(localized: "Nice to meet you, \(firstName)!\nWhat do you want help with?",
                               comment: "Onboarding title; %@ is the person's first name; \\n is a deliberate line break")
             }
+            return String(localized: "What do you want\nhelp with?", comment: "Onboarding title; \\n is a deliberate line break")
+        case .typing:
             return String(localized: "How do you type?", comment: "Onboarding title")
         case .tryIt:
             return String(localized: "Now you try.", comment: "Onboarding title")
@@ -237,12 +237,15 @@ private struct OnboardingHeader: View {
             return String(localized: "First, pick the language you want to use Key Brain in. It changes right away.")
         case .name:
             return String(localized: "Your name stays on this iPhone.")
+        case .help:
+            return String(localized: "Pick as many as you like. We'll set up Key Brain around them.",
+                          comment: "Onboarding: subtitle under What do you want help with?")
         case .typing:
             return String(localized: "Pick how you write. Key Brain turns it into clear English.",
                           comment: "Onboarding: choose a typing style, e.g. Singlish, Spanish or English")
         case .tryIt:
-            return String(localized: "Tap \(toolTitle) and see what Key Brain does with your message.",
-                          comment: "Onboarding: %@ is a tool name such as To English or Improve")
+            return String(localized: "Tap the key and watch Key Brain work. Change the text first if you like.",
+                          comment: "Onboarding: subtitle of the hands-on demo, which has a ready-made example")
         case .translateTo:
             return String(localized: "Got a message you can't read well? Copy it and tap Translate on the keyboard. Which language should it be in?")
         case .goals:
@@ -434,90 +437,300 @@ private struct OnboardingSamplePreview: View {
     }
 }
 
-// MARK: - Step: try it
+// MARK: - Step: what they want help with
 
-private struct OnboardingTryStep: View {
-    let state: OnboardingDemoState
-    let isActive: Bool
-    let onRun: () -> Void
-    let onReplay: () -> Void
+private struct OnboardingHelpStep: View {
+    let state: OnboardingProfileState
+    let onToggle: (HelpGoal) -> Void
 
     var body: some View {
         switch state {
         case .loading:
-            OnboardingTryConvertingView()
-        case .data(let demo):
-            OnboardingTryDataView(demo: demo, isActive: isActive, onRun: onRun, onReplay: onReplay)
+            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+        case .data(let profile):
+            OnboardingHelpDataView(selected: profile.helpGoals, onToggle: onToggle)
         case .failure(let error):
             OnboardingFailureView(error: error)
         }
     }
 }
 
-private struct OnboardingTryConvertingView: View {
+private struct OnboardingHelpDataView: View {
+    let selected: [HelpGoal]
+    let onToggle: (HelpGoal) -> Void
+
     var body: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 10) {
+            ForEach(HelpGoal.allCases) { goal in
+                OnboardingChoiceChip(
+                    title: goal.title,
+                    detail: goal.detail,
+                    icon: goal.tool == nil ? "arrowshape.turn.up.left.fill" : nil,
+                    tool: goal.tool,
+                    isSelected: selected.contains(goal),
+                    isMultiple: true
+                ) { onToggle(goal) }
+                .accessibilityIdentifier("onboarding.help.\(goal.rawValue)")
+            }
+        }
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+// MARK: - Step: try it
+
+/// What the "Try it" step can do.
+struct OnboardingTryActions {
+    var onSelect: (HelpGoal) -> Void = { _ in }
+    var onInput: (String) -> Void = { _ in }
+    var onRun: () -> Void = {}
+    var onEdit: () -> Void = {}
+    var onAllow: () -> Void = {}
+    var onExample: () -> Void = {}
+}
+
+private struct OnboardingTryStep: View {
+    let state: OnboardingDemoState
+    let run: OnboardingTryRunState
+    let asksAIConsent: Bool
+    let actions: OnboardingTryActions
+
+    var body: some View {
+        switch state {
+        case .loading:
+            OnboardingTryWorkingView()
+        case .data(let demo):
+            OnboardingTryDataView(demo: demo, run: run, asksAIConsent: asksAIConsent, actions: actions)
+        case .failure(let error):
+            OnboardingFailureView(error: error)
+        }
+    }
+}
+
+private struct OnboardingTryWorkingView: View {
+    var body: some View {
+        VStack(spacing: 12) {
             ProgressView().controlSize(.large).tint(Theme.accent)
             Text("Working on it…", comment: "Onboarding demo: the AI is converting the message")
                 .font(.callout.weight(.semibold))
                 .foregroundStyle(Theme.textSecondary)
         }
-        .frame(maxWidth: .infinity, minHeight: 260)
+        .frame(maxWidth: .infinity, minHeight: 140)
     }
 }
 
 private struct OnboardingTryDataView: View {
     let demo: OnboardingDemo
-    let isActive: Bool
-    let onRun: () -> Void
-    let onReplay: () -> Void
+    let run: OnboardingTryRunState
+    let asksAIConsent: Bool
+    let actions: OnboardingTryActions
+
+    private var current: OnboardingTry { demo.current }
 
     var body: some View {
         VStack(spacing: 16) {
-            DemoCard(label: String(localized: "Your message", comment: "Onboarding demo: label on the typed message"),
-                     labelIcon: "keyboard") {
-                HStack(alignment: .lastTextBaseline, spacing: 1) {
-                    Text(verbatim: demo.visibleInput)
-                        .font(.callout)
-                        .foregroundStyle(demo.isConverted ? Theme.textTertiary : Theme.textPrimary)
-                        .strikethrough(demo.isConverted, color: Theme.textTertiary)
-                    if demo.isTyping {
-                        Rectangle().fill(Theme.accent).frame(width: 2, height: 18)
+            if demo.tries.count > 1 {
+                OnboardingTryTabs(tries: demo.tries, selected: demo.selected, onSelect: actions.onSelect)
+            }
+
+            DemoCard(label: current.isReceivedMessage
+                        ? String(localized: "A message you got", comment: "Onboarding demo: label on a message someone sent them")
+                        : String(localized: "Your message", comment: "Onboarding demo: label on the typed message"),
+                     labelIcon: current.isReceivedMessage ? "bubble.left" : "keyboard") {
+                TextField("", text: Binding(get: { current.input }, set: actions.onInput), axis: .vertical)
+                    .font(.callout)
+                    .foregroundStyle(Theme.textPrimary)
+                    .lineLimit(2...6)
+                    .accessibilityLabel(Text("Text to try", comment: "Onboarding demo: accessibility label of the editable example"))
+                    .accessibilityIdentifier("onboarding.try.input")
+            }
+            .id(current.goal)
+
+            OnboardingTryRunView(current: current, run: run, asksAIConsent: asksAIConsent, actions: actions)
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: demo.selected)
+    }
+}
+
+/// One tab per thing they picked, named after its key.
+private struct OnboardingTryTabs: View {
+    let tries: [OnboardingTry]
+    let selected: HelpGoal
+    let onSelect: (HelpGoal) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(tries) { item in
+                    let isSelected = item.goal == selected
+                    Button { onSelect(item.goal) } label: {
+                        HStack(spacing: 6) {
+                            if let mode = item.toolMode {
+                                ToolIcon(mode: mode, size: 18, color: isSelected ? .white : nil)
+                            } else {
+                                Image(systemName: "arrowshape.turn.up.left.fill")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(isSelected ? .white : Theme.accent)
+                            }
+                            Text(verbatim: item.toolTitle)
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(isSelected ? .white : Theme.textPrimary)
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 44)
+                        .background(isSelected ? Theme.accent : Theme.card, in: Capsule())
+                        .overlay(Capsule().stroke(isSelected ? Theme.accent : Theme.cardStroke, lineWidth: 1))
+                    }
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                    .accessibilityIdentifier("onboarding.try.tab.\(item.goal.rawValue)")
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+/// The key, Key Brain's answer, the AI question, or what went wrong.
+private struct OnboardingTryRunView: View {
+    let current: OnboardingTry
+    let run: OnboardingTryRunState
+    let asksAIConsent: Bool
+    let actions: OnboardingTryActions
+
+    var body: some View {
+        switch run {
+        case .loading:
+            OnboardingTryWorkingView()
+        case .data(.idle):
+            if asksAIConsent {
+                OnboardingTryConsentCard(onAllow: actions.onAllow, onExample: actions.onExample)
+            } else {
+                VStack(spacing: 10) {
+                    OnboardingTryKey(current: current) {
+                        UIApplication.shared.endEditing()
+                        actions.onRun()
+                    }
+                    Text("Tap the key", comment: "Onboarding demo: hint under the tool key")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Theme.textTertiary)
+                }
+            }
+        case .data(.text(let input, let output, let isExample)):
+            OnboardingTryResultCard(isExample: isExample, onEdit: actions.onEdit) {
+                Text(OnboardingDemoChanges.highlighted(output, from: input, enabled: current.highlightsChanges))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                    .textSelection(.enabled)
+            }
+        case .data(.replies(let replies, let isExample)):
+            OnboardingTryResultCard(isExample: isExample, onEdit: actions.onEdit) {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(replies, id: \.self) { reply in
+                        DemoBubble(text: reply, isOutgoing: true)
                     }
                 }
-                .frame(minHeight: 44, alignment: .topLeading)
             }
-
-            if demo.isConverted {
-                DemoCard(label: String(localized: "Key Brain", comment: "Onboarding demo: label on the result"),
-                         labelIcon: "sparkles", accent: true) {
-                    Text(verbatim: demo.output)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Theme.textPrimary)
+        case .failure(let error):
+            VStack(spacing: 10) {
+                Text(verbatim: error.localizedDescription)
+                    .font(.callout)
+                    .foregroundStyle(Theme.textSecondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !(error is OnboardingTryError) {
+                    Button(action: actions.onRun) {
+                        Label("Try again", systemImage: "arrow.counterclockwise")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(minHeight: 44)
+                    }
+                    .accessibilityIdentifier("onboarding.try.retry")
                 }
-                .overlay(alignment: .topTrailing) {
-                    SparkleBurst().offset(x: 8, y: -10)
-                }
-                .transition(.scale(scale: 0.9).combined(with: .opacity))
-
-                Button(action: onReplay) {
-                    Label("Try again", systemImage: "arrow.counterclockwise")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(minHeight: 44)
-                }
-            } else {
-                DemoToolButton(title: demo.tool.title, tool: demo.tool,
-                               isReady: isActive && !demo.isTyping, action: onRun)
-                    .disabled(demo.isTyping)
-                Text("Tap the key", comment: "Onboarding demo: hint under the tool key")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Theme.textTertiary)
-                    .opacity(demo.isTyping ? 0 : 1)
             }
+            .frame(maxWidth: .infinity)
         }
-        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: demo.isConverted)
-        .sensoryFeedback(.success, trigger: demo.isConverted) { _, converted in converted }
+    }
+}
+
+/// The big violet key, with Key Brain's icon for the tool.
+private struct OnboardingTryKey: View {
+    let current: OnboardingTry
+    let action: () -> Void
+
+    var body: some View {
+        DemoToolButton(title: current.toolTitle, tool: current.toolMode, isReady: true, action: action)
+            .accessibilityIdentifier("onboarding.try.run")
+    }
+}
+
+/// Key Brain's answer, with a way back to the text.
+private struct OnboardingTryResultCard<Content: View>: View {
+    let isExample: Bool
+    let onEdit: () -> Void
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 10) {
+            DemoCard(label: isExample
+                        ? String(localized: "Example", comment: "Onboarding demo: label on a ready-made answer shown without AI")
+                        : String(localized: "Key Brain", comment: "Onboarding demo: label on the result"),
+                     labelIcon: "sparkles", accent: true) {
+                content
+            }
+            .overlay(alignment: .topTrailing) {
+                SparkleBurst().offset(x: 8, y: -10)
+            }
+            .transition(.scale(scale: 0.9).combined(with: .opacity))
+
+            Button(action: onEdit) {
+                Label("Try other text", systemImage: "arrow.counterclockwise")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("onboarding.try.edit")
+        }
+    }
+}
+
+/// Asked when the key is tapped before AI processing is allowed: the same
+/// words as the AI processing screen.
+private struct OnboardingTryConsentCard: View {
+    let onAllow: () -> Void
+    let onExample: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Allow AI processing?")
+                .font(.headline)
+                .foregroundStyle(Theme.textPrimary)
+            Text("To rewrite, translate and reply, Key Brain AI sends your text to OpenAI's GPT models. With your own Gemini key, it goes to Google instead.",
+                 comment: "AI consent screen: what happens to the user's text")
+                .font(.subheadline)
+                .foregroundStyle(Theme.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onAllow) {
+                Text("Allow and try", comment: "Onboarding demo: allow AI processing and run the tool")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+            .buttonStyle(PressScaleStyle())
+            .accessibilityIdentifier("onboarding.try.allow")
+            Button(action: onExample) {
+                Text("Not now, show an example", comment: "Onboarding demo: see a ready-made answer without AI")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .accessibilityIdentifier("onboarding.try.example")
+        }
+        .padding(16)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
     }
 }
 
@@ -680,7 +893,6 @@ private struct OnboardingAIKeyStep: View {
 }
 
 private struct OnboardingAIKeyDataView: View {
-    @Environment(\.openURL) private var openURL
     let aiKey: OnboardingAIKey
     let onKeySetup: (AIProvider) -> Void
 
@@ -691,7 +903,6 @@ private struct OnboardingAIKeyDataView: View {
             } else {
                 OnboardingFreeKeyValueCard(planPrice: aiKey.planPrice, showsPlans: aiKey.showsPlans)
                 OnboardingFreeKeyGuide(steps: aiKey.steps,
-                                       onOpen: { openURL(AIProvider.gemini.keyPageURL) },
                                        onPaste: { onKeySetup(.gemini) })
                 Text("Free keys have daily limits. On the free tier, Google may use what you send to improve its products.")
                     .font(.footnote)
@@ -704,9 +915,6 @@ private struct OnboardingAIKeyDataView: View {
                         .frame(minHeight: 44)
                 }
             }
-            Text("You can also do this later in Settings.", comment: "Onboarding, free Gemini key step: it can be set up later")
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
         }
     }
 }
@@ -767,7 +975,6 @@ private struct OnboardingFreeKeyValueCard: View {
 /// The real steps in Google AI Studio, then open it or paste the key.
 private struct OnboardingFreeKeyGuide: View {
     let steps: [OwnKeyStep]
-    let onOpen: () -> Void
     let onPaste: () -> Void
 
     var body: some View {
@@ -797,13 +1004,10 @@ private struct OnboardingFreeKeyGuide: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                VStack(spacing: 10) {
-                    BrandButton(title: String(localized: "Open Google AI Studio",
-                                              comment: "Google AI Studio is Google's website for Gemini API keys; keep the name"),
-                                kind: .dark, action: onOpen)
-                    BrandButton(title: String(localized: "Paste my key", comment: "Onboarding button: add the copied Gemini key"),
-                                systemImage: "doc.on.clipboard", kind: .secondary, action: onPaste)
-                }
+                // "Get my free key" at the bottom opens Google AI Studio.
+                BrandButton(title: String(localized: "Already copied a key? Paste it",
+                                          comment: "Onboarding button: add a Gemini key the user already copied"),
+                            systemImage: "doc.on.clipboard", kind: .secondary, action: onPaste)
             }
         }
     }
@@ -818,7 +1022,7 @@ private struct OnboardingKeyConnectedCard: View {
                 ProviderLogoTile(provider: provider, size: 44)
                     .overlay(alignment: .bottomTrailing) {
                         Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 15, weight: .bold))
+                            .font(.subheadline.weight(.bold))
                             .foregroundStyle(.white, Theme.success)
                             .background(Circle().fill(.white).padding(1))
                             .offset(x: 5, y: 5)
@@ -851,7 +1055,7 @@ private struct OnboardingReadyStep: View {
             ForEach(summary) { item in
                 HStack(spacing: 12) {
                     Image(systemName: item.icon)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.accent)
                         .frame(width: 34, height: 34)
                         .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -887,38 +1091,45 @@ private struct OnboardingReadyStep: View {
 struct OnboardingControls: View {
     let isFirst: Bool
     let isLast: Bool
+    /// The free key step with no key yet: "Get my free key" + a "Later" arrow.
+    var asksForKey = false
     let onBack: () -> Void
     let onNext: () -> Void
+    var onGetKey: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 12) {
             if !isFirst {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left")
-                        .font(.headline)
-                        .foregroundStyle(Theme.textPrimary)
-                        .flipsForRightToLeftLayoutDirection(true)
-                        .frame(width: 54, height: 54)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(Theme.cardStroke, lineWidth: 1)
-                        )
-                }
-                .buttonStyle(KeycapButtonStyle(face: Theme.card, lip: Color(hex: 0xD9D4E6)))
-                .accessibilityLabel("Back")
+                OnboardingSquareButton(systemImage: "chevron.left", action: onBack)
+                    .accessibilityLabel("Back")
                 .transition(.move(edge: .leading).combined(with: .opacity))
             }
 
-            BrandButton(
-                title: isLast
-                    ? String(localized: "Let's go", comment: "Onboarding button on the last step")
-                    : String(localized: "Continue", comment: "Onboarding button: go to the next page"),
-                systemImage: "arrow.right",
-                kind: .accent,
-                action: onNext
-            )
+            if asksForKey {
+                BrandButton(
+                    title: String(localized: "Get my free key",
+                                  comment: "Onboarding button: opens Google AI Studio to get a free Gemini key"),
+                    systemImage: "arrow.up.right",
+                    kind: .accent,
+                    action: onGetKey
+                )
+                // Later: the same square as Back, so the row stays even.
+                OnboardingSquareButton(systemImage: "chevron.right", action: onNext)
+                    .accessibilityLabel(Text("Later", comment: "Onboarding: move on without adding an AI key now"))
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
+            } else {
+                BrandButton(
+                    title: isLast
+                        ? String(localized: "Let's go", comment: "Onboarding button on the last step")
+                        : String(localized: "Continue", comment: "Onboarding button: go to the next page"),
+                    systemImage: "arrow.right",
+                    kind: .accent,
+                    action: onNext
+                )
+            }
         }
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isFirst)
+        .animation(.easeOut(duration: 0.2), value: asksForKey)
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 12)
@@ -926,6 +1137,27 @@ struct OnboardingControls: View {
 }
 
 // MARK: - Building blocks
+
+/// The square keycap beside the onboarding's main button (Back, Later).
+private struct OnboardingSquareButton: View {
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.headline)
+                .foregroundStyle(Theme.textPrimary)
+                .flipsForRightToLeftLayoutDirection(true)
+                .frame(width: 54, height: 54)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Theme.cardStroke, lineWidth: 1)
+                )
+        }
+        .buttonStyle(KeycapButtonStyle(face: Theme.card, lip: Color(hex: 0xD9D4E6)))
+    }
+}
 
 /// A selectable card used for languages, typing, goals and tones.
 private struct OnboardingChoiceChip: View {
@@ -950,7 +1182,7 @@ private struct OnboardingChoiceChip: View {
                     Text(verbatim: emoji).font(.title3)
                 } else if let icon {
                     Image(systemName: icon)
-                        .font(.system(size: 14, weight: .semibold))
+                        .font(.subheadline.weight(.semibold))
                         .foregroundStyle(isSelected ? .white : Theme.accent)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -1046,7 +1278,8 @@ private struct DemoCard<Content: View>: View {
 /// The big violet tool key; it breathes when it's ready to be tapped.
 private struct DemoToolButton: View {
     let title: String
-    let tool: RefineMode
+    /// nil: Reply, which has a symbol instead of a tool icon.
+    let tool: RefineMode?
     let isReady: Bool
     let action: () -> Void
 
@@ -1058,7 +1291,11 @@ private struct DemoToolButton: View {
             Label {
                 Text(verbatim: title)
             } icon: {
-                ToolIcon(mode: tool, size: 26, color: .white)
+                if let tool {
+                    ToolIcon(mode: tool, size: 26, color: .white)
+                } else {
+                    Image(systemName: "arrowshape.turn.up.left.fill")
+                }
             }
             .font(.title3.weight(.bold))
             .foregroundStyle(.white)
@@ -1180,5 +1417,33 @@ struct FitToHeight<Content: View>: View {
                 .scaleEffect(scale)
                 .frame(width: geo.size.width, height: geo.size.height)
         }
+    }
+}
+
+// MARK: - Demo: what changed
+
+/// Marks the words Key Brain changed in the grammar demo, so the fixes are
+/// easy to spot ("has went" → "went", "were their" → "was there").
+enum OnboardingDemoChanges {
+    static func highlighted(_ output: String, from input: String, enabled: Bool) -> AttributedString {
+        var text = AttributedString(output)
+        guard enabled else { return text }
+        let before = Set(words(in: input))
+        var searchStart = text.startIndex
+        for word in output.split(separator: " ").map(String.init) {
+            guard let range = text[searchStart...].range(of: word) else { continue }
+            searchStart = range.upperBound
+            // A word that wasn't there before is a fix; capitals and added
+            // punctuation count too ("i" → "I", "yesterday" → "yesterday,").
+            if !before.contains(word) {
+                text[range].foregroundColor = Theme.accent
+                text[range].underlineStyle = .single
+            }
+        }
+        return text
+    }
+
+    private static func words(in text: String) -> [String] {
+        text.split(separator: " ").map(String.init)
     }
 }

@@ -29,6 +29,32 @@ struct KeyboardGuideStep: Identifiable, Equatable {
 struct KeyboardGuideContent: Equatable {
     let steps: [KeyboardGuideStep]
     let tips: [KeyboardGuideStep]
+    /// What Full Access is used for, and what is never collected. In step with
+    /// the privacy policy (Website/privacy, "The Key Brain keyboard").
+    var fullAccessUses: [KeyboardGuideStep] = KeyboardGuideContent.standardFullAccessUses
+    var neverCollected: [KeyboardGuideStep] = KeyboardGuideContent.standardNeverCollected
+
+    static let standardFullAccessUses = [
+        KeyboardGuideStep(id: 201, symbol: "sparkles", title: String(localized: "Reaching the AI", comment: "Full Access explainer: what it's used for"),
+                          detail: String(localized: "When you tap a tool, the text before the cursor is sent to be rewritten, to Key Brain AI or to your own Gemini or ChatGPT key.")),
+        KeyboardGuideStep(id: 202, symbol: "doc.on.clipboard", title: String(localized: "A message you copied", comment: "Full Access explainer: what it's used for"),
+                          detail: String(localized: "Read only when you tap Reply, Simplify or Translate, to work on that message.")),
+        KeyboardGuideStep(id: 203, symbol: "arrow.left.arrow.right", title: String(localized: "Your settings", comment: "Full Access explainer: what it's used for"),
+                          detail: String(localized: "The app and the keyboard share your settings, like your language and theme.")),
+    ]
+
+    static let standardNeverCollected = [
+        KeyboardGuideStep(id: 301, symbol: "keyboard", title: String(localized: "What you type", comment: "Full Access explainer: never collected"),
+                          detail: String(localized: "Not recorded and not sent. Nothing leaves your iPhone until you tap a tool.")),
+        KeyboardGuideStep(id: 302, symbol: "lock", title: String(localized: "Passwords", comment: "Full Access explainer: never collected"),
+                          detail: String(localized: "iOS always switches to Apple's keyboard in password fields, so Key Brain never sees them.")),
+        KeyboardGuideStep(id: 305, symbol: "creditcard", title: String(localized: "Card and bank details", comment: "Full Access explainer: never collected"),
+                          detail: String(localized: "Card numbers, IBANs, account numbers, CVVs and one-time codes are swapped out on your iPhone before anything goes to the AI, then put back in the result.")),
+        KeyboardGuideStep(id: 303, symbol: "eye.slash", title: String(localized: "Ads and tracking", comment: "Full Access explainer: never collected"),
+                          detail: String(localized: "None. Key Brain doesn't store your text or use it to train AI.")),
+        KeyboardGuideStep(id: 304, symbol: "iphone", title: String(localized: "Words it learns", comment: "Full Access explainer: never collected"),
+                          detail: String(localized: "Stay on this iPhone. You can clear them in Settings.")),
+    ]
 
     static let standard = KeyboardGuideContent(
         steps: [

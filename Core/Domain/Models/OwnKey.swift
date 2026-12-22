@@ -64,6 +64,27 @@ nonisolated enum AIProvider: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Whether the text has the shape of this provider's key, so a key pasted
+    /// straight from the key page can be checked and saved in one tap.
+    /// Gemini keys are "AIza" + 35 letters, digits, - or _, or the newer
+    /// "AQ." keys AI Studio gives many accounts now; OpenAI keys start with
+    /// "sk-". The provider still checks the key itself.
+    func looksLikeKey(_ text: String) -> Bool {
+        let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !key.contains(where: \.isWhitespace) else { return false }
+        switch self {
+        case .gemini:
+            // Classic keys: "AIza" + 35 characters. Newer AI Studio keys start
+            // with "AQ." and are longer, with dots allowed.
+            let allowed: (Character) -> Bool = { $0.isASCII && ($0.isLetter || $0.isNumber || "-_.".contains($0)) }
+            if key.hasPrefix("AIza") { return key.count == 39 && key.allSatisfy(allowed) }
+            if key.hasPrefix("AQ.") { return key.count >= 30 && key.allSatisfy(allowed) }
+            return false
+        case .openAI:
+            return key.hasPrefix("sk-") && key.count >= 20
+        }
+    }
+
     var keyPageURL: URL {
         switch self {
         case .gemini: return URL(string: "https://aistudio.google.com/apikey")!

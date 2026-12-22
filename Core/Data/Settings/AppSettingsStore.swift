@@ -18,6 +18,19 @@ final class AppSettingsStore: @unchecked Sendable {
         self.defaults = defaults
     }
 
+    /// The English spelling the user picked, or nil to follow the iPhone's
+    /// region (see EnglishSpelling.forRegion). Shared with the keyboard.
+    var chosenEnglishSpelling: EnglishSpelling? {
+        get { defaults.string(forKey: Key.englishSpelling).flatMap(EnglishSpelling.init(rawValue:)) }
+        set {
+            if let newValue { defaults.set(newValue.rawValue, forKey: Key.englishSpelling) }
+            else { defaults.removeObject(forKey: Key.englishSpelling) }
+        }
+    }
+
+    /// The spelling in use: the user's choice, else the region's.
+    var englishSpelling: EnglishSpelling { chosenEnglishSpelling ?? .forCurrentRegion }
+
     private enum Key {
         static let selectedMode = "selectedMode"
         static let didCompleteOnboarding = "didCompleteOnboarding"
@@ -27,12 +40,31 @@ final class AppSettingsStore: @unchecked Sendable {
         static let keyboardStyle = "keyboardStyle"
         static let keyboardTheme = "keyboardTheme"
         static let aiConsent = "aiConsent"
+        static let aiConsentVersion = "aiConsentVersion"
         static let aiEngine = "ownKey.engine"
         static let replyOfferedCopy = "reply.offeredCopyCount"
         static let learnedWordsReset = "keyboard.learnedWordsReset"
         static let appLanguage = "appLanguage"
         static let userProfile = "userProfile"
         static let convertsOnReturn = "keyboard.convertsOnReturn"
+        static let predictsNextWord = "keyboard.predictsNextWord"
+        static let autocorrects = "keyboard.autocorrects"
+        static let keyTaps = "keyboard.keyTaps"
+        static let swipeTyping = "keyboard.swipeTyping"
+        static let sinhalaKeyboard = "keyboard.sinhala"
+        static let sinhalaStyle = "keyboard.sinhalaStyle"
+        static let inputLanguage = "keyboard.inputLanguage"
+        static let tamilKeyboard = "keyboard.tamil"
+        static let tamilStyle = "keyboard.tamilStyle"
+        static let hindiKeyboard = "keyboard.hindi"
+        static let hindiStyle = "keyboard.hindiStyle"
+        static let marathiKeyboard = "keyboard.marathi"
+        static let marathiStyle = "keyboard.marathiStyle"
+        static let nepaliKeyboard = "keyboard.nepali"
+        static let nepaliStyle = "keyboard.nepaliStyle"
+        static let frenchKeyboard = "keyboard.french"
+        static let frenchStyle = "keyboard.frenchStyle"
+        static let englishSpelling = "englishSpelling"
         static func ownKeyModel(_ provider: AIProvider) -> String { "ownKey.model.\(provider.rawValue)" }
         static func ownKeyModels(_ provider: AIProvider) -> String { "ownKey.models.\(provider.rawValue)" }
         static func ownKeyBadModels(_ provider: AIProvider) -> String { "ownKey.badModels.\(provider.rawValue)" }
@@ -80,6 +112,176 @@ final class AppSettingsStore: @unchecked Sendable {
         set { defaults.set(newValue, forKey: Key.convertsOnReturn) }
     }
 
+    /// After a space, the suggestion bar offers likely next words. On unless
+    /// turned off in Settings.
+    var predictsNextWord: Bool {
+        get { defaults.object(forKey: Key.predictsNextWord) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.predictsNextWord) }
+    }
+
+    /// The keyboard fixes a missing or swapped letter when a word is finished
+    /// (from the user's own words; see WordCorrector). On unless turned off.
+    var autocorrects: Bool {
+        get { defaults.object(forKey: Key.autocorrects) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.autocorrects) }
+    }
+
+    /// Slide across the letters to type a word (English). On unless turned off.
+    var swipeTyping: Bool {
+        get { defaults.object(forKey: Key.swipeTyping) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.swipeTyping) }
+    }
+
+    /// A light haptic tap on every key press. On unless turned off.
+    var keyTaps: Bool {
+        get { defaults.object(forKey: Key.keyTaps) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.keyTaps) }
+    }
+
+    /// Sinhala on the keyboard (a key beside 123 switches English ↔ Sinhala).
+    /// Off unless turned on in Settings, or picked as their typing language
+    /// in onboarding.
+    var sinhalaKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.sinhalaKeyboard) as? Bool ?? (userProfile.typing == .sinhala) }
+        set { defaults.set(newValue, forKey: Key.sinhalaKeyboard) }
+    }
+
+    /// Phonetic (default) or Sinhala keys (Wijesekara).
+    var sinhalaKeyboardStyle: SinhalaKeyboardStyle {
+        get { defaults.string(forKey: Key.sinhalaStyle).flatMap(SinhalaKeyboardStyle.init(rawValue:)) ?? .phonetic }
+        set { defaults.set(newValue.rawValue, forKey: Key.sinhalaStyle) }
+    }
+
+    /// Tamil on the keyboard (the language key cycles to it).
+    /// On by default for people who said they type Tamil.
+    var tamilKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.tamilKeyboard) as? Bool ?? (userProfile.typing == .tamil) }
+        set { defaults.set(newValue, forKey: Key.tamilKeyboard) }
+    }
+
+    /// Phonetic (default) or Tamil keys (Tamil99).
+    var tamilKeyboardStyle: TamilKeyboardStyle {
+        get { defaults.string(forKey: Key.tamilStyle).flatMap(TamilKeyboardStyle.init(rawValue:)) ?? .phonetic }
+        set { defaults.set(newValue.rawValue, forKey: Key.tamilStyle) }
+    }
+
+    /// Hindi on the keyboard (the language key cycles to it).
+    /// On by default for people who said they type Hindi.
+    var hindiKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.hindiKeyboard) as? Bool ?? (userProfile.typing == .hindi) }
+        set { defaults.set(newValue, forKey: Key.hindiKeyboard) }
+    }
+
+    /// Marathi on the keyboard (the language key cycles to it). Off until
+    /// turned on: Marathi isn't one of the languages onboarding offers.
+    var marathiKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.marathiKeyboard) as? Bool ?? false }
+        set { defaults.set(newValue, forKey: Key.marathiKeyboard) }
+    }
+
+    /// Nepali on the keyboard (the language key cycles to it).
+    /// On by default for people who said they type Nepali.
+    var nepaliKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.nepaliKeyboard) as? Bool ?? (userProfile.typing == .nepali) }
+        set { defaults.set(newValue, forKey: Key.nepaliKeyboard) }
+    }
+
+    /// How Hindi, Marathi or Nepali is typed: Phonetic (default) or its keys (InScript).
+    func devanagariKeyboardStyle(for language: DevanagariLanguage) -> DevanagariKeyboardStyle {
+        defaults.string(forKey: Self.styleKey(for: language)).flatMap(DevanagariKeyboardStyle.init(rawValue:)) ?? .phonetic
+    }
+
+    func setDevanagariKeyboardStyle(_ style: DevanagariKeyboardStyle, for language: DevanagariLanguage) {
+        defaults.set(style.rawValue, forKey: Self.styleKey(for: language))
+    }
+
+    private static func styleKey(for language: DevanagariLanguage) -> String {
+        switch language {
+        case .hindi: return Key.hindiStyle
+        case .marathi: return Key.marathiStyle
+        case .nepali: return Key.nepaliStyle
+        }
+    }
+
+    /// French on the keyboard (the language key cycles to it).
+    /// On by default for people who said they type French.
+    var frenchKeyboardEnabled: Bool {
+        get { defaults.object(forKey: Key.frenchKeyboard) as? Bool ?? (userProfile.typing == .french) }
+        set { defaults.set(newValue, forKey: Key.frenchKeyboard) }
+    }
+
+    /// AZERTY (default) or QWERTY.
+    var frenchKeyboardStyle: FrenchKeyboardStyle {
+        get { defaults.string(forKey: Key.frenchStyle).flatMap(FrenchKeyboardStyle.init(rawValue:)) ?? .azerty }
+        set { defaults.set(newValue.rawValue, forKey: Key.frenchStyle) }
+    }
+
+    /// A keyboard language is on (English always is).
+    func isKeyboardLanguageOn(_ language: KeyboardInputLanguage) -> Bool {
+        switch language {
+        case .english: return true
+        case .sinhala: return sinhalaKeyboardEnabled
+        case .tamil: return tamilKeyboardEnabled
+        case .hindi: return hindiKeyboardEnabled
+        case .marathi: return marathiKeyboardEnabled
+        case .nepali: return nepaliKeyboardEnabled
+        case .french: return frenchKeyboardEnabled
+        }
+    }
+
+    func setKeyboardLanguage(_ language: KeyboardInputLanguage, isOn: Bool) {
+        switch language {
+        case .english: break
+        case .sinhala: sinhalaKeyboardEnabled = isOn
+        case .tamil: tamilKeyboardEnabled = isOn
+        case .hindi: hindiKeyboardEnabled = isOn
+        case .marathi: marathiKeyboardEnabled = isOn
+        case .nepali: nepaliKeyboardEnabled = isOn
+        case .french: frenchKeyboardEnabled = isOn
+        }
+    }
+
+    /// How a keyboard language is typed: an id from its `styleOptions`.
+    func keyboardStyleID(for language: KeyboardInputLanguage) -> String? {
+        switch language {
+        case .english: return nil
+        case .sinhala: return sinhalaKeyboardStyle.rawValue
+        case .tamil: return tamilKeyboardStyle.rawValue
+        case .hindi, .marathi, .nepali:
+            guard let script = language.devanagari else { return nil }
+            return devanagariKeyboardStyle(for: script).rawValue
+        case .french: return frenchKeyboardStyle.rawValue
+        }
+    }
+
+    func setKeyboardStyleID(_ id: String, for language: KeyboardInputLanguage) {
+        switch language {
+        case .english: break
+        case .sinhala: if let style = SinhalaKeyboardStyle(rawValue: id) { sinhalaKeyboardStyle = style }
+        case .tamil: if let style = TamilKeyboardStyle(rawValue: id) { tamilKeyboardStyle = style }
+        case .hindi, .marathi, .nepali:
+            if let script = language.devanagari, let style = DevanagariKeyboardStyle(rawValue: id) {
+                setDevanagariKeyboardStyle(style, for: script)
+            }
+        case .french: if let style = FrenchKeyboardStyle(rawValue: id) { frenchKeyboardStyle = style }
+        }
+    }
+
+    /// The languages the keyboard switches between: English, plus the ones turned on.
+    var keyboardInputLanguages: [KeyboardInputLanguage] {
+        KeyboardInputLanguage.allCases.filter(isKeyboardLanguageOn)
+    }
+
+    /// The language the keyboard was last typing in, so it opens in the same
+    /// one. Written by the keyboard (needs Full Access to stick).
+    var keyboardInputLanguage: KeyboardInputLanguage {
+        get {
+            let saved = defaults.string(forKey: Key.inputLanguage).flatMap(KeyboardInputLanguage.init(rawValue:)) ?? .english
+            return keyboardInputLanguages.contains(saved) ? saved : .english
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.inputLanguage) }
+    }
+
     var isPro: Bool {
         get { defaults.bool(forKey: Key.isPro) }
         set { defaults.set(newValue, forKey: Key.isPro) }
@@ -123,10 +325,24 @@ final class AppSettingsStore: @unchecked Sendable {
         set { defaults.set(newValue.rawValue, forKey: Key.keyboardTheme) }
     }
 
-    /// Permission to send text to the external AI service (shared with the keyboard).
+    /// What the consent screen discloses. Raise it when that changes (a new
+    /// AI company, more data sent) so everyone who allowed before is asked
+    /// again. 2: names Google (Gemini) and OpenAI (ChatGPT).
+    static let aiConsentVersion = 2
+
+    /// Permission to send text to Google (Gemini) and OpenAI (ChatGPT) for AI
+    /// processing (shared with the keyboard). "Allowed" given for an older
+    /// version of the screen counts as not asked yet.
     var aiConsent: AIConsent {
-        get { defaults.string(forKey: Key.aiConsent).flatMap(AIConsent.init(rawValue:)) ?? .unknown }
-        set { defaults.set(newValue.rawValue, forKey: Key.aiConsent) }
+        get {
+            let consent = defaults.string(forKey: Key.aiConsent).flatMap(AIConsent.init(rawValue:)) ?? .unknown
+            if consent == .granted, defaults.integer(forKey: Key.aiConsentVersion) < Self.aiConsentVersion { return .unknown }
+            return consent
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.aiConsent)
+            defaults.set(Self.aiConsentVersion, forKey: Key.aiConsentVersion)
+        }
     }
 
     /// The copy (pasteboard change count) the keyboard last offered a reply

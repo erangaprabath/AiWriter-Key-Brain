@@ -21,6 +21,12 @@ struct UserProfile: Codable, Equatable {
     /// The language copied messages are translated into (a Language code);
     /// nil until they choose (then `translateLanguage` guesses).
     var translateTo: String? = nil
+    /// What they want Key Brain for, from onboarding's first question; nil
+    /// for people who set up before it existed (then nothing changes for them).
+    /// Optional so profiles saved without it still load.
+    var helpWith: [HelpGoal]? = nil
+
+    var helpGoals: [HelpGoal] { helpWith ?? [] }
 
     /// Their pick, else the language they type in, else the iPhone's own
     /// (first non-English) language, else English. Not the app's display
@@ -54,10 +60,20 @@ struct UserProfile: Codable, Equatable {
         + [RefineMode.friendly, .formal, .confident, .casual, .positive, .relaxed, .direct, .worried,
            .flirty, .romantic, .pickupLine].map(QuickTool.mode)
 
-    /// What the strip shows: their pick, or To English, their tone and Grammar
-    /// (Improve instead of To English for people who type in English).
+    /// What the strip shows: their pick; else the tools for what they want
+    /// help with, topped up with their tone and Grammar; else To English,
+    /// their tone and Grammar (Improve instead of To English for people who
+    /// type in English).
     var keyboardQuickTools: [QuickTool] {
         if let quickTools, !quickTools.isEmpty { return Array(quickTools.prefix(Self.maxQuickTools)) }
+        if !helpGoals.isEmpty {
+            var tools: [QuickTool] = []
+            for tool in HelpGoal.allCases.filter(helpGoals.contains).map(\.quickTool) + [.mode(tone), .mode(.grammar), .mode(.improve)]
+            where !tools.contains(tool) && tools.count < Self.maxQuickTools {
+                tools.append(tool)
+            }
+            return tools
+        }
         return [.mode(typesInEnglish ? .improve : .transliterate), .mode(tone), .mode(.grammar)]
     }
 
@@ -149,6 +165,63 @@ enum QuickTool: Hashable, Codable, Identifiable {
     var isTone: Bool {
         if case .mode(let mode) = self { return mode.kind == .tone }
         return false
+    }
+}
+
+// MARK: - What they want help with
+
+/// Onboarding's first real question. It decides which steps follow, which
+/// demo they try, and which tools start on the keyboard's quick strip.
+enum HelpGoal: String, Codable, CaseIterable, Identifiable {
+    case grammar, natural, toEnglish, readMessages, replies
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .grammar: return String(localized: "Fix my grammar", comment: "Onboarding: what people want help with")
+        case .natural: return String(localized: "Sound more natural", comment: "Onboarding: what people want help with")
+        case .toEnglish: return String(localized: "Type in my language, get English", comment: "Onboarding: what people want help with")
+        case .readMessages: return String(localized: "Understand messages I get", comment: "Onboarding: what people want help with")
+        case .replies: return String(localized: "Reply faster", comment: "Onboarding: what people want help with")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .grammar: return String(localized: "Spelling, grammar and punctuation, fixed in one tap",
+                                     comment: "Onboarding: detail under Fix my grammar")
+        case .natural: return String(localized: "Clearer, friendlier or more professional",
+                                     comment: "Onboarding: detail under Sound more natural")
+        case .toEnglish: return String(localized: "Singlish, Hinglish, Arabizi and more",
+                                       comment: "Onboarding: detail under Type in my language; the names stay as they are")
+        case .readMessages: return String(localized: "Translate or simplify a message you copy",
+                                          comment: "Onboarding: detail under Understand messages I get")
+        case .replies: return String(localized: "Reply ideas for a message you copy",
+                                     comment: "Onboarding: detail under Reply faster")
+        }
+    }
+
+    /// Key Brain's icon for it (nil: Reply, which has none).
+    var tool: RefineMode? {
+        switch self {
+        case .grammar: return .grammar
+        case .natural: return .improve
+        case .toEnglish: return .transliterate
+        case .readMessages: return .translate
+        case .replies: return nil
+        }
+    }
+
+    /// The quick-strip tool that does it.
+    var quickTool: QuickTool {
+        switch self {
+        case .grammar: return .mode(.grammar)
+        case .natural: return .mode(.improve)
+        case .toEnglish: return .mode(.transliterate)
+        case .readMessages: return .translateMessage
+        case .replies: return .reply
+        }
     }
 }
 

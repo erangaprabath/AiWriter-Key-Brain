@@ -121,7 +121,7 @@ struct KeyboardLivePreview: View {
                 .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
 
                 Image(systemName: "arrow.up.circle.fill")
-                    .font(.system(size: 28))
+                    .font(.title)
                     .foregroundStyle(Theme.accent)
                     .accessibilityHidden(true)
             }
@@ -153,7 +153,7 @@ struct KeyboardStylePicker: View {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
                             Image(systemName: style == .typingAndAI ? "keyboard" : "sparkles")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.callout.weight(.semibold))
                                 .foregroundStyle(Theme.accent)
                             Spacer()
                             Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")

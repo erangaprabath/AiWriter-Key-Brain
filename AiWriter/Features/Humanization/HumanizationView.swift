@@ -34,6 +34,9 @@ struct HumanizationView: View {
                                 onPaste: viewModel.paste
                             )
 
+                            // How many free rewrites are left (hidden with a plan).
+                            FreeRewritesNote()
+
                             WorkspaceResultSection(
                                 state: viewModel.viewState.result,
                                 primary: viewModel.useTextAction,

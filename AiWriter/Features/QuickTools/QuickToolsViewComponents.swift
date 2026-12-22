@@ -134,7 +134,7 @@ private struct QuickToolsStripPreview: View {
                     HStack(spacing: 5) {
                         QuickToolIcon(tool: tool, size: 17)
                         Text(verbatim: tool.shortTitle)
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.footnote.weight(.semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.65)
@@ -153,7 +153,7 @@ private struct QuickToolsStripPreview: View {
                         .frame(height: 34)
                 }
                 Image(systemName: "sparkles")
-                    .font(.system(size: 14, weight: .bold))
+                    .font(.subheadline.weight(.bold))
                     .foregroundStyle(.white)
                     .frame(width: 40, height: 34)
                     .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))

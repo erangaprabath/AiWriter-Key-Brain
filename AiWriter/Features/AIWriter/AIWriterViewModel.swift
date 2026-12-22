@@ -17,6 +17,88 @@ struct HomeGreeting: Equatable {
     let name: String?
 }
 
+/// The big card at the top of the Write tab: the tool for what they said
+/// they need in onboarding. To English first, then Fix Grammar, otherwise one
+/// of their other picks (chosen once at random and kept).
+struct SignatureTool: Equatable {
+    let goal: HelpGoal
+    let mode: RefineMode
+    /// For Translate: their language.
+    let language: Language?
+    let title: String
+    let detail: String
+    let button: String
+    /// Text made for this tool, shown in the empty editor and run when it's empty.
+    let example: String
+
+    static func current(profile: UserProfile = AppSettingsStore.shared.userProfile,
+                        defaults: UserDefaults = .standard) -> SignatureTool {
+        make(goal: goal(for: profile.helpGoals, defaults: defaults), profile: profile)
+    }
+
+    /// To English, then Grammar; otherwise a random other pick, kept until the answers change.
+    /// No answers (from before the question existed): To English, as it always was.
+    static func goal(for picked: [HelpGoal], defaults: UserDefaults = .standard) -> HelpGoal {
+        if picked.isEmpty || picked.contains(.toEnglish) { return .toEnglish }
+        if picked.contains(.grammar) { return .grammar }
+        // Reply ideas need a copied message, so they can't be the Write tab's card.
+        let others = picked.filter { $0 == .natural || $0 == .readMessages }
+        let pool: [HelpGoal] = others.isEmpty ? [.natural, .readMessages] : others
+        let key = "write.signature." + picked.map(\.rawValue).sorted().joined(separator: ",")
+        if let saved = defaults.string(forKey: key).flatMap(HelpGoal.init(rawValue:)), pool.contains(saved) { return saved }
+        let chosen = pool.randomElement() ?? .natural
+        defaults.set(chosen.rawValue, forKey: key)
+        return chosen
+    }
+
+    private static func make(goal: HelpGoal, profile: UserProfile) -> SignatureTool {
+        switch goal {
+        case .grammar:
+            return SignatureTool(goal: goal, mode: .grammar, language: nil,
+                                 title: String(localized: "Fix every mistake", comment: "Write tab signature card title (Fix Grammar)"),
+                                 detail: String(localized: "Spelling, grammar and punctuation, fixed in one tap. Your words stay yours.", comment: "Write tab signature card text (Fix Grammar)"),
+                                 button: RefineMode.grammar.title,
+                                 example: OnboardingTry.grammarSample.typed)
+        case .natural:
+            return SignatureTool(goal: goal, mode: .improve, language: nil,
+                                 title: String(localized: "Sound more natural", comment: "Write tab signature card title (Improve)"),
+                                 detail: String(localized: "Clearer, friendlier wording that keeps what you meant.", comment: "Write tab signature card text (Improve)"),
+                                 button: RefineMode.improve.title,
+                                 example: TypingLanguage.english.sample.typed)
+        case .readMessages:
+            let language = profile.translateLanguage
+            if language == .english {
+                return SignatureTool(goal: goal, mode: .simplify, language: nil,
+                                     title: String(localized: "Understand any message", comment: "Write tab signature card title (Simplify)"),
+                                     detail: String(localized: "Paste a message you got and read it in plain, simple words.", comment: "Write tab signature card text (Simplify)"),
+                                     button: RefineMode.simplify.title,
+                                 example: OnboardingTry.receivedSample.message)
+            }
+            return SignatureTool(goal: goal, mode: .translate, language: language,
+                                 title: String(localized: "Understand any message", comment: "Write tab signature card title (Translate)"),
+                                 detail: String(localized: "Paste a message you got and read it in \(language.displayName).",
+                                                comment: "Write tab signature card text (Translate); the argument is a language name"),
+                                 button: String(localized: "Translate to \(language.displayName)", comment: "Write tab signature button; the argument is a language name"),
+                                 example: OnboardingTry.translateSample)
+        case .toEnglish, .replies:
+            // Their way of typing, from onboarding ("Singlish"); the general text if unknown.
+            let typing = profile.typing.flatMap { $0 == .english ? nil : $0 }
+            return SignatureTool(goal: .toEnglish, mode: .transliterate, language: nil,
+                                 title: String(localized: "Type the way you think"),
+                                 detail: typing.map { typing in
+                                     // Spanish and French have no separate "-glish" name.
+                                     typing == .spanish || typing == .french
+                                         ? String(localized: "Type in \(typing.languageName), even mixed with English. We turn it into natural English.",
+                                                  comment: "Write tab signature card text (To English); the argument is a language, e.g. Spanish")
+                                         : String(localized: "Type in \(typing.mixName) or \(typing.languageName), even mixed with English. We turn it into natural English.",
+                                                  comment: "Write tab signature card text (To English); first argument e.g. Singlish, second e.g. Sinhala")
+                                 } ?? String(localized: "Singlish, Hinglish, Arabizi or any mix. We detect it and give you natural English."),
+                                 button: String(localized: "Convert to English"),
+                                 example: (typing ?? .sinhala).sample.typed)
+        }
+    }
+}
+
 // MARK: - State Enums
 
 enum DashboardSetupState {
@@ -109,13 +191,17 @@ final class AIWriterViewModel: ObservableObject {
             return
         }
 
+        guard FirstWinGate.shared.mayRun() else { return }
+
         viewState.result = .loading(mode)
         task = Task { [weak self] in
             guard let self else { return }
             do {
+                _ = OwnKeyNotice.take()   // only this request's notice
                 let output = try await service.refine(input, mode: mode, targetLanguage: language, source: source)
                 if Task.isCancelled { return }
-                viewState.result = .data(.result(AIResult(text: output, mode: mode)))
+                viewState.result = .data(.result(AIResult(text: output, mode: mode, note: OwnKeyNotice.take()?.message)))
+                FirstWinGate.shared.recordSuccess(input: input, output: output)
             } catch is CancellationError {
             } catch AIConsentError.required {
                 if Task.isCancelled { return }
@@ -150,6 +236,26 @@ final class AIWriterViewModel: ObservableObject {
     func dismissResult() {
         task?.cancel()
         viewState.result = .data(.idle)
+    }
+
+    /// The Write tab's signature card for their answers in onboarding.
+    var signature: SignatureTool { SignatureTool.current() }
+
+    /// The grid without the signature card's tool (it's right above), topped
+    /// back up to six so the rows stay full.
+    func quickModes(without signature: SignatureTool) -> [RefineMode] {
+        let modes = Self.quickModes.filter { $0 != signature.mode }
+        guard modes.count < Self.quickModes.count else { return modes }
+        let spare = [RefineMode.simplify, .explain].first { $0 != signature.mode && !modes.contains($0) }
+        return modes + [spare].compactMap { $0 }
+    }
+
+    /// The signature tool, on their text or, with an empty editor, on the
+    /// example shown there (so a new user can try it in one tap).
+    func runSignature() {
+        let tool = signature
+        let typed = workspace.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        runInput(typed.isEmpty ? tool.example : workspace.text, mode: tool.mode, language: tool.language?.code, source: nil)
     }
 
     func translate(to language: Language) {

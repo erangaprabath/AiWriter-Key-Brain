@@ -4,12 +4,15 @@
 //
 //  Routes each request:
 //  1. If the user chose one of their own keys (Gemini or ChatGPT), every tool
-//     runs on that key, straight from the device to the provider. Key Brain's
-//     own AI service is not used at all, even if the key fails.
+//     runs on that key, straight from the device to the provider. Only when
+//     the provider is down or busy (503…) and the backup model and the other
+//     key fail too does it fall back to Key Brain AI, on any plan (Own Key
+//     plan included), when the server can do that tool. Out of credit: only
+//     the other key is tried, never Key Brain AI (see OwnKeyNotice).
 //  2. Otherwise supported modes go to Key Brain's backend and the rest fall
 //     back to the offline model.
-//  On the Own Key plan, Key Brain's AI service is never used: without a saved
-//  key the tools stop with a message instead.
+//  On the Own Key plan, Key Brain's AI service is otherwise never used:
+//  without a saved key the tools stop with a message instead.
 //  Nothing is sent anywhere without the user's AI-processing consent.
 //
 
@@ -28,10 +31,48 @@ struct RoutingRefineService: AIRefineService {
     private let dummy = DummyRefineService()
 
     func refine(_ text: String, mode: RefineMode, targetLanguage: String?, source: String?) async throws -> String {
+        var result: String
+        // Card and bank details stay on the iPhone: placeholders go to the AI,
+        // the real values are put back into the result here.
+        let masked = SensitiveDataMasker.mask(text)
+        do {
+            result = try await routed(masked.text, mode: mode, targetLanguage: targetLanguage, source: source)
+            result = masked.restore(result)
+        } catch {
+            LastErrorLog.record(error, tool: mode.rawValue)  // for Contact support
+            throw error
+        }
+        // A translation must not repeat the original ("ow -> yes").
+        if mode == .transliterate || mode == .translate {
+            result = EchoCleanup.strippingEcho(result, original: text)
+        }
+        // The user's English spelling (UK, Canada…). Not for a translation into
+        // another language.
+        if mode != .translate || RefinePrompts.languageName(targetLanguage) == "English" {
+            result = SpellingConverter.convert(result, to: AppSettingsStore.shared.englishSpelling)
+        }
+        // Every sentence starts with a capital, like typed text, even in a lowercase
+        // chat-style result, whatever the model or prompt version did.
+        return SentenceCase.capitalizingSentences(result)
+    }
+
+    private func routed(_ text: String, mode: RefineMode, targetLanguage: String?,
+                        source: String?) async throws -> String {
+        let ownKeyOnly = mode == .compose && WritingSituation(rawValue: targetLanguage ?? "")?.needsOwnKey == true
         if OwnKeyRouting.activeProvider() != nil {
             guard AppSettingsStore.shared.aiConsent == .granted else { throw AIConsentError.required }
-            return try await ownKey.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
+            do {
+                return try await ownKey.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
+            } catch let error as OwnKeyError where OwnKeyRouting.mayFallBackToKeyBrainAI(after: error)
+                                                   && Self.serverCanRun(mode) && !ownKeyOnly {
+                // Their providers are down or busy: Key Brain AI, so the tap still works.
+                guard let result = try? await remote.refine(text, mode: mode, targetLanguage: targetLanguage,
+                                                            source: source) else { throw error }
+                return result
+            }
         }
+        // Social posts: Gemini or ChatGPT only, never Key Brain AI.
+        if ownKeyOnly { throw SocialPostError.needsOwnKey }
         // Own Key plan: Key Brain AI isn't included.
         guard OwnKeyRouting.keyBrainAIAllowed() else { throw OwnKeyError.keyBrainAINotIncluded }
         // No made-up translations: until the server translates, say what works.
@@ -46,6 +87,26 @@ struct RoutingRefineService: AIRefineService {
             return try await remote.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
         }
         return try await dummy.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
+    }
+
+    /// Whether Key Brain's server can do this tool right now.
+    static func serverCanRun(_ mode: RefineMode) -> Bool {
+        guard AppAPI.isConfigured else { return false }
+        switch mode {
+        case .translate: return RemoteConfigStore.shared.current.serverSupportsTranslate
+        case .compose:   return RemoteConfigStore.shared.current.serverSupportsCompose
+        default:         return mode.runsOnServer
+        }
+    }
+}
+
+/// Social posts run only on the user's own Gemini or ChatGPT key.
+enum SocialPostError: LocalizedError {
+    case needsOwnKey
+
+    var errorDescription: String? {
+        String(localized: "Social posts use your own Gemini or ChatGPT key. Add one in Settings › AI keys (Gemini has a free key).",
+               comment: "Error when Social media post is used without the user's own AI key")
     }
 }
 

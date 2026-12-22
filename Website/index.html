@@ -3,312 +3,422 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Key Brain · Type in your language, send perfect English</title>
-  <meta name="description" content="Key Brain is an AI writing keyboard for iPhone and iPad. Type Sinhala, Hindi, Tamil, Urdu, Arabic and more in English letters, and send natural English in any app.">
+  <title>Key Brain · Type the way you talk, send clear English. Now on Mac.</title>
+  <meta name="description" content="Key Brain turns Singlish, Hinglish, Tanglish and other languages typed in English letters into natural English, in any app. An AI keyboard for iPhone, and now a menu-bar app for Mac.">
+  <meta name="theme-color" content="#08070c">
+  <meta property="og:title" content="Key Brain: type the way you talk, send clear English">
+  <meta property="og:description" content="Your language in English letters, turned into natural English in any app. On iPhone, and now on Mac.">
+  <meta property="og:type" content="website">
   <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/styles.css">
+  <link rel="stylesheet" href="/assets/styles.css?v=4">
+  <script src="/assets/site.js?v=4" defer></script>
 </head>
 <body class="home">
-  <!-- Icons used across the page -->
+  <a class="skip" href="#main">Skip to content</a>
+
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
-      <symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10Z"/></symbol>
-      <symbol id="i-english" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M10.5 6c-.6 3.5-3 6.5-6.5 8M6 9.5c1.2 2 3 3.4 5 4.5"/><path d="M13 20l3.5-9 3.5 9M14.3 17h4.4"/></g></symbol>
-      <symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M20 13v2M19 14h2M9 3v2M8 4h2"/></g></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
-      <symbol id="i-rephrase" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a7 7 0 0 1 12.5-3.5L19 8M19 3.5V8h-4.5"/><path d="M20 15a7 7 0 0 1-12.5 3.5L5 16M5 20.5V16h4.5"/></g></symbol>
-      <symbol id="i-summary" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h6"/></g></symbol>
-      <symbol id="i-longer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M4 12h10M4 17h6M18 9v8M14 13h8"/></g></symbol>
-      <symbol id="i-human" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></g></symbol>
-      <symbol id="i-grammar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 8 5l4 11M5.5 12.5h5"/><path d="m13 15 3 3 5-6"/></g></symbol>
-      <symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></g></symbol>
-      <symbol id="i-shield" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 12 2 2 4-4"/></symbol>
-      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M6 13l6 6 6-6"/></symbol>
-      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3Z"/></g></symbol>
-      <symbol id="i-shift" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 4 4 12h4.5v7h7v-7H20L12 4Z"/></symbol>
-      <symbol id="i-delete" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M8.5 6H20v12H8.5L3 12l5.5-6Z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/></g></symbol>
+      <symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.8-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8 1.5 0 1.9.8 3.2.8 1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8 0 0-2.5-1-2.5-3.9ZM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4Z"/></symbol>
+      <symbol id="i-english" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h8M8 4v2M10.5 6c-.6 3.5-3 6.5-6.5 8M6 9.5c1.2 2 3 3.4 5 4.5"/><path d="M13 20l3.5-9 3.5 9M14.3 17h4.4"/></g></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 15 9M13 7l4 4"/><path d="M18 3v3M16.5 4.5h3M20 13v2M19 14h2M9 3v2M8 4h2"/></g></symbol>
+      <symbol id="i-grammar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16 8 5l4 11M5.5 12.5h5"/><path d="m13 15 3 3 5-6"/></g></symbol>
+      <symbol id="i-tone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4V5Z"/><path d="M9 10h.01M15 10h.01M9.5 12.5c1.4 1 3.6 1 5 0"/></g></symbol>
+      <symbol id="i-reply" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 6 6v4"/></g></symbol>
+      <symbol id="i-human" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></g></symbol>
+      <symbol id="i-simplify" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 12h11M4 17h6"/></g></symbol>
+      <symbol id="i-translate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.6 5.7 3.6 9s-1.1 6.3-3.6 9c-2.5-2.7-3.6-5.7-3.6-9S9.5 5.7 12 3Z"/></g></symbol>
+      <symbol id="i-kb" viewBox="0 0 24 19"><g fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.6"/><rect x="9" y="1" width="6" height="6" rx="1.6"/><rect x="1" y="9" width="6" height="6" rx="1.6" opacity=".9"/><rect x="9" y="9" width="6" height="6" rx="1.6" opacity=".9"/><rect x="17" y="9" width="6" height="6" rx="1.6" opacity=".9"/></g><rect x="17" y="1" width="6" height="6" rx="1.6" fill="#8b6bff"/></symbol>
     </defs>
   </svg>
 
   <header class="site-header">
     <div class="wrap wrap-wide">
-      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="34" height="34"><span>Key Brain</span></a>
+      <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="30" height="30"><span>Key Brain</span></a>
       <nav class="nav" aria-label="Site">
-        <a href="/#how">How it works</a>
+        <a href="/mac">Mac</a>
+        <a href="#iphone">iPhone</a>
+        <a href="#iphone-features">iPhone features</a>
         <a href="/support">Support</a>
-        <a href="/privacy">Privacy</a>
-        <a href="/terms">Terms</a>
+        <a class="nav-cta" href="/mac#download">Download for Mac</a>
       </nav>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <!-- Hero -->
-    <section class="hero-band">
-      <div class="wrap wrap-wide hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow">AI keyboard for iPhone and iPad</span>
-          <h1>Type in your language.<br><span class="grad">Send perfect English.</span></h1>
-          <p class="lead">Write Sinhala, Hindi, Tamil, Urdu, Arabic and more in English letters, the way you already text. Key Brain turns it into natural English in one tap, right inside any app.</p>
-          <div class="cta-row">
-            <span class="button button-dark" aria-disabled="true"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Coming soon to the App Store</span>
-            <a class="button button-ghost" href="#how">See how it works</a>
-          </div>
-          <ul class="ticks">
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Works in every app</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No account needed</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Undo any change</li>
-          </ul>
+    <section class="hero">
+      <div class="wrap wrap-wide">
+        <a class="announce" href="/mac"><b>New</b>Key Brain is now on Mac &rarr;</a>
+        <h1>Type the way you talk.<br><span class="dim">Send clear English.</span></h1>
+        <p class="lead">Write Singlish, Hinglish, Tanglish or your own mix, the way you already text. One shortcut turns it into natural English, right where you typed it, in any app.</p>
+        <div class="cta-row">
+          <a class="button button-violet" href="/mac#download"><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
+          <a class="button button-light" href="#iphone">Key Brain for iPhone</a>
+        </div>
+        <div class="hero-meta">
+          <span><svg aria-hidden="true"><use href="#i-check"/></svg>Works in every app</span>
+          <span><svg aria-hidden="true"><use href="#i-check"/></svg>No account</span>
+          <span><svg aria-hidden="true"><use href="#i-check"/></svg>Undo any change</span>
         </div>
 
-        <!-- Phone: a chat being rewritten by the Key Brain keyboard -->
-        <div class="hero-phone">
-          <div class="phone" role="img" aria-label="The Key Brain keyboard turning Sinhala, Hindi, Tamil, Urdu and Arabic, typed in English letters, into natural English">
-            <div class="phone-screen">
-              <div class="island"></div>
-              <div class="chat-head">
-                <span class="avatar">A</span>
-                <span class="chat-name">Amaya<small>Work</small></span>
+        <!-- Live demo -->
+        <div class="hero-visual">
+          <div class="mac-window demo" data-demo>
+            <img class="demo-island" src="/assets/mac/island.webp" width="490" height="120" alt="" aria-hidden="true">
+            <div class="window-bar"><span class="dots"><i></i><i></i><i></i></span><span class="title">Any app on your Mac</span></div>
+            <div class="demo-tabs" role="tablist" aria-label="Choose a language">
+              <button class="demo-tab" role="tab" aria-selected="true" data-name="Sinhala" data-typed="mata heta office enna bæ, meeting eka online karamu" data-english="I can't come to the office tomorrow, so let's have the meeting online.">Singlish</button>
+              <button class="demo-tab" role="tab" aria-selected="false" data-name="Hindi" data-typed="kal milte hain, late mat hona" data-english="See you tomorrow, don't be late.">Hinglish</button>
+              <button class="demo-tab" role="tab" aria-selected="false" data-name="Tamil" data-typed="naan konjam late-aa varuven, wait pannunga" data-english="I'll be a little late, please wait for me.">Tanglish</button>
+              <button class="demo-tab" role="tab" aria-selected="false" data-name="Urdu" data-typed="main thori der mein pohanch raha hoon" data-english="I'll be there in a little while.">Roman Urdu</button>
+              <button class="demo-tab" role="tab" aria-selected="false" data-name="Arabic" data-typed="shukran kteer 3al mosa3de" data-english="Thank you so much for the help.">Arabizi</button>
+              <button class="demo-tab" role="tab" aria-selected="false" data-name="Malayalam" data-typed="ningal evide aanu? njan office-il ethi" data-english="Where are you? I've reached the office.">Manglish</button>
+            </div>
+            <div class="demo-body" role="tabpanel" aria-live="polite">
+              <div>
+                <div class="demo-label"><span>You type</span><span data-lang>Sinhala</span></div>
+                <p class="demo-typed"><span>mata heta office enna bæ, meeting eka online karamu</span><i class="caret" aria-hidden="true"></i></p>
               </div>
-              <div class="chat-body">
-                <span class="chat-time">Today 9:41 AM</span>
-                <p class="bubble out">Morning! Did you see the new slides?</p>
-                <p class="bubble in">Yes! I sent you my notes. Are we still on for tomorrow?</p>
+              <div class="demo-press" aria-hidden="true">
+                <span class="keys"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>Space</kbd></span>
+                <svg class="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
               </div>
-              <div class="composer">
-                <div class="lang-tags" aria-hidden="true">
-                  <span class="lang-tag first" style="--d:0s"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Sinhala → English</span>
-                  <span class="lang-tag" style="--d:-16s"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Hindi → English</span>
-                  <span class="lang-tag" style="--d:-12s"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Tamil → English</span>
-                  <span class="lang-tag" style="--d:-8s"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Urdu → English</span>
-                  <span class="lang-tag" style="--d:-4s"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>Arabic → English</span>
-                </div>
-                <div class="field">
-                  <span class="field-text original" style="--d:0s">mata heta office enna bæ, meeting eka online karamu</span>
-                  <span class="field-text english first" style="--d:0s">I can't come to the office tomorrow, so let's do the meeting online.</span>
-                  <span class="field-text original" style="--d:-16s">kal milte hain, late mat hona</span>
-                  <span class="field-text english" style="--d:-16s">See you tomorrow, don't be late.</span>
-                  <span class="field-text original" style="--d:-12s">naan konjam late aaven</span>
-                  <span class="field-text english" style="--d:-12s">I'll be a little late.</span>
-                  <span class="field-text original" style="--d:-8s">main thori der mein pohanch raha hoon</span>
-                  <span class="field-text english" style="--d:-8s">I'll be there in a little while.</span>
-                  <span class="field-text original" style="--d:-4s">shukran kteer 3al mosa3de</span>
-                  <span class="field-text english" style="--d:-4s">Thank you so much for the help.</span>
-                </div>
-              </div>
-
-              <div class="kb">
-                <div class="kb-strip">
-                  <div class="strip-state tools">
-                    <span class="chip chip-accent"><svg class="ico" aria-hidden="true"><use href="#i-english"/></svg>To English</span>
-                    <span class="chip">Improve</span>
-                    <span class="chip">Grammar</span>
-                  </div>
-                  <div class="strip-state done">
-                    <span class="done-label"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Converted to English</span>
-                    <span class="chip chip-undo"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Undo</span>
-                  </div>
-                  <span class="side-tab"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg></span>
-                </div>
-                <div class="kb-row"><i>q</i><i>w</i><i>e</i><i>r</i><i>t</i><i>y</i><i>u</i><i>i</i><i>o</i><i>p</i></div>
-                <div class="kb-row inset"><i>a</i><i>s</i><i>d</i><i>f</i><i>g</i><i>h</i><i>j</i><i>k</i><i>l</i></div>
-                <div class="kb-row"><i class="fn wide"><svg class="ico" aria-hidden="true"><use href="#i-shift"/></svg></i><i>z</i><i>x</i><i>c</i><i>v</i><i>b</i><i>n</i><i>m</i><i class="fn wide"><svg class="ico" aria-hidden="true"><use href="#i-delete"/></svg></i></div>
-                <div class="kb-row"><i class="fn wide2">123</i><i class="fn"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></i><i class="space">space</i><i class="fn wide2">return</i></div>
-                <div class="home-bar"></div>
+              <div>
+                <div class="demo-label"><span>Key Brain writes</span></div>
+                <p class="demo-out">I can't come to the office tomorrow, so let's have the meeting online.</p>
               </div>
             </div>
+            <div class="demo-foot">
+              <span>Click a language to try another</span>
+              <span class="done on"><svg aria-hidden="true"><use href="#i-check"/></svg>Replaced in place</span>
+            </div>
           </div>
+        </div>
+
+        <div class="apps" aria-label="Works in">
+          <span class="apps-label">Works wherever you write</span>
+          <span>Slack</span><span>WhatsApp</span><span>Gmail</span><span>Mail</span><span>Microsoft Teams</span><span>Messages</span><span>Notes</span><span>Safari</span><span>Chrome</span>
         </div>
       </div>
     </section>
 
-    <!-- How it works -->
-    <section class="band" id="how">
+    <!-- Mac bento -->
+    <section class="section section-alt" id="mac">
       <div class="wrap wrap-wide">
-        <div class="section-head">
-          <span class="eyebrow">How it works</span>
-          <h2>Three taps to clear English</h2>
+        <div class="section-head reveal">
+          <span class="eyebrow">New &middot; Key Brain for Mac</span>
+          <h2>Lives in your menu bar.<br><span class="dim">Works in every app.</span></h2>
+          <p>No window to switch to, nothing to copy. Type in Slack, Gmail or WhatsApp, press a shortcut, and your message turns into English in place.</p>
         </div>
-        <ol class="steps-grid">
-          <li class="step">
-            <div class="mini mini-field"><span>kal milte hain, late mat hona</span><b class="caret"></b></div>
-            <h3><span class="step-num">1</span>Type the way you talk</h3>
-            <p>Use the Key Brain keyboard in any chat, email or document. Write in your own language with English letters.</p>
-          </li>
-          <li class="step">
-            <div class="mini mini-tool"><span class="chip chip-accent chip-lg"><svg class="ico" aria-hidden="true"><use href="#i-english"/></svg>To English</span></div>
-            <h3><span class="step-num">2</span>Tap To English</h3>
-            <p>Key Brain rewrites the text in the field, in place. No copying, no switching apps.</p>
-          </li>
-          <li class="step">
-            <div class="mini mini-done"><span class="done-label"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>See you tomorrow, don't be late.</span><span class="chip chip-undo"><svg class="ico" aria-hidden="true"><use href="#i-undo"/></svg>Undo</span></div>
-            <h3><span class="step-num">3</span>Send it, or undo</h3>
-            <p>Happy with it? Send. Not quite right? Undo puts your original text back.</p>
-          </li>
-        </ol>
+
+        <div class="bento">
+          <article class="cell span-4 reveal">
+            <div class="visual" style="width:100%">
+              <div class="mac-window" style="width:100%" role="img" aria-label="A Mac chat app. Key Brain has turned a Singlish message into English; an island at the top says Done, with Undo.">
+                <div class="mac-menubar">
+                  <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><use href="#i-apple"/></svg>
+                  <b>Slack</b><span>File</span><span>Edit</span>
+                  <span class="right"><svg class="kb-icon" viewBox="0 0 24 19" aria-hidden="true" style="color:#fff"><use href="#i-kb"/></svg><span>9:41</span></span>
+                </div>
+                <img class="island-img on-window" src="/assets/mac/island.webp" width="490" height="120" alt="">
+                <div class="mac-app" style="min-height:300px">
+                  <div class="mac-side">
+                    <div class="group">Channels</div>
+                    <p># general</p>
+                    <p class="on"># design-review</p>
+                    <p># launch</p>
+                  </div>
+                  <div class="mac-chat">
+                    <div class="msg"><span class="av" style="background:#e9a23b">A</span><div><b>Amaya</b>Can we review the new screens tomorrow at 10?</div></div>
+                    <div class="composer">I can't come to the office tomorrow, so let's have the meeting online.<s>mata heta office enna bæ, meeting eka online karamu</s></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <h3>In place, in any app</h3>
+            <p>Key Brain changes the text field you're typing in. Select a few words to change only those.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual shot-peek"><img src="/assets/mac/settings-shortcuts.webp" width="600" height="560" alt="Key Brain Settings, Shortcuts: To English on Control-Shift-Space, Pick a tool on Control-Shift-K, and extra shortcuts." loading="lazy"></div>
+            <h3>Keyboard first</h3>
+            <p>Two shortcuts built in, plus three of your own for the tools you use most.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual"><div class="island-demo"><img src="/assets/mac/island.webp" width="490" height="120" alt="The Key Brain island: Converted to English, with an Undo button." loading="lazy"></div></div>
+            <h3>Undo, always</h3>
+            <p>A small island drops in at the top of the screen when it's done, with Undo right there.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual shot-peek picker-peek"><img src="/assets/mac/picker.webp" width="320" height="418" alt="The Key Brain tool picker: To English, Improve, Fix Grammar, Friendly, Formal, Flirty and Simplify." loading="lazy"></div>
+            <h3>Every tool, at your cursor</h3>
+            <p>Improve, fix grammar, simplify, or rewrite in a tone with <span class="keys"><kbd>⌃</kbd><kbd>⇧</kbd><kbd>K</kbd></span>.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual"><span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></g></svg></span></div>
+            <h3>Only when you ask</h3>
+            <p>Reads your text only when you press a shortcut. Password fields are never touched.</p>
+          </article>
+        </div>
+
+        <div class="mac-cta reveal" style="margin-top:40px">
+          <a class="button button-violet" href="/mac#download"><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
+          <a class="button button-light" href="/mac">How it works on Mac</a>
+          <p>Available now. Needs macOS 14 Sonoma or later.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- iPhone -->
+    <section class="section" id="iphone">
+      <div class="wrap wrap-wide split">
+        <div class="reveal">
+          <span class="eyebrow">Key Brain for iPhone</span>
+          <h2>A keyboard that writes English <span class="dim">for you.</span></h2>
+          <p class="lead">Switch to the Key Brain keyboard in any app. Type your way, tap To English, and send.</p>
+          <ul class="checklist">
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>One tap above the keys</strong><span>Pick the three tools you use most for the strip above the keys, with Undo after every change.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Reply in seconds</strong><span>Copy a message you received, tap Reply, and pick a ready answer in clear English.</span></div></li>
+            <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><strong>Your keyboard, your look</strong><span>Use it as your everyday keyboard or only for AI, in one of four colour themes.</span></div></li>
+          </ul>
+          <div class="cta-row">
+            <span class="button button-light" aria-disabled="true"><svg aria-hidden="true"><use href="#i-apple"/></svg>Coming soon to the App Store</span>
+          </div>
+        </div>
+
+        <div class="phone-stage reveal"><div class="phone" data-phone-demo role="img" aria-label="Animation: someone types a message in Singlish with the Key Brain keyboard, taps To English, and sends it as natural English.">
+          <div class="phone-screen">
+            <div class="phone-top"><span class="av">P</span><div>Priya<small>online</small></div></div>
+            <div class="phone-chat">
+              <p class="bubble in">Are we still meeting tomorrow?</p>
+            </div>
+            <div class="phone-compose">
+              <div class="phone-field"><span class="ft"></span><i class="pcaret"></i></div>
+              <span class="send" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M12 19V5M6 11l6-6 6 6"/></svg></span>
+            </div>
+            <div class="kb">
+              <div class="kb-strip">
+                <div class="strip tools">
+                  <span class="chip accent" data-tool>To English</span><span class="chip">Improve</span><span class="chip">Fix Grammar</span><span class="spark">✦</span>
+                </div>
+                <div class="strip done">
+                  <span class="ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Converted to English</span><span class="chip undo">↶ Undo</span>
+                </div>
+              </div>
+              <div class="kb-row"><i data-k="q">q</i><i data-k="w">w</i><i data-k="e">e</i><i data-k="r">r</i><i data-k="t">t</i><i data-k="y">y</i><i data-k="u">u</i><i data-k="i">i</i><i data-k="o">o</i><i data-k="p">p</i></div>
+              <div class="kb-row mid"><i data-k="a">a</i><i data-k="s">s</i><i data-k="d">d</i><i data-k="f">f</i><i data-k="g">g</i><i data-k="h">h</i><i data-k="j">j</i><i data-k="k">k</i><i data-k="l">l</i></div>
+              <div class="kb-row"><i class="w">⇧</i><i data-k="z">z</i><i data-k="x">x</i><i data-k="c">c</i><i data-k="v">v</i><i data-k="b">b</i><i data-k="n">n</i><i data-k="m">m</i><i class="w">⌫</i></div>
+              <div class="kb-row"><i class="w">123</i><i class="sp" data-k=" ">space</i><i class="w ret">return</i></div>
+            </div>
+          </div>
+        </div></div>
+      </div>
+    </section>
+
+    <!-- iPhone features -->
+    <section class="section" id="iphone-features">
+      <div class="wrap wrap-wide">
+        <div class="section-head reveal">
+          <span class="eyebrow">Everything in Key Brain for iPhone</span>
+          <h2>Your whole writing kit,<br><span class="dim">on the keyboard.</span></h2>
+          <p>Switch between Rewrite, Tone, Write and Reply right on the keyboard, in any app. The Key Brain app has the same tools, plus dictation and file import.</p>
+        </div>
+
+        <div class="bento">
+          <article class="cell span-3 reveal">
+            <div class="visual">
+              <div class="chip-cloud">
+                <span class="hot">Formal</span><span>Casual</span><span>Friendly</span><span>Confident</span><span>Direct</span><span>Positive</span><span>Relaxed</span><span>Worried</span><span>Romantic</span><span class="hot">Flirty</span><span>Pick-up line</span>
+              </div>
+            </div>
+            <h3>11 tones</h3>
+            <p>Same message, the right feel. From a polite note to your boss to something sweet for someone special.</p>
+          </article>
+
+          <article class="cell span-3 reveal">
+            <div class="visual" style="width:100%">
+              <div class="write-demo">
+                <div class="idea"><span>Your idea</span>sick today, can't come</div>
+                <div class="result"><span>Leave request</span>Hi Kasun, I'm not feeling well today and won't be able to come in. I'll keep an eye on my email. Thank you for understanding.</div>
+              </div>
+            </div>
+            <h3>Write for a situation</h3>
+            <p>Give a short idea and pick the situation: leave request, running late, apology, follow-up, refund request, birthday wish and more. Key Brain writes the whole message.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual" style="width:100%">
+              <div class="reply-demo">
+                <p class="got">Hey! Are you coming to the review tomorrow?</p>
+                <p class="opt">Sorry, I can't make it tomorrow. Could we do it online?</p>
+                <p class="opt">Yes, I'll be there. See you at 10!</p>
+              </div>
+            </div>
+            <h3>Reply suggestions</h3>
+            <p>Copy a message you got, tap Reply, and pick a ready answer.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual">
+              <div class="chip-cloud small">
+                <span class="hot">Improve</span><span>Fix Grammar</span><span>Rephrase</span><span>Summarize</span><span>Make Longer</span><span>Simplify</span><span>Explain</span><span class="hot">Humanize</span>
+              </div>
+            </div>
+            <h3>Rewrite anything</h3>
+            <p>Polish, shorten, expand or explain. Humanize makes AI-sounding text read like you wrote it.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual">
+              <div class="suggest-demo">
+                <div class="field">mata heta enna bæ, <b>kohomada</b></div>
+                <div class="bar"><span>kohomada</span><span class="on">karanawa</span><span>kiyala</span></div>
+              </div>
+            </div>
+            <h3>Learns your words</h3>
+            <p>Word suggestions learn the Singlish, names and slang you type. No autocorrect ruining your words. Kept on your phone.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual"><span class="big-number">30<small>+ languages</small></span></div>
+            <h3>Translate</h3>
+            <p>Reply in their language: more than 30 to choose from. The app itself comes in six languages.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual">
+              <div class="icon-row">
+                <span class="icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g></svg></span>
+                <span class="icon-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></g></svg></span>
+              </div>
+            </div>
+            <h3>Speak it or import it</h3>
+            <p>In the app, dictate your message, or import a PDF or text file and rewrite it.</p>
+          </article>
+
+          <article class="cell span-2 reveal">
+            <div class="visual">
+              <div class="swatches">
+                <span style="--a:#f4f2f8;--b:#1c1a24"></span><span style="--a:#ece6ff;--b:#6d4aff"></span><span style="--a:#2a1f5c;--b:#8b6bff"></span><span style="--a:#d1d3d9;--b:#ffffff"></span>
+              </div>
+            </div>
+            <h3>Two styles, four themes</h3>
+            <p>Use Key Brain as your everyday keyboard, or keep yours and switch in just for the AI tools.</p>
+          </article>
+
+        </div>
       </div>
     </section>
 
     <!-- Languages -->
-    <section class="band band-tint">
+    <section class="section section-alt" id="languages">
       <div class="wrap wrap-wide">
-        <div class="section-head">
-          <span class="eyebrow">Your language, in English</span>
-          <h2>Built for the way you really type</h2>
-          <p>Most people text their language in English letters. Key Brain understands it and writes it the way a native English speaker would.</p>
+        <div class="section-head reveal">
+          <span class="eyebrow">Languages</span>
+          <h2>Built for the way<br><span class="dim">people really type.</span></h2>
+          <p>Most of us text our language in English letters. Key Brain understands the mix and writes what you meant, the way a native speaker would say it. There's nothing to choose first; it works out the language for you.</p>
         </div>
-        <div class="lang-grid">
-          <article class="lang-card">
-            <span class="lang-pill">Sinhala</span>
-            <p class="typed">mata heta office enna bæ</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">I can't come to the office tomorrow.</p>
-          </article>
-          <article class="lang-card">
-            <span class="lang-pill">Hindi</span>
-            <p class="typed">kal milte hain, late mat hona</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">See you tomorrow, don't be late.</p>
-          </article>
-          <article class="lang-card">
-            <span class="lang-pill">Tamil</span>
-            <p class="typed">naan konjam late aaven</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">I'll be a little late.</p>
-          </article>
-          <article class="lang-card">
-            <span class="lang-pill">Urdu</span>
-            <p class="typed">main thori der mein pohanch raha hoon</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">I'll be there in a little while.</p>
-          </article>
-          <article class="lang-card">
-            <span class="lang-pill">Urdu</span>
-            <p class="typed">main thori der mein pohanch raha hoon</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">I'll be there in a little while.</p>
-          </article>
-          <article class="lang-card">
-            <span class="lang-pill">Bengali</span>
-            <p class="typed">tomar sathe pore kotha bolbo</p>
-            <svg class="ico arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
-            <p class="english">I'll talk to you later.</p>
-          </article>
-        </div>
-        <p class="note">Key Brain detects the language for you, so there's nothing to choose first. It also works with many other languages typed in English letters.</p>
+        <table class="lang-table reveal">
+          <thead><tr><th scope="col">Language</th><th scope="col">You type</th><th scope="col">You send</th></tr></thead>
+          <tbody>
+            <tr><td>Singlish<small>Sinhala</small></td><td class="typed">mata heta office enna bæ</td><td class="english">I can't come to the office tomorrow.</td></tr>
+            <tr><td>Hinglish<small>Hindi</small></td><td class="typed">kal milte hain, late mat hona</td><td class="english">See you tomorrow, don't be late.</td></tr>
+            <tr><td>Tanglish<small>Tamil</small></td><td class="typed">naan konjam late-aa varuven</td><td class="english">I'll be a little late.</td></tr>
+            <tr><td>Roman Urdu<small>Urdu</small></td><td class="typed">main thori der mein pohanch raha hoon</td><td class="english">I'll be there in a little while.</td></tr>
+            <tr><td>Banglish<small>Bengali</small></td><td class="typed">tomar sathe pore kotha bolbo</td><td class="english">I'll talk to you later.</td></tr>
+            <tr><td>Roman Nepali<small>Nepali</small></td><td class="typed">khana khanu bhayo? ma ali dhilo aauchu</td><td class="english">Have you eaten? I'll come a little late.</td></tr>
+            <tr><td>Arabizi<small>Arabic</small></td><td class="typed">shukran kteer 3al mosa3de</td><td class="english">Thank you so much for the help.</td></tr>
+            <tr><td>Romaji<small>Japanese</small></td><td class="typed">ashita ikenai, gomen ne</td><td class="english">Sorry, I can't go tomorrow.</td></tr>
+          </tbody>
+        </table>
+        <p class="note">Also Manglish, Spanish and French typed without accents, and your language in its own script. Already writing in English? Key Brain cleans that up too.</p>
       </div>
     </section>
 
     <!-- Tools -->
-    <section class="band">
-      <div class="wrap wrap-wide split">
-        <div class="split-copy">
+    <section class="section">
+      <div class="wrap wrap-wide">
+        <div class="section-head reveal">
           <span class="eyebrow">Writing tools</span>
-          <h2>Polish anything, one tap away</h2>
-          <p>Already writing in English? Key Brain fixes grammar, makes your message clearer or shorter, and makes AI-sounding text read like you wrote it.</p>
-          <p>The three tools you use most sit above the keys. Tap the <span class="inline-tab"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg></span> tab for the rest.</p>
+          <h2>More than translation.</h2>
+          <p>The same tools on iPhone and Mac. Each one rewrites your text in place, and you can always undo.</p>
         </div>
-        <div class="panel" aria-label="Key Brain AI tools">
-          <div class="panel-head">
-            <span class="panel-title"><svg class="ico" aria-hidden="true"><use href="#i-sparkle"/></svg>AI tools</span>
-            <span class="panel-hint">Rewrites the text in place</span>
-          </div>
-          <div class="tool-grid">
-            <span class="tool tool-accent"><svg class="ico" aria-hidden="true"><use href="#i-english"/></svg>To English</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-wand"/></svg>Improve</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-grammar"/></svg>Fix grammar</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-rephrase"/></svg>Rephrase</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-summary"/></svg>Summarize</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-longer"/></svg>Make longer</span>
-            <span class="tool"><svg class="ico" aria-hidden="true"><use href="#i-human"/></svg>Humanize</span>
-          </div>
+        <div class="tools">
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-english"/></svg><h3>To English</h3><p>Your language in English letters, or in its own script, into natural English.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-wand"/></svg><h3>Improve</h3><p>Clearer and more natural, polite when it's a work message.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-grammar"/></svg><h3>Fix grammar</h3><p>Corrects mistakes and keeps your own words. Chat short forms like btw stay.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-tone"/></svg><h3>Tones</h3><p>Friendly, formal and flirty on Mac. All 11 tones on iPhone.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-simplify"/></svg><h3>Simplify</h3><p>Shorter, plainer sentences that are easy to read.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-human"/></svg><h3>Humanize<span class="where">iPhone</span></h3><p>Makes AI-sounding text read like a person wrote it.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-reply"/></svg><h3>Reply<span class="where">iPhone</span></h3><p>Ready answers to a message you copied, in clear English.</p></div>
+          <div class="tool reveal"><svg aria-hidden="true"><use href="#i-translate"/></svg><h3>Translate<span class="where">iPhone</span></h3><p>Into more than 30 languages, when you need to write back in theirs.</p></div>
         </div>
       </div>
     </section>
 
-    <!-- Styles and themes -->
-    <section class="band band-tint">
+    <!-- AI choice -->
+    <section class="section" id="ai">
       <div class="wrap wrap-wide">
-        <div class="section-head">
-          <span class="eyebrow">Make it yours</span>
-          <h2>Two keyboard styles, five themes</h2>
-          <p>Use Key Brain as your everyday keyboard, or keep your usual one and switch to Key Brain only for its AI tools.</p>
+        <div class="section-head reveal">
+          <span class="eyebrow">Your AI, your choice</span>
+          <h2>Use ours,<br><span class="dim">or bring your own key.</span></h2>
+          <p>Key Brain needs an AI to write with. Pick the one that suits you, and switch whenever you like.</p>
         </div>
-        <div class="style-grid">
-          <figure class="style-card">
-            <div class="mini-kb">
-              <div class="mini-strip"><span class="dot-chip accent"></span><span class="dot-chip"></span><span class="dot-chip"></span><span class="dot-tab"></span></div>
-              <div class="mini-keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="mini-keys inset"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="mini-keys"><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i></div>
-              <div class="mini-keys"><i class="w"></i><i class="sp"></i><i class="w"></i></div>
-            </div>
-            <figcaption><strong>Typing + AI</strong>A full keyboard with your top tools above the keys.</figcaption>
-          </figure>
-          <figure class="style-card">
-            <div class="mini-kb">
-              <div class="mini-panel-head"></div>
-              <div class="mini-tools"><i class="accent"></i><i></i><i></i><i></i><i></i><i></i></div>
-              <div class="mini-field-line"></div>
-            </div>
-            <figcaption><strong>AI only</strong>Just the tools, for when you type with another keyboard.</figcaption>
-          </figure>
+        <div class="plans">
+          <article class="plan featured reveal">
+            <span class="tag">Key Brain Pro</span>
+            <h3>Key Brain AI</h3>
+            <p class="muted">Nothing to set up. Tuned for mixed-language messages.</p>
+            <ul>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Every tool, ready from the first tap</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>No API key, no account</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Free trial for eligible new subscribers</li>
+            </ul>
+            <p class="avail">iPhone: subscription in the app. Mac: coming soon.</p>
+          </article>
+          <article class="plan reveal">
+            <span class="tag">Own Key plan</span>
+            <h3>Your Gemini or ChatGPT key</h3>
+            <p class="muted">A lower price, because you bring the AI: a Google Gemini key or your own OpenAI key.</p>
+            <ul>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Get a Gemini key at no cost from Google AI Studio</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Your key stays in your device's Keychain</li>
+              <li><svg aria-hidden="true"><use href="#i-check"/></svg>Text goes straight to Google or OpenAI</li>
+            </ul>
+            <p class="avail">On iPhone and Mac. The welcome screen walks you through getting a key.</p>
+          </article>
         </div>
-        <ul class="themes" aria-label="Keyboard themes">
-          <li><span class="swatch sw-auto"><i></i><i></i></span>Auto</li>
-          <li><span class="swatch sw-lavender"><i></i><i></i></span>Lavender</li>
-          <li><span class="swatch sw-midnight"><i></i><i></i></span>Midnight</li>
-          <li><span class="swatch sw-violet"><i></i><i></i></span>Violet</li>
-          <li><span class="swatch sw-classic"><i></i><i></i></span>Classic</li>
-        </ul>
       </div>
     </section>
 
     <!-- Privacy -->
-    <section class="band">
-      <div class="wrap wrap-wide split">
-        <div class="split-copy">
+    <section class="section">
+      <div class="wrap wrap-wide">
+        <div class="section-head reveal">
           <span class="eyebrow">Private by design</span>
-          <h2>Your text, your call</h2>
-          <p>Nothing is sent while you type. Text leaves your phone only when you tap a tool, and only after you say yes.</p>
-          <p><a href="/privacy">Read the Privacy Policy</a></p>
+          <h2>Your words stay yours.</h2>
         </div>
-        <div class="consent">
-          <span class="consent-icon"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
-          <h3>Allow AI processing?</h3>
-          <ul>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Only the text you choose is sent, when you tap a tool.</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>It isn't stored or used to train AI models.</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>No account, no ads, no tracking.</li>
-            <li><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg>Password fields always use Apple's keyboard.</li>
-          </ul>
-          <div class="consent-actions">
-            <span class="button button-accent">Allow</span>
-            <span class="button button-ghost">Not now</span>
-          </div>
-        </div>
+        <ul class="promises reveal">
+          <li><strong>Only when you ask</strong><span>Nothing is read or sent while you type. Text leaves your device only when you use a tool.</span></li>
+          <li><strong>Not stored, not trained on</strong><span>With Key Brain AI, text is used to make your result and nothing else. With your own key, your provider's terms apply.</span></li>
+          <li><strong>Passwords are off-limits</strong><span>Secure fields always stay with Apple's keyboard and are never read on Mac.</span></li>
+          <li><strong>No account, no ads</strong><span>No sign-up, no tracking, no analytics. <a href="/privacy">Privacy Policy</a></span></li>
+        </ul>
       </div>
     </section>
 
-    <!-- Help and legal -->
-    <section class="band band-tint">
-      <div class="wrap wrap-wide">
-        <div class="section-head">
-          <h2>Help and legal</h2>
-        </div>
-        <div class="cards">
-          <a class="card" href="/support">
-            <strong>Support</strong>
-            Set up the keyboard, fix common issues and manage your subscription.
-          </a>
-          <a class="card" href="/privacy">
-            <strong>Privacy Policy</strong>
-            What Key Brain processes, why, and the choices you have.
-          </a>
-          <a class="card" href="/terms">
-            <strong>Terms of Use</strong>
-            The rules for using Key Brain and its subscriptions.
-          </a>
+    <!-- Closing -->
+    <section class="section closing">
+      <div class="wrap wrap-wide reveal">
+        <h2>Say it your way. Send it in English.</h2>
+        <p>Available now on Mac. Coming soon to iPhone.</p>
+        <div class="cta-row">
+          <a class="button button-violet" href="/mac#download"><svg aria-hidden="true"><use href="#i-apple"/></svg>Download for Mac</a>
+          <a class="button button-light" href="/support">Get help</a>
         </div>
       </div>
     </section>
@@ -317,7 +427,12 @@
   <footer class="site-footer">
     <div class="wrap wrap-wide">
       <span>© 2026 Eranga Prabath</span>
-      <span><a href="/support">Support</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a></span>
+      <nav aria-label="Footer">
+        <a href="/mac">Key Brain for Mac</a>
+        <a href="/support">Support</a>
+        <a href="/privacy">Privacy Policy</a>
+        <a href="/terms">Terms of Use</a>
+      </nav>
     </div>
   </footer>
 </body>

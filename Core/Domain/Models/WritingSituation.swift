@@ -11,6 +11,9 @@ import Foundation
 enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
     case leaveRequest, runningLate, apology, thankYou, askToMeet, followUp
     case sayNo, complaint, refund, congratulations, introduce, birthday
+    /// A full social media post (LinkedIn, Facebook, Instagram) from rough
+    /// notes. Own Gemini or ChatGPT key only: never runs on Key Brain AI.
+    case socialPost
 
     var id: String { rawValue }
 
@@ -29,6 +32,7 @@ enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
         case .congratulations: return String(localized: "Congrats", comment: "Write for a situation: congratulations")
         case .introduce:       return String(localized: "Introduce myself", comment: "Write for a situation")
         case .birthday:        return String(localized: "Birthday wish", comment: "Write for a situation")
+        case .socialPost:      return String(localized: "Social media post", comment: "Write for a situation: a post for LinkedIn, Facebook or Instagram")
         }
     }
 
@@ -47,6 +51,7 @@ enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
         case .congratulations: return String(localized: "Congrats", comment: "Write for a situation: congratulations")
         case .introduce:       return String(localized: "Intro", comment: "Short tile name: introduce myself")
         case .birthday:        return String(localized: "Birthday", comment: "Short tile name: birthday wish")
+        case .socialPost:      return String(localized: "Post", comment: "Short tile name: write a social media post")
         }
     }
 
@@ -65,8 +70,12 @@ enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
         case .congratulations: return "a warm congratulations message"
         case .introduce:       return "a short, friendly self-introduction"
         case .birthday:        return "a warm birthday wish"
+        case .socialPost:      return "a social media post"
         }
     }
+
+    /// Runs only on the user's own Gemini or ChatGPT key, never on Key Brain AI.
+    var needsOwnKey: Bool { self == .socialPost }
 
     /// The server's name for it (type "Compose", `situation`).
     var serverName: String { rawValue }

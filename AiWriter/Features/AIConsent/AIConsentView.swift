@@ -25,6 +25,7 @@ struct AIConsentView: View {
             ScrollView {
                 VStack(spacing: 28) {
                     AIConsentHeaderView()
+                    AIConsentServicesView(services: viewModel.viewState.services)
                     AIConsentPointsView(points: viewModel.viewState.points)
                     AIConsentPolicyLink()
                 }
@@ -38,6 +39,7 @@ struct AIConsentView: View {
                     primaryTitle: viewModel.viewState.primaryTitle,
                     secondaryTitle: viewModel.viewState.secondaryTitle,
                     isSecondaryDestructive: viewModel.viewState.isSecondaryDestructive,
+                    asksAgreement: viewModel.viewState.asksAgreement,
                     onAllow: { viewModel.allow(); finish() },
                     onDecline: { viewModel.decline(); finish() }
                 )

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import MessageUI
 
 // MARK: - Flow layout (wrapping row)
 
@@ -16,7 +17,7 @@ struct FlowLayout: Layout {
         let maxWidth = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(of: subview, maxWidth: maxWidth)
             if x > 0 && x + size.width > maxWidth {
                 x = 0; y += rowHeight + spacing; rowHeight = 0
             }
@@ -29,7 +30,7 @@ struct FlowLayout: Layout {
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         var x: CGFloat = bounds.minX, y: CGFloat = bounds.minY, rowHeight: CGFloat = 0
         for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
+            let size = Self.size(of: subview, maxWidth: bounds.width)
             if x > bounds.minX && x + size.width > bounds.maxX {
                 x = bounds.minX; y += rowHeight + spacing; rowHeight = 0
             }
@@ -37,6 +38,14 @@ struct FlowLayout: Layout {
             x += size.width + spacing
             rowHeight = max(rowHeight, size.height)
         }
+    }
+
+    /// An item's natural size, but never wider than a row: a long item at a
+    /// large text size wraps inside the row instead of running off screen.
+    private static func size(of subview: LayoutSubview, maxWidth: CGFloat) -> CGSize {
+        let natural = subview.sizeThatFits(.unspecified)
+        guard natural.width > maxWidth else { return natural }
+        return subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
     }
 }
 
@@ -84,14 +93,19 @@ struct PageHeader: View {
 struct SectionHeader: View {
     let title: String
     var caption: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
+        // Caption under the title at accessibility text sizes.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+        layout {
             Text(title)
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            if !typeSize.isAccessibilitySize { Spacer() }
             if let caption {
                 Text(caption)
                     .font(.footnote)
@@ -143,7 +157,7 @@ struct IconCircleButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: 17, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 44, height: 44)
                 .background(Theme.card, in: Circle())
@@ -168,6 +182,14 @@ struct ComposerCard: View {
     /// The copied text, from Apple's Paste button (which never shows iOS's
     /// "Allow Paste" question, unlike reading the clipboard ourselves).
     let onPaste: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var pasteButton: some View {
+        PasteButton(payloadType: String.self) { strings in
+            let text = strings.joined(separator: "\n")
+            Task { @MainActor in onPaste(text) }
+        }
+    }
     var onFile: (() -> Void)? = nil
     var onMic: (() -> Void)? = nil
     var isRecording: Bool = false
@@ -218,18 +240,21 @@ struct ComposerCard: View {
             Divider().overlay(Theme.cardStroke)
 
             HStack(spacing: 8) {
-                PasteButton(payloadType: String.self) { strings in
-                    let text = strings.joined(separator: "\n")
-                    Task { @MainActor in onPaste(text) }
+                // Icon only at accessibility sizes, so the row fits the screen.
+                Group {
+                    if typeSize.isAccessibilitySize {
+                        pasteButton.labelStyle(.iconOnly)
+                    } else {
+                        pasteButton.labelStyle(.titleAndIcon)
+                    }
                 }
-                .labelStyle(.titleAndIcon)
                 .buttonBorderShape(.capsule)
                 .tint(Theme.accent)
                 .frame(minHeight: 44)
                 if let onFile {
                     Button(action: onFile) {
                         Image(systemName: "paperclip")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Theme.textPrimary)
                             .frame(width: 44, height: 44)
                             .background(Theme.softViolet.opacity(0.7), in: Circle())
@@ -240,7 +265,7 @@ struct ComposerCard: View {
                 if let onMic {
                     Button(action: onMic) {
                         Image(systemName: isRecording ? "stop.fill" : "mic.fill")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.subheadline.weight(.semibold))
                             .foregroundStyle(isRecording ? .white : Theme.accent)
                             .frame(width: 44, height: 44)
                             .background(isRecording ? Theme.danger : Theme.softViolet, in: Circle())
@@ -262,7 +287,7 @@ struct ComposerCard: View {
                             .frame(minHeight: 44)
                     }
                     .transition(.opacity)
-                } else {
+                } else if !typeSize.isAccessibilitySize {
                     Text(wordCount == 1
                          ? String(localized: "1 word", comment: "Word count in the editor when there is exactly one word")
                          : String(localized: "\(wordCount) words", comment: "Word count in the editor; needs plural forms"))
@@ -287,7 +312,7 @@ struct ComposerCard: View {
                         }
                     } label: {
                         Image(systemName: "xmark.circle.fill")
-                            .font(.system(size: 18))
+                            .font(.body)
                             .foregroundStyle(Theme.textTertiary)
                             .frame(width: 44, height: 44)
                     }
@@ -493,11 +518,11 @@ struct ToneChip: View {
                 Text(mode.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
-                    .lineLimit(1)
-                    .fixedSize()
+                    .multilineTextAlignment(.leading)
             }
             .padding(.horizontal, 14)
-            .frame(height: 44)
+            .padding(.vertical, 8)
+            .frame(minHeight: 44)
             .background(Theme.card, in: Capsule())
             .overlay(Capsule().stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)
@@ -519,7 +544,7 @@ struct LanguageChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(flag).font(.system(size: 18)).accessibilityHidden(true)
+                Text(flag).font(.body).accessibilityHidden(true)
                 Text(name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary)
@@ -533,5 +558,119 @@ struct LanguageChip: View {
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel("Translate to \(name)")
+    }
+}
+
+// MARK: - Support email
+
+/// "Need help? Email …": the support address, shown where people get stuck
+/// (paywall, billing). Tap to write an email; press and hold to copy it.
+struct SupportEmailLink: View {
+    var prompt: String = String(localized: "Questions about billing or the app?", comment: "Line above the support email address")
+    /// The email's subject, e.g. SupportReport.billingSubject.
+    let subject: String
+    @Environment(\.openURL) private var openURL
+    @State private var showCopied = false
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(prompt)
+                .font(.footnote)
+                .foregroundStyle(Theme.textSecondary)
+            Button {
+                SupportEmail.open(subject: subject, with: openURL) { showCopied = true }
+            } label: {
+                Text(AppLinks.supportEmail)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+            }
+            .contextMenu {
+                Button(String(localized: "Copy email address"), systemImage: "doc.on.doc") {
+                    UIPasteboard.general.string = AppLinks.supportEmail
+                }
+            }
+            .accessibilityLabel(String(localized: "Email support at \(AppLinks.supportEmail)",
+                                       comment: "The argument is the support email address"))
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .accessibilityIdentifier("supportEmail")
+        .supportEmailCopiedAlert(isPresented: $showCopied)
+    }
+}
+
+/// "Contact support" on an error: an email with the app version, plan and
+/// the error that just happened (never the user's text), as in Settings.
+/// Apple Mail if it's set up, else the default mail app; with neither, the
+/// details are copied.
+struct ContactSupportButton: View {
+    @Environment(\.openURL) private var openURL
+    @State private var showMail = false
+    @State private var showCopied = false
+
+    var body: some View {
+        Button(String(localized: "Contact support"), action: contact)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Theme.accent)
+            .frame(minHeight: 44)
+            .accessibilityIdentifier("result.contactSupport")
+            .sheet(isPresented: $showMail) {
+                SupportMailView().ignoresSafeArea()
+            }
+            .alert(String(localized: "Details copied", comment: "Alert title: support details were copied"),
+                   isPresented: $showCopied) {
+                Button(String(localized: "OK"), role: .cancel) {}
+            } message: {
+                Text("No mail app is set up. Paste the details into an email to \(AppLinks.supportEmail).",
+                     comment: "The argument is the support email address")
+            }
+    }
+
+    private func contact() {
+        if MFMailComposeViewController.canSendMail() {
+            showMail = true
+        } else if let url = SupportReport.mailtoURL {
+            openURL(url) { accepted in
+                if !accepted { copyDetails() }
+            }
+        } else {
+            copyDetails()
+        }
+    }
+
+    private func copyDetails() {
+        UIPasteboard.general.string = SupportReport.details
+        showCopied = true
+    }
+}
+
+/// Opens the user's mail app with a new email to support. With no mail app,
+/// the address is copied instead and `onCopied` tells the user.
+@MainActor
+enum SupportEmail {
+    static func open(subject: String, with openURL: OpenURLAction, onCopied: @escaping () -> Void) {
+        guard let url = AppLinks.supportMailto(subject: subject) else { return copy(onCopied) }
+        openURL(url) { accepted in
+            if !accepted { copy(onCopied) }
+        }
+    }
+
+    private static func copy(_ onCopied: () -> Void) {
+        UIPasteboard.general.string = AppLinks.supportEmail
+        onCopied()
+    }
+}
+
+extension View {
+    /// "No mail app is set up. The address was copied."
+    func supportEmailCopiedAlert(isPresented: Binding<Bool>) -> some View {
+        alert(String(localized: "Email address copied", comment: "Alert title: the support email address was copied"),
+              isPresented: isPresented) {
+            Button(String(localized: "OK"), role: .cancel) {}
+        } message: {
+            Text("No mail app is set up on this iPhone. Paste \(AppLinks.supportEmail) into your email app to reach us.",
+                 comment: "The argument is the support email address")
+        }
     }
 }

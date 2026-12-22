@@ -218,8 +218,8 @@ struct BrandLockup: View {
             BrandMark(size: size)
             // Brand name: never translated.
             Text(verbatim: "Key Brain")
-                .font(.system(size: size * 0.58, weight: .heavy))
-                .fontWidth(.expanded)
+                .font(BrandFont.wordmark(size: size * 0.66))
+                .tracking(BrandFont.tracking(size: size * 0.66))
                 .foregroundStyle(color)
         }
         .accessibilityElement(children: .ignore)
@@ -239,8 +239,8 @@ struct BrandLogo: View {
                 .shadow(color: Theme.accent.opacity(aiLit ? 0.35 : 0.12), radius: size * 0.18, x: 0, y: size * 0.1)
             // Brand name: never translated.
             Text(verbatim: "Key Brain")
-                .font(.system(size: size * 0.26, weight: .heavy))
-                .fontWidth(.expanded)
+                .font(BrandFont.wordmark(size: size * 0.3))
+                .tracking(BrandFont.tracking(size: size * 0.3))
                 .foregroundStyle(Theme.textPrimary)
                 .opacity(revealed >= KeyboardGlyph.keyCount ? 1 : 0)
         }

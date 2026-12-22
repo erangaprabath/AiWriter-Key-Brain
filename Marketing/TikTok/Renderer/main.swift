@@ -11,10 +11,11 @@
 //    /tmp/tiktok-render video   <episode> <out.mp4>
 //    /tmp/tiktok-render preview <episode> <out-folder> 1.0 4.5 …   (PNG stills at those seconds)
 //    /tmp/tiktok-render cover   <episode> <out.png> <seconds>
-//    /tmp/tiktok-render slides  boss-en <out-folder>                (photo slideshow PNGs; also quiz-en …)
+//    /tmp/tiktok-render slides  boss-en <out-folder>                (photo slideshow PNGs; also quiz-en, charged-en, mistakes-en …)
 //
 
 import Foundation
+import SwiftUI
 
 let episodes: [String: Episode] = [
     "1": Episode01.episode,
@@ -25,7 +26,12 @@ MainActor.assumeIsolated {
     let args = CommandLine.arguments
     // Photo slideshows: render slides <id> <folder>
     if args.count >= 4, args[1] == "slides" {
-        guard let slides = Slides.slides(for: args[2]) ?? SlidesQuiz.slides(for: args[2]) ?? SlidesPain.slides(for: args[2]) ?? SlidesPhoto.slides(for: args[2]) ?? SlidesStuck.slides(for: args[2]) else { print("unknown slideshow \(args[2])"); exit(1) }
+        let sources: [(String) -> [AnyView]?] = [
+            Slides.slides(for:), SlidesQuiz.slides(for:), SlidesPain.slides(for:), SlidesPhoto.slides(for:),
+            SlidesStuck.slides(for:), SlidesTrust.slides(for:), SlidesTalk.slides(for:), SlidesTone.slides(for:),
+            SlidesGrammar.slides(for:), SlidesNeeds.slides(for:), SlidesFresh.slides(for:)
+        ]
+        guard let slides = sources.lazy.compactMap({ $0(args[2]) }).first else { print("unknown slideshow \(args[2])"); exit(1) }
         let folder = URL(fileURLWithPath: args[3])
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

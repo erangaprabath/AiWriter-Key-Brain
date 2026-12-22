@@ -1,0 +1,26 @@
+{
+  "results" : [
+    {
+      "id" : "chat-short-forms",
+      "output" : "By the way, I'll be there in 10 minutes lol"
+    },
+    {
+      "id" : "correct-4",
+      "output" : "Honestly, I don't think that's a good idea."
+    },
+    {
+      "id" : "negation-cant",
+      "output" : "I can't come to the party tonight sorry"
+    },
+    {
+      "id" : "short-forms",
+      "output" : "What do you mean you can't come tomorrow? I don't know what to tell them right now."
+    },
+    {
+      "id" : "contractions-stay",
+      "output" : "I don't think it's ready, and we can't ship it today."
+    }
+  ],
+  "date" : "2026-12-20T06:45:57Z",
+  "engine" : "gemini"
+}

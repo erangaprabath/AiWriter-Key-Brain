@@ -4,7 +4,7 @@
 //
 //  Asks for AI-processing consent just in time: when a tool needs the external
 //  AI service and the user hasn't allowed it, the main screen shows the
-//  consent sheet, and "Allow" re-runs the tool they tapped.
+//  consent sheet, and "I agree" re-runs the tool they tapped.
 //
 
 import Foundation

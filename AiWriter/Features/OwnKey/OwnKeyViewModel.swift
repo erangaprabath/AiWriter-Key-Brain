@@ -284,6 +284,9 @@ struct OwnKeyViewState {
     var isKeyVisible: Bool = false
     /// True while entering a new key over a saved one.
     var isReplacing: Bool = false
+    /// True after the user closes the key page: a "Paste your key" card shows
+    /// at the top, so copy → Done → Paste is all it takes.
+    var offersPasteFromKeyPage: Bool = false
 
     var steps: [OwnKeyStep] { OwnKeyStep.all(for: provider) }
     var notes: [OwnKeyNote] { OwnKeyNote.all(for: provider) }
@@ -407,6 +410,7 @@ final class OwnKeyViewModel: ObservableObject {
         viewState.draftKey = ""
         viewState.isKeyVisible = false
         viewState.isReplacing = false
+        viewState.offersPasteFromKeyPage = false
         viewState.save = .data(.idle)
         loadConnection()
         refreshModels()
@@ -422,6 +426,30 @@ final class OwnKeyViewModel: ObservableObject {
 
     func paste(_ text: String) {
         updateDraft(text.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    // MARK: - Key page round trip
+
+    /// The in-app key page was closed: offer one-tap Paste.
+    func keyPageClosed() {
+        viewState.offersPasteFromKeyPage = true
+    }
+
+    func dismissPasteFromKeyPage() {
+        viewState.offersPasteFromKeyPage = false
+    }
+
+    /// Paste from the card shown after the key page. A key with the right
+    /// shape is checked and saved straight away; anything else stays in the
+    /// field with a hint, so nothing that isn't a key is sent anywhere.
+    func pasteFromKeyPage(_ text: String) {
+        viewState.offersPasteFromKeyPage = false
+        paste(text)
+        if viewState.provider.looksLikeKey(viewState.cleanedDraft) {
+            submit()
+        } else {
+            viewState.save = .failure(OwnKeyError.malformed)
+        }
     }
 
     func toggleKeyVisibility() {
@@ -456,6 +484,7 @@ final class OwnKeyViewModel: ObservableObject {
                 viewState.draftKey = ""
                 viewState.isKeyVisible = false
                 viewState.isReplacing = false
+                viewState.offersPasteFromKeyPage = false
                 viewState.save = .data(warning.map { .savedWithWarning(provider, $0) } ?? .saved(provider))
                 viewState.models = .data(makeModels(for: provider))
                 loadConnection()
@@ -505,6 +534,7 @@ final class OwnKeyViewModel: ObservableObject {
         viewState.isKeyVisible = false
         viewState.save = .data(.idle)
         viewState.isReplacing = false
+        viewState.offersPasteFromKeyPage = false
     }
 
     func remove() {

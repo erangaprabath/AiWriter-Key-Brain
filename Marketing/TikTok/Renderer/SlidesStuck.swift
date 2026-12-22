@@ -12,7 +12,7 @@
 //    3  Meet Key Brain
 //    4  want to flirt, don't know how in English → 😏 Flirty
 //    5  want to say something sweet, it sounds cringe → 🌹 Romantic
-//    6  out of things to say → 💘 Pick-up Line + App Store
+//    6  out of things to say → 💘 Pick-up Line + coming soon
 //
 //  flirt-en (rough English → polished, no Sinhala), flirt-ja, flirt-es, flirt-fr, flirt-ar.
 //  Run the renderer from the project folder so the photos load.
@@ -278,6 +278,8 @@ enum SlidesStuck {
                         Text(lang.tagline).font(.system(size: 30, weight: .semibold)).foregroundStyle(.white.opacity(0.85))
                     }
                 }
+                .padding(.horizontal, 30).padding(.vertical, 18)
+                .background(Color.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
                 SlidesQuiz.box(p.search, size: 46, fill: Color(hex: 0xFE2C55), ink: .white)
             }
             .frame(width: Canvas.safe.width)

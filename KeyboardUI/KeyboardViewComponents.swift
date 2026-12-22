@@ -11,9 +11,23 @@ struct KeyboardTypingView: View {
     let layer: KeyboardLayer
     let shift: ShiftState
     let showsGlobeKey: Bool
+    /// QWERTY or the Sinhala keys.
+    var letters: KeyboardLetters = .english
+    /// The current language's label for the language key (nil: English only).
+    var languageKey: String? = nil
+    /// The space bar's caption when there's more than one language ("සිංහල").
+    var spaceTitle: String? = nil
+    /// Phonetic typing: the letter each key gives, in its corner (k ක).
+    var keyHints: [String: String] = [:]
+    /// Letters that show accents when held (French).
+    var accents: [String: [String]] = [:]
+    /// Near-miss taps use this language's letter odds (nil: the profile's).
+    var letterLanguage: TypingLanguage? = nil
     let returnKeyTitle: String
     let action: KeyboardActionState
     let suggestions: [String]
+    /// Autocorrect's plan for the word being typed (shown instead of suggestions).
+    var correction: KeyboardCorrection? = nil
     var isTypingWord = false
     /// The user's own key in use ("Gemini"), named while a tool runs.
     let engineName: String?
@@ -25,6 +39,10 @@ struct KeyboardTypingView: View {
     let onMoveCursor: (Int) -> Void
     var onDeleteWord: () -> Void = {}
     var typingContext: () -> String = { "" }
+    /// Swipe typing is on (Settings) and the keyboard types English.
+    var swipes = false
+    var onSwipe: ([String]) -> Void = { _ in }
+    var edit = KeyboardEditActions()
     let onApply: (RefineMode) -> Void
     let onUndo: () -> Void
     let onCancel: () -> Void
@@ -49,11 +67,12 @@ struct KeyboardTypingView: View {
     var onCloseEmoji: () -> Void = {}
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 0) {
             HStack(spacing: 0) {
                 KeyboardQuickStrip(
                     action: action,
                     suggestions: suggestions,
+                    correction: correction,
                     isTypingWord: isTypingWord,
                     engineName: engineName,
                     canSwitchEngine: canSwitchEngine,
@@ -71,7 +90,8 @@ struct KeyboardTypingView: View {
                     repliesAvailable: repliesAvailable,
                     possibleMistakes: possibleMistakes,
                     onFixMistakes: onFixMistakes,
-                    onDismissMistakes: onDismissMistakes
+                    onDismissMistakes: onDismissMistakes,
+                    edit: edit
                 )
                 KeyboardSideTab(action: onOpenPanel,
                                 onLongPress: canSwitchEngine ? onOpenEngines : nil)
@@ -83,22 +103,30 @@ struct KeyboardTypingView: View {
                                   onDelete: { onKey(.delete) }, onClose: onCloseEmoji)
                     .frame(height: KeyboardKeysView.keyHeight * 4 + 11 * 3)
                     .padding(.horizontal, 4)
+                    .padding(.vertical, 6)
             } else {
                 KeyboardKeysView(
-                    rows: KeyboardLayout.rows(for: layer, showsGlobe: showsGlobeKey),
+                    rows: KeyboardLayout.rows(for: layer, showsGlobe: showsGlobeKey, letters: letters,
+                                              shifted: shift != .off, languageKey: languageKey),
                     layer: layer,
                     shift: shift,
                     returnKeyTitle: returnKeyTitle,
+                    spaceTitle: spaceTitle,
+                    keyHints: keyHints,
+                    accents: accents,
+                    letterLanguage: letterLanguage,
                     onKey: onKey,
                     onMoveCursor: onMoveCursor,
                     onDeleteWord: onDeleteWord,
-                    context: typingContext
+                    context: typingContext,
+                    swipes: swipes && letters == .english,
+                    onSwipe: onSwipe,
+                    // The margins are part of the keys' touch area (see KeyboardKeysView).
+                    insets: EdgeInsets(top: 6, leading: 4, bottom: 6, trailing: 4)
                 )
-                .padding(.horizontal, 4)
             }
         }
         .padding(.top, 4)
-        .padding(.bottom, 6)
     }
 }
 
@@ -110,6 +138,8 @@ struct KeyboardTypingView: View {
 struct KeyboardQuickStrip: View {
     let action: KeyboardActionState
     let suggestions: [String]
+    /// Autocorrect's plan for the word being typed (shown instead of suggestions).
+    var correction: KeyboardCorrection? = nil
     var isTypingWord = false
     let engineName: String?
     let canSwitchEngine: Bool
@@ -132,21 +162,31 @@ struct KeyboardQuickStrip: View {
     var possibleMistakes: Int? = nil
     var onFixMistakes: () -> Void = {}
     var onDismissMistakes: () -> Void = {}
+    /// Cut, copy and paste.
+    var edit = KeyboardEditActions()
 
     var body: some View {
         Group {
             switch action {
             case .loading(let mode):
                 KeyboardStripLoadingView(mode: mode, engineName: engineName, onCancel: onCancel)
+            case .data(.idle) where edit.hasSelection:
+                KeyboardStripEditView(edit: edit)
+            case .data(.idle) where !isTypingWord && edit.pasteOffer != nil:
+                KeyboardStripPasteOfferView(offer: edit.pasteOffer ?? .cut, onPaste: edit.onPaste,
+                                            onDismiss: onDismissReplyToCopy)
             case .data(.idle):
                 // Mid-word the suggestions layout stays put even with nothing to
                 // suggest (common for romanized words), so the strip doesn't
                 // flicker between it and the tools on every letter.
-                if suggestions.isEmpty && !isTypingWord && offersReplyToCopy {
+                // Between words, a copied message or a finished sentence with
+                // mistakes comes before next-word predictions.
+                if !isTypingWord && offersReplyToCopy {
                     KeyboardStripReplyOfferView(repliesAvailable: repliesAvailable, onReply: onReplyToCopy,
                                                 onSimplify: onSimplifyCopy, onTranslate: onTranslateCopy,
+                                                onPaste: edit.onPaste,
                                                 onDismiss: onDismissReplyToCopy)
-                } else if suggestions.isEmpty && !isTypingWord, let possibleMistakes {
+                } else if !isTypingWord, let possibleMistakes {
                     KeyboardStripMistakesView(count: possibleMistakes, onFix: onFixMistakes, onDismiss: onDismissMistakes)
                 } else if suggestions.isEmpty && !isTypingWord {
                     KeyboardStripChipsView(onApply: onApply, onReplyTool: onReplyToCopy, onSimplifyTool: onSimplifyCopy,
@@ -155,7 +195,8 @@ struct KeyboardQuickStrip: View {
                     // Mid-word: suggestions and the tools share the strip, so the
                     // tools never need a space to come back.
                     HStack(spacing: 6) {
-                        KeyboardStripSuggestionsView(suggestions: suggestions, onSelect: onSuggestion)
+                        KeyboardStripSuggestionsView(suggestions: suggestions, correction: correction,
+                                                     onSelect: onSuggestion)
                         Rectangle()
                             .fill(Color.secondary.opacity(0.25))
                             .frame(width: 1, height: 26)
@@ -179,13 +220,53 @@ struct KeyboardQuickStrip: View {
     }
 }
 
-/// Suggestion slots: the best match (bold) and one more.
+/// Suggestion slots: the best match (bold) and one more. With a correction
+/// waiting, like iOS: the word as typed in quotes (tap to keep it), then the
+/// correction in the accent colour (what space will put in).
 private struct KeyboardStripSuggestionsView: View {
     @Environment(\.keyboardPalette) private var palette
     let suggestions: [String]
+    var correction: KeyboardCorrection? = nil
     let onSelect: (String) -> Void
 
     var body: some View {
+        if let correction {
+            HStack(spacing: 0) {
+                Button { onSelect(correction.typed) } label: {
+                    Text(verbatim: "\u{201C}\(correction.typed)\u{201D}")
+                        .font(.system(size: 16))
+                        .foregroundStyle(palette.keyText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(KeyPressStyle())
+                .accessibilityLabel(String(localized: "Keep \(correction.typed)",
+                                           comment: "VoiceOver: keep the word as typed instead of the autocorrection"))
+                Rectangle()
+                    .fill(palette.keyEdge.opacity(0.6))
+                    .frame(width: 1, height: 24)
+                Button { onSelect(correction.corrected) } label: {
+                    Text(verbatim: correction.corrected)
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(palette.accent)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(KeyPressStyle())
+                .accessibilityLabel(String(localized: "Correct to \(correction.corrected)",
+                                           comment: "VoiceOver: the autocorrection space will put in"))
+            }
+            .frame(maxWidth: .infinity)
+        } else {
+            plainSuggestions
+        }
+    }
+
+    private var plainSuggestions: some View {
         HStack(spacing: 0) {
             ForEach(Array(suggestions.enumerated()), id: \.offset) { index, suggestion in
                 if index > 0 {
@@ -336,6 +417,7 @@ private struct KeyboardStripReplyOfferView: View {
     let onReply: () -> Void
     let onSimplify: () -> Void
     var onTranslate: () -> Void = {}
+    var onPaste: () -> Void = {}
     let onDismiss: () -> Void
 
     var body: some View {
@@ -346,16 +428,141 @@ private struct KeyboardStripReplyOfferView: View {
                                         hint: String(localized: "Suggests replies to the message you copied"),
                                         action: onReply)
             }
+            // One violet button, the main action (Reply, or Simplify without
+            // replies); the others look like keys with their colored icons.
             KeyboardCopyOfferButton(tool: .simplifyMessage, title: RefineMode.simplify.title,
-                                    isFilled: true, isCompact: true,
+                                    isFilled: !repliesAvailable, isCompact: true,
                                     hint: String(localized: "Shows the message you copied in plain, simple words"),
                                     action: onSimplify)
             KeyboardCopyOfferButton(tool: .translateMessage, title: RefineMode.translate.title,
-                                    isFilled: true, isCompact: true,
+                                    isFilled: false, isCompact: true,
                                     hint: String(localized: "Shows the message you copied in your language"),
                                     action: onTranslate)
+            KeyboardStripIconButton(systemImage: "doc.on.clipboard",
+                                    label: String(localized: "Paste", comment: "Keyboard button: paste what was copied"),
+                                    action: onPaste)
             KeyboardStripCloseButton(label: String(localized: "Not now"), action: onDismiss)
         }
+    }
+}
+
+// MARK: - Cut, copy and paste
+
+/// What the strip needs for cut, copy and paste.
+struct KeyboardEditActions {
+    var hasSelection = false
+    var canPaste = false
+    var justCopied = false
+    var pasteOffer: KeyboardPasteOffer?
+    var onCut: () -> Void = {}
+    var onCopy: () -> Void = {}
+    var onPaste: () -> Void = {}
+}
+
+/// Text selected in the field: Cut, Copy and (with something copied) Paste.
+private struct KeyboardStripEditView: View {
+    let edit: KeyboardEditActions
+
+    var body: some View {
+        HStack(spacing: 6) {
+            KeyboardStripEditButton(systemImage: "scissors",
+                                    title: String(localized: "Cut", comment: "Keyboard button: cut the selected text"),
+                                    action: edit.onCut)
+            KeyboardStripEditButton(systemImage: edit.justCopied ? "checkmark" : "doc.on.doc",
+                                    title: edit.justCopied
+                                        ? String(localized: "Copied", comment: "Keyboard button, just after copying the selected text")
+                                        : String(localized: "Copy", comment: "Keyboard button: copy the selected text"),
+                                    action: edit.onCopy)
+            if edit.canPaste {
+                KeyboardStripEditButton(systemImage: "doc.on.clipboard",
+                                        title: String(localized: "Paste", comment: "Keyboard button: paste what was copied"),
+                                        action: edit.onPaste)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+}
+
+/// After copying a link "Paste link", after Cut "Paste"; or ✕.
+private struct KeyboardStripPasteOfferView: View {
+    @Environment(\.keyboardPalette) private var palette
+    let offer: KeyboardPasteOffer
+    let onPaste: () -> Void
+    let onDismiss: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Button(action: onPaste) {
+                HStack(spacing: 7) {
+                    Image(systemName: offer == .link ? "link" : "doc.on.clipboard")
+                        .font(.system(size: 14, weight: .semibold))
+                    Group {
+                        if offer == .link {
+                            Text("Paste link", comment: "Keyboard button after copying a link: paste it")
+                        } else {
+                            Text("Paste", comment: "Keyboard button: paste what was copied")
+                        }
+                    }
+                    .font(.system(size: 14, weight: .bold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background(KeyboardReplyFill.color(dark: palette.isDark), in: Capsule())
+                .frame(height: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(KeyPressStyle())
+            KeyboardStripCloseButton(label: String(localized: "Not now"), action: onDismiss)
+        }
+    }
+}
+
+/// One of Cut, Copy, Paste: plain like a key.
+private struct KeyboardStripEditButton: View {
+    @Environment(\.keyboardPalette) private var palette
+    let systemImage: String
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage).font(.system(size: 14, weight: .semibold))
+                Text(title).font(.system(size: 14, weight: .bold)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(palette.keyText)
+            .frame(maxWidth: .infinity)
+            .frame(height: 36)
+            .background(palette.keyFace, in: Capsule())
+            .overlay(Capsule().stroke(palette.keyEdge.opacity(0.35), lineWidth: 0.5))
+            .frame(height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(KeyPressStyle())
+    }
+}
+
+/// A round icon button like a key (Paste in the copied-message offer).
+private struct KeyboardStripIconButton: View {
+    @Environment(\.keyboardPalette) private var palette
+    let systemImage: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(palette.keyText)
+                .frame(width: 36, height: 36)
+                .background(palette.keyFace, in: Circle())
+                .overlay(Circle().stroke(palette.keyEdge.opacity(0.35), lineWidth: 0.5))
+                .frame(height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(KeyPressStyle())
+        .accessibilityLabel(label)
     }
 }
 
@@ -392,7 +599,7 @@ private struct KeyboardCopyOfferButton: View {
             .padding(.horizontal, isCompact ? 8 : 12)
             .frame(maxWidth: .infinity)
             .frame(height: 36)
-            .background(isFilled ? AnyShapeStyle(KeyboardReplyFill.gradient(dark: palette.isDark)) : AnyShapeStyle(palette.keyFace),
+            .background(isFilled ? AnyShapeStyle(KeyboardReplyFill.color(dark: palette.isDark)) : AnyShapeStyle(palette.keyFace),
                         in: Capsule())
             .overlay(Capsule().stroke(isFilled ? Color.white.opacity(0.12) : palette.keyEdge.opacity(0.35),
                                       lineWidth: isFilled ? 1 : 0.5))
@@ -428,7 +635,7 @@ private struct KeyboardStripMistakesView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 18)
                     .frame(height: 34)
-                    .background(KeyboardReplyFill.gradient(dark: palette.isDark), in: Capsule())
+                    .background(KeyboardReplyFill.color(dark: palette.isDark), in: Capsule())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -495,14 +702,22 @@ private struct KeyboardStripAppliedView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: applied.note == nil ? "checkmark.circle.fill" : "info.circle.fill")
                 .font(.system(size: 15))
-                .foregroundStyle(palette.success)
-            Text("\(applied.title) applied", comment: "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(palette.keyText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.85)
+                .foregroundStyle(applied.note == nil ? palette.success : palette.accent)
+            if let note = applied.note {
+                Text(note)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(palette.keyText)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.8)
+            } else {
+                Text("\(applied.title) applied", comment: "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(palette.keyText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+            }
             Spacer(minLength: 4)
             Button(action: onUndo) {
                 Label("Undo", systemImage: "arrow.uturn.backward")
@@ -602,10 +817,10 @@ struct KeyboardSideTab: View {
     }
 }
 
-/// Errors from the user's own key use their short form in the keyboard.
+/// Own key and Key Brain AI errors use their short form in the keyboard.
 enum KeyboardErrorText {
     static func make(_ error: Error) -> String {
-        (error as? OwnKeyError)?.shortMessage ?? error.localizedDescription
+        (error as? OwnKeyError)?.shortMessage ?? (error as? APIError)?.shortMessage ?? error.localizedDescription
     }
 }
 
@@ -647,19 +862,33 @@ struct KeyboardKeysView: View {
     let layer: KeyboardLayer
     let shift: ShiftState
     let returnKeyTitle: String
+    var spaceTitle: String? = nil
+    var keyHints: [String: String] = [:]
+    var accents: [String: [String]] = [:]
+    var letterLanguage: TypingLanguage? = nil
     let onKey: (KeyKind) -> Void
     let onMoveCursor: (Int) -> Void
     var onDeleteWord: () -> Void = {}
     /// The text before the cursor (for next-letter prediction).
     var context: () -> String = { "" }
+    /// Swipe typing is on (only the English letters use it).
+    var swipes = false
+    var onSwipe: ([String]) -> Void = { _ in }
+    /// Space around the keys that still counts as touching the nearest key,
+    /// like iOS's keyboard: a fast tap just past an edge key, or just above
+    /// the top row, types that key instead of being lost.
+    var insets = EdgeInsets()
 
     static let keyHeight: CGFloat = 42
     private let keyGap: CGFloat = 6
     private let rowGap: CGFloat = 11
 
+    @Environment(\.keyboardPalette) private var palette
     /// Keys held down right now (drawn pressed, letters show their preview).
     @State private var pressed: Set<String> = []
     @State private var cursorMode = false
+    /// A held letter's accents, drawn above it.
+    @State private var accentPopup: KeyAccentPopup?
 
     var body: some View {
         GeometryReader { geo in
@@ -672,6 +901,8 @@ struct KeyboardKeysView: View {
                         layer: layer,
                         shift: shift,
                         returnKeyTitle: returnKeyTitle,
+                        spaceTitle: spaceTitle,
+                        hint: hint(for: frame.key),
                         isPressed: pressed.contains(frame.key.id),
                         cursorMode: cursorMode,
                         onKey: onKey
@@ -680,32 +911,45 @@ struct KeyboardKeysView: View {
                     .offset(x: frame.rect.minX, y: frame.rect.minY)
                     .zIndex(pressed.contains(frame.key.id) ? 1 : 0)   // the preview sits above other keys
                 }
+                if let accentPopup {
+                    KeyAccentPopupView(popup: accentPopup, capitals: layer == .letters && shift != .off)
+                        .zIndex(1.5)
+                }
                 // Every touch goes through here (see KeyTouchSurface).
                 KeyTouchSurface(frames: frames, onKey: onKey, onMoveCursor: onMoveCursor,
                                 onDeleteWord: onDeleteWord,
-                                letterModel: LetterModel.forTyping(KeyboardPersonalization.profile.typing),
-                                context: context) { keys, cursor in
+                                letterModel: LetterModel.forTyping(letterLanguage ?? KeyboardPersonalization.profile.typing),
+                                context: context, onPressedChange: { keys, cursor in
                     pressed = keys
                     if cursor != cursorMode { cursorMode = cursor }
-                }
+                }, swipes: swipes && layer == .letters, onSwipe: onSwipe,
+                                trailColor: UIColor(palette.accent),
+                                accents: accents,
+                                onAccentsChange: { accentPopup = $0 })
                 .frame(width: geo.size.width, height: geo.size.height)
                 .zIndex(2)
             }
         }
-        .frame(height: Self.keyHeight * 4 + rowGap * 3)
+        .frame(height: Self.keyHeight * 4 + rowGap * 3 + insets.top + insets.bottom)
         // The touch layer plays the haptic when the trackpad starts.
         .animation(.easeOut(duration: 0.15), value: cursorMode)
     }
 
+    private func hint(for key: KeyboardKey) -> String? {
+        guard case .character(let character) = key.kind else { return nil }
+        return keyHints[character]
+    }
+
     /// Where each key sits: rows top to bottom, keys sized by their weight,
     /// the home row inset by half a key on each side.
-    private func keyFrames(width: CGFloat) -> [KeyFrame] {
+    private func keyFrames(width fullWidth: CGFloat) -> [KeyFrame] {
         var frames: [KeyFrame] = []
+        let width = fullWidth - insets.leading - insets.trailing
         for (rowIndex, row) in rows.enumerated() {
             let weights = row.keys.map(\.weight).reduce(0, +) + row.inset * 2
             let unit = (width - CGFloat(row.keys.count - 1) * keyGap) / CGFloat(weights)
-            var x = unit * CGFloat(row.inset)
-            let y = CGFloat(rowIndex) * (Self.keyHeight + rowGap)
+            var x = insets.leading + unit * CGFloat(row.inset)
+            let y = insets.top + CGFloat(rowIndex) * (Self.keyHeight + rowGap)
             for key in row.keys {
                 let keyWidth = unit * CGFloat(key.weight)
                 frames.append(KeyFrame(key: key, rect: CGRect(x: x, y: y, width: keyWidth, height: Self.keyHeight)))
@@ -713,6 +957,40 @@ struct KeyboardKeysView: View {
             }
         }
         return frames
+    }
+}
+
+/// The accents of a held letter in a row above it, the one under the finger
+/// highlighted (like iOS's own keyboard).
+private struct KeyAccentPopupView: View {
+    @Environment(\.keyboardPalette) private var palette
+    let popup: KeyAccentPopup
+    /// Shift is on: show capitals (É), which is what will be typed.
+    let capitals: Bool
+
+    var body: some View {
+        let bounds = popup.cells.reduce(CGRect.null) { $0.union($1) }
+        let pad: CGFloat = 4
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(palette.keyFace)
+                .shadow(color: .black.opacity(0.3), radius: 5, x: 0, y: 2)
+                .frame(width: bounds.width + pad * 2, height: bounds.height + pad * 2)
+            ForEach(popup.options.indices, id: \.self) { i in
+                let cell = popup.cells[i]
+                let isSelected = i == popup.selected
+                Text(verbatim: capitals ? popup.options[i].uppercased() : popup.options[i])
+                    .font(.system(size: 24))
+                    .foregroundStyle(isSelected ? Color.white : palette.keyText)
+                    .frame(width: cell.width - 2, height: cell.height - 2)
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous)
+                        .fill(isSelected ? palette.accent : Color.clear))
+                    .offset(x: cell.minX - bounds.minX + pad + 1, y: cell.minY - bounds.minY + pad + 1)
+            }
+        }
+        .offset(x: bounds.minX - pad, y: bounds.minY - pad)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -725,6 +1003,9 @@ struct KeyCapView: View, Equatable {
     let layer: KeyboardLayer
     let shift: ShiftState
     let returnKeyTitle: String
+    var spaceTitle: String? = nil
+    /// The phonetic letter, small in the corner (the English letter stays the main one).
+    var hint: String? = nil
     let isPressed: Bool
     let cursorMode: Bool
     /// For VoiceOver; touches come through KeyTouchSurface.
@@ -732,7 +1013,8 @@ struct KeyCapView: View, Equatable {
 
     static func == (a: KeyCapView, b: KeyCapView) -> Bool {
         a.key == b.key && a.width == b.width && a.layer == b.layer && a.shift == b.shift
-            && a.returnKeyTitle == b.returnKeyTitle && a.isPressed == b.isPressed && a.cursorMode == b.cursorMode
+            && a.returnKeyTitle == b.returnKeyTitle && a.spaceTitle == b.spaceTitle && a.hint == b.hint
+            && a.isPressed == b.isPressed && a.cursorMode == b.cursorMode
     }
 
     var body: some View {
@@ -752,6 +1034,19 @@ struct KeyCapView: View, Equatable {
             .frame(width: width, height: KeyboardKeysView.keyHeight)
             .background(shape.fill(cursorMode ? palette.keyFace.opacity(0.55) : fill(pressed: pressed)))
             .background(shape.fill(palette.keyEdge).offset(y: 1))
+            .overlay(alignment: .topTrailing) {
+                if let hint, !cursorMode {
+                    Text(verbatim: hint)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(palette.functionText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.top, 2)
+                        .padding(.trailing, 4)
+                        .frame(maxWidth: width * 0.6, alignment: .trailing)
+                        .allowsHitTesting(false)
+                }
+            }
             .overlay(alignment: .bottom) {
                 if pressed, !cursorMode, case .character = key.kind { keyPreview }
             }
@@ -780,7 +1075,13 @@ struct KeyCapView: View, Equatable {
 
     private var displayCharacter: String {
         guard case .character(let character) = key.kind else { return "" }
-        return layer == .letters && shift != .off ? character.uppercased() : character
+        return Self.caption(character, layer: layer, shift: shift)
+    }
+
+    /// The letter as drawn: capital with shift. (iOS draws a Sinhala vowel
+    /// sign on its own on a dotted circle, ◌ා, by itself.)
+    private static func caption(_ character: String, layer: KeyboardLayer, shift: ShiftState) -> String {
+        layer == .letters && shift != .off ? character.uppercased() : character
     }
 
     private var isAccentReturn: Bool {
@@ -797,8 +1098,11 @@ struct KeyCapView: View, Equatable {
     @ViewBuilder private func label(cursorMode: Bool) -> some View {
         switch key.kind {
         case .character(let character):
-            Text(layer == .letters && shift != .off ? character.uppercased() : character)
-                .font(.system(size: layer == .letters ? 23 : 21))
+            // Sinhala letters are taller: a little smaller fits 11 to a row.
+            Text(verbatim: Self.caption(character, layer: layer, shift: shift))
+                .font(.system(size: layer != .letters ? 21 : (character.unicodeScalars.allSatisfy(\.isASCII) ? 23 : 20)))
+                .minimumScaleFactor(0.6)
+                .lineLimit(1)
                 .foregroundStyle(palette.keyText)
         case .shift:
             Image(systemName: shift == .locked ? "capslock.fill" : (shift == .once ? "shift.fill" : "shift"))
@@ -821,10 +1125,20 @@ struct KeyCapView: View, Equatable {
             Image(systemName: "globe")
                 .font(.system(size: 17))
                 .foregroundStyle(palette.functionText)
+        case .language(let label):
+            // The language typing now, in its own script: EN / සිං.
+            Text(verbatim: label)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(palette.functionText)
         case .space:
             if cursorMode {
                 Label("Move cursor", systemImage: "arrow.left.and.right")
                     .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(palette.spaceText)
+            } else if let spaceTitle {
+                // With two languages, the space bar names the one typing (like Apple's).
+                Text(verbatim: spaceTitle)
+                    .font(.system(size: 15))
                     .foregroundStyle(palette.spaceText)
             } else {
                 Text("space", comment: "Caption on the space bar (like the iOS keyboard)")
@@ -854,6 +1168,7 @@ struct KeyCapView: View, Equatable {
             }
         case .globe: return String(localized: "Next keyboard", comment: "VoiceOver label of the globe key that switches to the next keyboard")
         case .emoji: return String(localized: "Emoji", comment: "VoiceOver label of the key that opens the emoji panel")
+        case .language: return String(localized: "Switch typing language", comment: "VoiceOver label of the keyboard key that switches between English and Sinhala typing")
         case .space: return String(localized: "Space", comment: "VoiceOver label of the space bar")
         case .returnKey: return KeyboardReturnKeyText.make(returnKeyTitle).localizedCapitalized
         }
@@ -1069,7 +1384,9 @@ struct KeyboardAIPanel: View {
         .padding(.horizontal, 8)
         .padding(.top, 4)
         .padding(.bottom, 8)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Pinned to the top: the header (back key and tabs) stays in the same
+        // place on every tab, even if a tab's content is taller than the space.
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .animation(.easeInOut(duration: 0.2), value: isEnginePickerOpen)
         // No background here: the keyboard's own (iOS's rounded keyboard
         // background with the Auto theme) shows through, like the typing view.
@@ -1177,15 +1494,22 @@ struct KeyboardSituationGrid: View {
     @State private var picked: WritingSituation?
 
     var body: some View {
-        Grid(horizontalSpacing: 6, verticalSpacing: 6) {
-            ForEach(0..<3, id: \.self) { row in
-                GridRow {
-                    ForEach(Array(WritingSituation.allCases[(row * 4)..<(row * 4 + 4)])) { situation in
-                        tile(situation)
+        // Scrolls, so the tiles keep room to breathe as situations are added.
+        ScrollView(.vertical) {
+            Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                let all = WritingSituation.allCases
+                ForEach(0..<((all.count + 3) / 4), id: \.self) { row in
+                    GridRow {
+                        ForEach(Array(all[(row * 4)..<min(row * 4 + 4, all.count)])) { situation in
+                            tile(situation)
+                        }
                     }
                 }
             }
+            .padding(.bottom, 8)
         }
+        .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     private func tile(_ situation: WritingSituation) -> some View {
@@ -1194,7 +1518,7 @@ struct KeyboardSituationGrid: View {
             picked = situation
             onPick(situation)
         } label: {
-            VStack(spacing: 3) {
+            VStack(spacing: 4) {
                 Group {
                     if running {
                         ProgressView().controlSize(.small).tint(palette.accentIcon)
@@ -1217,7 +1541,7 @@ struct KeyboardSituationGrid: View {
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity)
-            .frame(height: 48)
+            .frame(height: 54)
             .background(palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(running ? palette.accentIcon : palette.cardStroke, lineWidth: running ? 2 : 1))
@@ -1314,7 +1638,7 @@ struct KeyboardToolButton: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                             Text(mode.subtitle)
-                                .font(.system(size: 10.5, weight: .medium))
+                                .font(.system(size: 12.5, weight: .medium))
                                 .foregroundStyle(isFeatured ? palette.onAccent.opacity(0.85) : palette.textSecondary)
                                 .lineLimit(2)
                                 .minimumScaleFactor(0.85)
@@ -1484,7 +1808,8 @@ private struct KeyboardReplyCard<Content: View>: View {
 
     var body: some View {
         content
-            .padding(10)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(palette.cardStroke, lineWidth: 1))
@@ -1505,9 +1830,12 @@ private struct KeyboardReplyStartView: View {
     private var idea: String { fieldText.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             KeyboardReplyCard {
-                VStack(alignment: .leading, spacing: 6) {
+                // Scrolls if the keyboard is short, so the steps never push
+                // the buttons or the tabs out of place.
+                ScrollView(.vertical, showsIndicators: false) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(repliesAvailable ? String(localized: "Reply to a message")
                                           : String(localized: "Understand a message",
                                                    comment: "Title of the keyboard's Simplify tab: get a copied message in plain words"))
@@ -1527,16 +1855,18 @@ private struct KeyboardReplyStartView: View {
                     KeyboardReplyStep(number: 3, text: String(localized: "Simplify or Translate it to read it, or Suggest replies",
                                                               comment: "Reply tab, step 3. 'Simplify', 'Translate' and 'Suggest replies' are the buttons under these steps: use the same words as those buttons"))
                     }
-                    Spacer(minLength: 0)
                     if case .data(.applied) = action {
                         KeyboardStatusView(action: action, onUndo: onUndo)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollBounceBehavior(.basedOnSize)
             }
 
-            HStack(spacing: 8) {
-                KeyboardMessageActionButton(mode: .simplify, isFilled: true, isLocked: isLocked, action: onSimplify)
-                KeyboardMessageActionButton(mode: .translate, isFilled: true, isLocked: isLocked, action: onTranslate)
+            HStack(spacing: 6) {
+                KeyboardMessageActionButton(mode: .simplify, isLocked: isLocked, action: onSimplify)
+                KeyboardMessageActionButton(mode: .translate, isLocked: isLocked, action: onTranslate)
             }
             if repliesAvailable {
                 KeyboardSuggestRepliesButton(isLocked: isLocked, action: onSuggest)
@@ -1545,12 +1875,12 @@ private struct KeyboardReplyStartView: View {
     }
 }
 
-/// "Simplify" or "Translate" in the copied-message tab: half the row each,
-/// plain like a key (or filled when there are no reply suggestions).
+/// "Simplify" or "Translate" in the Reply tab: a white tile like the Rewrite
+/// tools, the tool's icon in its soft colored square beside its name and
+/// what it does.
 private struct KeyboardMessageActionButton: View {
     @Environment(\.keyboardPalette) private var palette
     let mode: RefineMode
-    let isFilled: Bool
     let isLocked: Bool
     let action: () -> Void
 
@@ -1558,59 +1888,56 @@ private struct KeyboardMessageActionButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Group {
                     if isLocked {
-                        Image(systemName: "lock.fill").font(.system(size: 13, weight: .semibold))
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(palette.accentIcon)
                     } else {
-                        QuickToolIcon(tool: tool, size: 20, color: isFilled ? .white : nil)
+                        QuickToolIcon(tool: tool, size: 20)
                     }
                 }
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
+                .background(tool.iconTint(dark: palette.isDark).opacity(0.15),
+                            in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(mode.title)
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
+                    .foregroundStyle(palette.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
             }
-            .foregroundStyle(isFilled ? .white : palette.textPrimary)
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: 44)
-            .background(isFilled ? AnyShapeStyle(KeyboardReplyFill.gradient(dark: palette.isDark)) : AnyShapeStyle(palette.card),
-                        in: Capsule())
-            .overlay(Capsule().stroke(isFilled ? Color.white.opacity(0.12) : palette.cardStroke, lineWidth: 1))
-            .contentShape(Capsule())
+            .background(palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(palette.cardStroke, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel(KeyboardQuickToolLabel.make(tool))
     }
 }
 
-/// The color of the Reply buttons ("Suggest replies", "Reply to copied
-/// message"): the deep ink-to-indigo of the app's Signature card on light
-/// keyboards, the brand violet-to-purple on dark ones (where ink would
-/// disappear). White text reads on both.
+/// The fill of the keyboard's main AI buttons (Suggest replies, the copied-
+/// message Reply offer, Fix): Key Brain's flat violet, the same as the To
+/// English tile, a little brighter on dark keyboards. White reads on both.
 enum KeyboardReplyFill {
-    static func gradient(dark: Bool) -> LinearGradient {
-        dark
-            ? LinearGradient(colors: [Color(hex: 0x6D4AFF), Color(hex: 0x8E46F5)],
-                             startPoint: .leading, endPoint: .trailing)
-            : LinearGradient(colors: [Color(hex: 0x17122B), Color(hex: 0x3A2A8C)],
-                             startPoint: .leading, endPoint: .trailing)
+    static func color(dark: Bool) -> Color {
+        Color(hex: dark ? 0x7C5CFF : 0x6D4AFF)
     }
 }
 
-/// The Reply tab's main button: one slim, full-width bar with the Reply icon,
-/// like the keyboard's own return key rather than a big block.
+/// The Reply tab's main action: a flat violet tile like the To English tile,
+/// the Reply icon in a light square, the name and an arrow.
 private struct KeyboardSuggestRepliesButton: View {
     @Environment(\.keyboardPalette) private var palette
     let isLocked: Bool
     let action: () -> Void
 
-    private var fill: LinearGradient { KeyboardReplyFill.gradient(dark: palette.isDark) }
-
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 10) {
                 Group {
                     if isLocked {
                         Image(systemName: "lock.fill").font(.system(size: 13, weight: .semibold))
@@ -1618,22 +1945,24 @@ private struct KeyboardSuggestRepliesButton: View {
                         QuickToolIcon(tool: .reply, size: 20, color: .white)
                     }
                 }
-                .frame(width: 24, height: 24)
+                .frame(width: 28, height: 28)
+                .background(Color.white.opacity(0.2), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text("Suggest replies", comment: "Main button in the keyboard's Reply tab")
-                    .font(.system(size: 15, weight: .bold))
+                    .font(.system(size: 14, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 13, weight: .bold))
-                    .opacity(0.85)
+                    .opacity(0.9)
             }
             .foregroundStyle(.white)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 46)
-            .background(fill, in: Capsule())
-            .overlay(Capsule().stroke(.white.opacity(0.12), lineWidth: 1))
-            .contentShape(Capsule())
+            .padding(.horizontal, 8)
+            .padding(.trailing, 6)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(KeyboardReplyFill.color(dark: palette.isDark),
+                        in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
         .buttonStyle(KeyPressStyle())
         .accessibilityLabel("Suggest replies to the copied message")
@@ -2122,10 +2451,17 @@ private struct KeyboardStatusDataView: View {
             .frame(minHeight: 30)
         case .applied(let applied):
             HStack(spacing: 8) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 12)).foregroundStyle(palette.success)
-                Text("\(applied.title) applied", comment: "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'")
-                    .font(.system(size: 12, weight: .semibold)).foregroundStyle(palette.textSecondary)
-                    .lineLimit(1)
+                Image(systemName: applied.note == nil ? "checkmark.circle.fill" : "info.circle.fill").font(.system(size: 12))
+                    .foregroundStyle(applied.note == nil ? palette.success : palette.accent)
+                if let note = applied.note {
+                    Text(note)
+                        .font(.system(size: 11, weight: .semibold)).foregroundStyle(palette.textSecondary)
+                        .lineLimit(2).minimumScaleFactor(0.8)
+                } else {
+                    Text("\(applied.title) applied", comment: "Keyboard status after a tool changed the text, e.g. 'Improve applied' or 'Reply applied'")
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(palette.textSecondary)
+                        .lineLimit(1)
+                }
                 Spacer(minLength: 0)
                 Button(action: onUndo) {
                     Text("Undo", comment: "Button: puts back the text as it was before the AI tool changed it")

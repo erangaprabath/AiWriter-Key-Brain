@@ -32,6 +32,15 @@ enum OwnKeyRouting {
         return settings.isPro || !settings.hasOwnKeyPlan
     }
 
+    /// Whether an own-key failure should be retried on Key Brain AI: the
+    /// provider was down or busy (503…), and the backup model and the other
+    /// key (OwnKeyRefineService) failed too. Any plan, Own Key plan included.
+    /// Never when the key is wrong or out of credit: then only the user's
+    /// other key is tried, and they're told their credit ran out.
+    static func mayFallBackToKeyBrainAI(after error: OwnKeyError) -> Bool {
+        error.isTemporary
+    }
+
     /// Recommended models, best first: from the remote config when it lists
     /// any, otherwise the ones built into the app.
     static func preferredModels(for provider: AIProvider) -> [String] {

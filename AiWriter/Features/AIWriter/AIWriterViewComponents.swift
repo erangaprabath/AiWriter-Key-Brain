@@ -15,19 +15,22 @@ struct DashboardTopBar: View {
     let greeting: HomeGreeting
     let isPro: Bool
     let onUpgrade: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            HStack(spacing: 10) {
-                BrandMark(size: 36)
-                Text(verbatim: "Key Brain")
-                    .font(.headline.weight(.heavy))
-                    .fontWidth(.expanded)
-                    .foregroundStyle(Theme.textPrimary)
-                Spacer(minLength: 8)
-                // Tester builds (Diawi) don't show plans at all.
-                if !TestBuild.isActive {
-                    ProBadge(isPro: isPro, onUpgrade: onUpgrade)
+            // At accessibility text sizes the badge moves under the wordmark,
+            // so the row never runs off the screen.
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 12) {
+                    wordmark
+                    proBadge
+                }
+            } else {
+                HStack(spacing: 10) {
+                    wordmark
+                    Spacer(minLength: 8)
+                    proBadge
                 }
             }
 
@@ -36,6 +39,23 @@ struct DashboardTopBar: View {
         .padding(.horizontal, 20)
         .padding(.top, 16)
         .padding(.bottom, 16)
+    }
+
+    private var wordmark: some View {
+        HStack(spacing: 10) {
+            BrandMark(size: 36)
+            Text(verbatim: "Key Brain")
+                .font(BrandFont.wordmark(size: 22, relativeTo: .title2))
+                .tracking(BrandFont.tracking(size: 22))
+                .foregroundStyle(Theme.textPrimary)
+        }
+    }
+
+    // Tester builds (Diawi) don't show plans at all.
+    @ViewBuilder private var proBadge: some View {
+        if !TestBuild.isActive {
+            ProBadge(isPro: isPro, onUpgrade: onUpgrade)
+        }
     }
 }
 
@@ -51,13 +71,13 @@ private struct HomeGreetingView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Theme.textSecondary)
                 Text(verbatim: name)
-                    .font(.system(size: 34, weight: .heavy))
+                    .font(.largeTitle.weight(.heavy))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
             } else {
                 label(greeting.text)
-                    .font(.system(size: 30, weight: .heavy))
+                    .font(.title.weight(.heavy))
                     .foregroundStyle(Theme.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
@@ -87,7 +107,8 @@ private struct ProBadge: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .padding(.vertical, 6)
+                .frame(minHeight: 30)
                 .background(Theme.proGradient, in: Capsule())
                 .accessibilityLabel("Key Brain Pro is active")
         } else {
@@ -96,7 +117,8 @@ private struct ProBadge: View {
                     .font(.footnote.weight(.bold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 12)
-                    .frame(height: 34)
+                    .padding(.vertical, 8)
+                    .frame(minHeight: 34)
                     .background(Theme.proGradient, in: Capsule())
                     .shadow(color: Theme.accent.opacity(0.3), radius: 8, x: 0, y: 4)
                     .frame(minHeight: 44)
@@ -135,7 +157,7 @@ private struct DashboardSetupBannerDataView: View {
             Button(action: onOpen) {
                 HStack(spacing: 14) {
                     Image(systemName: status.isAdded ? "lock.open.fill" : "keyboard.fill")
-                        .font(.system(size: 17, weight: .semibold))
+                        .font(.headline)
                         .foregroundStyle(.white)
                         .frame(width: 44, height: 44)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -179,10 +201,12 @@ private struct DashboardSetupBannerFailureView: View {
     }
 }
 
-// MARK: - Signature: Singlish → English
+// MARK: - Signature: the tool for what they need (To English, Grammar…)
 
 struct SignatureActionCard: View {
+    let tool: SignatureTool
     let isRunning: Bool
+    /// With an empty editor it runs on the example shown in the editor.
     let onConvert: () -> Void
 
     var body: some View {
@@ -194,16 +218,16 @@ struct SignatureActionCard: View {
             .foregroundStyle(Theme.onDarkSecondary)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Type the way you think")
+                Text(tool.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.white)
-                Text("Singlish, Hinglish, Arabizi or any mix. We detect it and give you natural English.")
+                Text(tool.detail)
                     .font(.footnote)
                     .foregroundStyle(Theme.onDarkSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            BrandButton(title: String(localized: "Convert to English"), systemImage: "arrow.right",
+            BrandButton(title: tool.button, systemImage: "arrow.right",
                         kind: .light, isLoading: isRunning, action: onConvert)
         }
         .padding(20)
@@ -216,6 +240,7 @@ struct SignatureActionCard: View {
         )
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .shadow(color: Theme.ink.opacity(0.18), radius: 18, x: 0, y: 10)
+        .accessibilityIdentifier("write.signature.\(tool.goal.rawValue)")
     }
 }
 
@@ -226,7 +251,12 @@ struct DashboardQuickActions: View {
     let running: RefineMode?
     let onSelect: (RefineMode) -> Void
 
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: 3)
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    // One tile per row at accessibility text sizes, so tool names aren't cut off.
+    private var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 12), count: typeSize.isAccessibilitySize ? 1 : 3)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {

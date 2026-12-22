@@ -292,6 +292,18 @@ final class PaywallViewModel: ObservableObject {
             defer { viewState.isPurchasing = false }
             do {
                 guard try await manager.purchase(package) else { return }   // cancelled
+                // Saved on this device: monthly or yearly, and the trial's dates, so the
+                // renewal reminders can follow on from the trial.
+                if let period: RenewalReminder.Period = plan.kind == .monthly ? .monthly : plan.kind == .annual ? .yearly : nil {
+                    SubscriptionDates.recordPurchase(productID: package.storeProduct.productIdentifier,
+                                                     period: period, trialEnd: manager.trialEndDate)
+                }
+                // A trial just started: ask now, so the day-before reminder can show,
+                // then schedule it again (iOS drops requests added before permission).
+                if manager.trialEndDate != nil {
+                    await TrialReminder.requestPermission()
+                    _ = try? await manager.customerInfo()
+                }
                 // Straight to the dashboard once access is active.
                 if manager.hasAccess {
                     viewState.unlocked = true
@@ -372,6 +384,12 @@ final class PaywallViewModel: ObservableObject {
             : String(localized: "Ends \(formatted)", comment: "Subscription status; argument is a date, e.g. Dec 5, 2026")
     }
 
+    /// The Own Key plan is promoted: the cheapest way in, and a Gemini key is
+    /// free from Google. "Key Brain AI not included" stays so nobody is surprised.
+    static let ownKeyBadge = String(localized: "Lowest price", comment: "Badge on the Own Key plan")
+    static let ownKeyDetail = String(localized: "Every tool on your own Gemini or ChatGPT key. Key Brain AI not included.",
+                                     comment: "Own Key plan description on the paywall")
+
     private static func plan(from package: Package, trialEligible: Bool) -> PaywallPlan {
         let product = package.storeProduct
         let perMonth = product.localizedPricePerMonth
@@ -387,11 +405,11 @@ final class PaywallViewModel: ObservableObject {
         case .monthly:
             title = String(localized: "Monthly", comment: "Plan name")
             period = String(localized: "/month", comment: "Billing period shown right after a price, e.g. $7.99/month")
-            detail = String(localized: "Billed monthly")
+            detail = ""  // "/month" next to the price says it
         case .weekly:
             title = String(localized: "Weekly", comment: "Plan name")
             period = String(localized: "/week", comment: "Billing period shown right after a price, e.g. $1.99/week")
-            detail = String(localized: "Billed weekly")
+            detail = ""  // "/week" next to the price says it
         case .lifetime:
             title = String(localized: "Lifetime", comment: "Plan name")
             period = String(localized: "once", comment: "Billing period shown under the price of a one-time purchase")
@@ -415,8 +433,8 @@ final class PaywallViewModel: ObservableObject {
                 period: period.isEmpty
                     ? String(localized: "/month", comment: "Billing period shown right after a price, e.g. $7.99/month")
                     : period,
-                detail: String(localized: "Use your own Gemini or ChatGPT key. Key Brain AI not included."),
-                trialText: trial, badge: nil,
+                detail: ownKeyDetail,
+                trialText: trial, badge: ownKeyBadge,
                 package: package, amount: product.price, kind: package.packageType, isOwnKey: true,
                 trialEnds: trialEnds
             )
@@ -465,11 +483,11 @@ final class PaywallViewModel: ObservableObject {
                     detail: "$3.33/month, billed yearly", trialText: "3-day free trial", badge: nil,
                     package: nil, amount: 39.99, kind: .annual, trialEnds: PaywallDates.end(after: 3, .day)),
         PaywallPlan(id: "preview_monthly", title: "Monthly", price: "$7.99", period: "/month",
-                    detail: "Billed monthly", trialText: nil, badge: nil,
+                    detail: "", trialText: nil, badge: nil,
                     package: nil, amount: 7.99, kind: .monthly),
         PaywallPlan(id: "preview_own_key", title: "Own Key", price: "$0.99", period: "/month",
-                    detail: "Use your own Gemini or ChatGPT key. Key Brain AI not included.",
-                    trialText: "1-week free trial", badge: nil, package: nil, amount: 0.99, kind: .custom, isOwnKey: true,
+                    detail: ownKeyDetail,
+                    trialText: "1-week free trial", badge: ownKeyBadge, package: nil, amount: 0.99, kind: .custom, isOwnKey: true,
                     trialEnds: PaywallDates.end(after: 1, .weekOfYear))
     ]
     #endif

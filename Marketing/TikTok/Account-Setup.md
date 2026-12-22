@@ -31,6 +31,7 @@ Check that each handle is free when signing up; have fallbacks such as `keybrain
 
 ### Bios (TikTok allows 80 characters)
 - **Main:** `Think in your language. Send perfect English. ✨ AI keyboard for iPhone 👇`
+- **Main, for native English speakers, before launch:** `Fix your grammar and tone in one tap ✨ AI keyboard for iPhone, coming soon 🔔` (until the app is out, there's no App Store link to point 👇 at)
 - **ja:** `日本語で考えて、完璧な英語で送信 ✨ iPhone用AIキーボード 👇`
 - **ar:** `فكّر بلغتك وأرسل بإنجليزية مثالية ✨ لوحة مفاتيح ذكية للآيفون 👇`
 - **es:** `Piensa en tu idioma. Envía inglés perfecto ✨ Teclado IA para iPhone 👇`
