@@ -73,7 +73,7 @@ struct RemoteRefineService: AIRefineService {
         }
     }
 
-    /// Reply suggestions from Key Brain's server: type "Reply", the input from
+    /// Reply suggestions from KIVO's server: type "Reply", the input from
     /// ReplyFormat, and three replies back in `result`, one per line. Only used
     /// once app.json says the server supports it (features.serverReplies).
     func suggestReplies(to message: String, draft: String?) async throws -> [String] {
@@ -113,6 +113,7 @@ struct RemoteRefineService: AIRefineService {
             headers: headers,
             timeout: AppAPI.timeout
         )
+        if let tokens = response.tokens { WritingStatsStore.recordServerTokens(tokens) }
         return response.result
     }
 
@@ -153,7 +154,23 @@ private nonisolated struct KeyboardCallBody: Encodable, Sendable {
     }
 }
 
-/// Response: { "type": ..., "input": ..., "result": ... }
+/// Response: { "type": ..., "input": ..., "result": ... }, and, once the server
+/// sends it, "usage": { "input_tokens": ..., "output_tokens": ... }.
 private nonisolated struct KeyboardCallResponse: Decodable, Sendable {
     let result: String
+    /// nil when the server doesn't say, or says it in another form.
+    let tokens: Int?
+
+    private struct Usage: Decodable {
+        let input_tokens: Int
+        let output_tokens: Int
+    }
+    private enum CodingKeys: String, CodingKey { case result, usage }
+
+    init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        result = try values.decode(String.self, forKey: .result)
+        let usage = try? values.decodeIfPresent(Usage.self, forKey: .usage)
+        tokens = usage.map { $0.input_tokens + $0.output_tokens }
+    }
 }

@@ -4,7 +4,7 @@
 //
 //  Tokens used with the user's own Gemini / ChatGPT key, counted from each
 //  reply's usage numbers, by provider and day. Kept in the App Group so the
-//  app and the keyboard add to the same totals. Only Key Brain's own requests
+//  app and the keyboard add to the same totals. Only KIVO's own requests
 //  on this iPhone: the provider's site has the whole account.
 //
 

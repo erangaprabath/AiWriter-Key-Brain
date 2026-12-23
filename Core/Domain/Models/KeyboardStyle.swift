@@ -2,7 +2,7 @@
 //  KeyboardStyle.swift
 //  AiWriter — Core/Domain/Models
 //
-//  How the Key Brain keyboard looks. Chosen in the app's Settings and read by
+//  How the KIVO keyboard looks. Chosen in the app's Settings and read by
 //  the keyboard extension through the shared App Group.
 //
 

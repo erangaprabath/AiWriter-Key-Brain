@@ -11,9 +11,9 @@ import Foundation
 enum OwnKeyRouting {
 
     /// The provider AI tools run on: the one the user chose, as long as its key
-    /// is still saved. nil means Key Brain's own AI service is used.
-    /// On the Own Key plan (no Key Brain AI), a saved key is used even if
-    /// "Key Brain AI" is still selected.
+    /// is still saved. nil means KIVO's own AI service is used.
+    /// On the Own Key plan (no KIVO AI), a saved key is used even if
+    /// "KIVO AI" is still selected.
     static func activeProvider(store: OwnKeyStoring? = nil, settings: AppSettingsStore? = nil) -> AIProvider? {
         guard FeatureFlags.ownAPIKey else { return nil }
         let store = store ?? KeychainOwnKeyStore()
@@ -24,7 +24,7 @@ enum OwnKeyRouting {
         return nil
     }
 
-    /// Whether Key Brain's own AI may be used. Not on the Own Key plan, which
+    /// Whether KIVO's own AI may be used. Not on the Own Key plan, which
     /// only covers the user's own keys. (Users with no plan are stopped by the
     /// paywall in the app and the subscription lock in the keyboard.)
     static func keyBrainAIAllowed(settings: AppSettingsStore? = nil) -> Bool {
@@ -32,7 +32,7 @@ enum OwnKeyRouting {
         return settings.isPro || !settings.hasOwnKeyPlan
     }
 
-    /// Whether an own-key failure should be retried on Key Brain AI: the
+    /// Whether an own-key failure should be retried on KIVO AI: the
     /// provider was down or busy (503…), and the backup model and the other
     /// key (OwnKeyRefineService) failed too. Any plan, Own Key plan included.
     /// Never when the key is wrong or out of credit: then only the user's

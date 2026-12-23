@@ -86,6 +86,7 @@ struct KeyboardView: View {
                     onDismissReplyToCopy: viewModel.dismissReplyToCopy,
                     onSimplifyCopy: viewModel.simplifyCopiedMessageFromStrip,
                     onTranslateCopy: viewModel.translateCopiedMessageFromStrip,
+                    onCompose: viewModel.compose,
                     repliesAvailable: viewModel.viewState.repliesAvailable,
                     possibleMistakes: viewModel.viewState.possibleMistakes,
                     onFixMistakes: viewModel.fixMistakes,
@@ -144,7 +145,7 @@ struct KeyboardView: View {
         .environment(\.keyboardPalette, palette)
         .environment(\.colorScheme, scheme)
         .environment(\.keyboardAILocked, viewModel.viewState.aiLock != nil)
-        // Words follow the language picked for Key Brain; the keys keep the
+        // Words follow the language picked for KIVO; the keys keep the
         // QWERTY order (left to right) in every language, like iOS's own.
         .environment(\.locale, Locale(identifier: viewModel.viewState.languageCode))
         .environment(\.layoutDirection, .leftToRight)

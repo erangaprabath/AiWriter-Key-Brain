@@ -42,9 +42,9 @@ enum KeyboardActionData: Equatable {
 /// One choice in the AI panel's "AI tools use" list.
 struct KeyboardEngineOption: Identifiable, Equatable {
     let engine: AIEngine
-    /// "Key Brain AI", "Gemini", "ChatGPT".
+    /// "KIVO AI", "Gemini", "ChatGPT".
     let title: String
-    /// The model it uses, e.g. "gemini-flash-latest" (Key Brain AI: a short note).
+    /// The model it uses, e.g. "gemini-flash-latest" (KIVO AI: a short note).
     let detail: String
     let isSelected: Bool
 
@@ -53,7 +53,7 @@ struct KeyboardEngineOption: Identifiable, Equatable {
 
 /// What AI tools run on, for the switcher in the AI panel.
 struct KeyboardEngines: Equatable {
-    /// Key Brain AI plus each provider with a saved key. Empty = no switcher.
+    /// KIVO AI plus each provider with a saved key. Empty = no switcher.
     let options: [KeyboardEngineOption]
 
     var selected: KeyboardEngineOption? { options.first(where: \.isSelected) }
@@ -82,13 +82,13 @@ enum KeyboardError: LocalizedError {
             return String(localized: "Your text changed, so nothing was replaced. Try again.",
                           comment: "Keyboard error: the text was edited while an AI tool was running")
         case .needsFullAccess:
-            return String(localized: "Turn on Allow Full Access for Key Brain to use AI tools.",
+            return String(localized: "Turn on Allow Full Access for KIVO to use AI tools.",
                           comment: "Keyboard error. 'Allow Full Access' is the iOS keyboard setting: use iOS's own translation of it")
         case .needsSubscription:
-            return String(localized: "Start your free trial in the Key Brain app to use AI tools.",
+            return String(localized: "Start your free trial in the KIVO app to use AI tools.",
                           comment: "Keyboard error: AI tools need a subscription")
         case .needsOwnKey:
-            return String(localized: "Add your Gemini or ChatGPT key in the Key Brain app, or upgrade to Pro.",
+            return String(localized: "Add your Gemini or ChatGPT key in the KIVO app, or upgrade to Pro.",
                           comment: "Keyboard error: on the Own Key plan without a saved API key. 'Pro' is the plan name")
         case .needsConsent:
             return AIConsentError.required.errorDescription
@@ -183,13 +183,13 @@ struct KeyboardViewState {
     var canPaste: Bool = false
     /// Copy was just tapped (the button says "Copied" for a moment).
     var justCopied: Bool = false
-    /// What AI tools run on (Key Brain AI, or the user's Gemini/ChatGPT key).
+    /// What AI tools run on (KIVO AI, or the user's Gemini/ChatGPT key).
     var engines: KeyboardEnginesState = .data(KeyboardEngines(options: []))
     /// The "AI tools use" list is open in the AI panel.
     var isEnginePickerOpen: Bool = false
 
     /// The user's own key that AI tools run on ("Gemini", "ChatGPT"), shown
-    /// while a tool runs. nil when Key Brain AI is used.
+    /// while a tool runs. nil when KIVO AI is used.
     var ownEngineName: String? {
         guard case .data(let engines) = engines, let selected = engines.selected,
               selected.engine != .keyBrain else { return nil }
@@ -441,7 +441,7 @@ final class KeyboardViewModel: ObservableObject {
     }
 
     /// Shows the Reply tab only when replies can be suggested: with the user's
-    /// own key, or once Key Brain's server supports them. Needs Full Access.
+    /// own key, or once KIVO's server supports them. Needs Full Access.
     private func updateCategories() {
         // The copied-message tab needs Full Access (to read what was copied).
         // Simplify always works there; replies only when available.
@@ -1292,7 +1292,7 @@ final class KeyboardViewModel: ObservableObject {
         if viewState.shift != shift { viewState.shift = shift }
     }
 
-    // MARK: - AI engine (Key Brain AI / the user's own keys)
+    // MARK: - AI engine (KIVO AI / the user's own keys)
 
     /// Reads which keys are saved and what AI tools use. Needs Full Access:
     /// without it the keyboard can't read the shared settings or the Keychain.
@@ -1307,12 +1307,12 @@ final class KeyboardViewModel: ObservableObject {
             let settings = AppSettingsStore.shared
             let active = OwnKeyRouting.activeProvider(store: ownKeyStore, settings: settings)
             var options: [KeyboardEngineOption] = []
-            // Own Key plan: Key Brain AI isn't offered.
+            // Own Key plan: KIVO AI isn't offered.
             if OwnKeyRouting.keyBrainAIAllowed(settings: settings) {
                 options.append(KeyboardEngineOption(
-                    engine: .keyBrain, title: "Key Brain AI",
-                    detail: String(localized: "Included with Key Brain",
-                                   comment: "Under 'Key Brain AI' in the keyboard's AI choice list (vs. the user's own Gemini/ChatGPT key)"),
+                    engine: .keyBrain, title: "KIVO AI",
+                    detail: String(localized: "Included with KIVO",
+                                   comment: "Under 'KIVO AI' in the keyboard's AI choice list (vs. the user's own Gemini/ChatGPT key)"),
                     isSelected: active == nil
                 ))
             }

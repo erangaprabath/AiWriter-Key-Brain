@@ -14,7 +14,7 @@ import Combine
 
 // MARK: - Models
 
-/// Whether iOS lets Key Brain show notifications.
+/// Whether iOS lets KIVO show notifications.
 enum NotificationPermission: Equatable {
     case allowed
     case notAsked

@@ -2,10 +2,10 @@
 //  BrandLogo.swift
 //  KeyboardUI (shared)
 //
-//  The Key Brain mark: a small keyboard — two rows of keys over a spacebar —
-//  where one key is the violet AI key with a sparkle. Drawn in vector SwiftUI
-//  so the app icon, in-app logo, splash and keyboard all come from one source.
-//  (The app icon PNGs are rendered from `AppIconArtwork` below.)
+//  The KIVO mark: one dark key lying on a dark purple floor. A typing
+//  cursor and an arrow make its K, and its lower edge glows violet. Drawn in
+//  vector SwiftUI so the in-app logo, splash and keyboard come from one source.
+//  (The app icon PNGs use the same shapes, colors and measurements.)
 //
 
 import SwiftUI
@@ -29,186 +29,265 @@ struct SparkleShape: Shape {
     }
 }
 
-// MARK: - Keyboard glyph
+// MARK: - Colors
 
-struct KeyboardGlyphPalette {
-    var key: Color
-    var keyLip: Color
-    var aiKey: Color
-    var aiKeyLip: Color
-    var sparkle: Color
-    var glow: Color
+struct KeyMarkPalette {
+    var floor: Color
+    var shadow: Color
+    var cap: Color
+    /// The glowing lower edge, lit and switched off.
+    var edge: Color
+    var edgeOff: Color
+    var cursor: Color
+    var arrow: Color
 
-    /// White keys + violet AI key, for dark backgrounds (icon, splash tile).
-    static let onDark = KeyboardGlyphPalette(
-        key: .white, keyLip: Color(hex: 0xB9B0DA),
-        aiKey: Theme.accent, aiKeyLip: Theme.keyLipViolet,
-        sparkle: .white, glow: Theme.accent
+    static let standard = KeyMarkPalette(
+        floor: Color(hex: 0x2E1A70), shadow: Color(hex: 0x1F1150), cap: Color(hex: 0x120A2B),
+        edge: Color(hex: 0x7C5CFF), edgeOff: Color(hex: 0x46319C),
+        cursor: .white, arrow: Color(hex: 0xA78FFF)
+    )
+    static let dark = KeyMarkPalette(
+        floor: Color(hex: 0x130B2E), shadow: Color(hex: 0x0A0618), cap: Color(hex: 0x33207A),
+        edge: Color(hex: 0x7C5CFF), edgeOff: Color(hex: 0x46319C),
+        cursor: .white, arrow: Color(hex: 0xA78FFF)
+    )
+    /// The key on its own on a light screen (splash).
+    static let onLight = KeyMarkPalette(
+        floor: .clear, shadow: Color(hex: 0xD5CCF3), cap: Color(hex: 0x120A2B),
+        edge: Color(hex: 0x7C5CFF), edgeOff: Color(hex: 0x4B3F7E),
+        cursor: .white, arrow: Color(hex: 0xA78FFF)
     )
     /// Grayscale for the iOS tinted icon (the system applies the tint).
-    static let tinted = KeyboardGlyphPalette(
-        key: Color(white: 0.55), keyLip: Color(white: 0.32),
-        aiKey: .white, aiKeyLip: Color(white: 0.7),
-        sparkle: .black, glow: .clear
+    static let tinted = KeyMarkPalette(
+        floor: Color(hex: 0x161616), shadow: Color(hex: 0x0B0B0B), cap: Color(hex: 0x3A3A3A),
+        edge: Color(hex: 0xA6A6A6), edgeOff: Color(hex: 0x5A5A5A),
+        cursor: .white, arrow: Color(hex: 0xDADADA)
     )
 }
 
-/// The keyboard: [k][k][AI] / [k][k][k] / [ spacebar ].
-struct KeyboardGlyph: View {
-    /// Number of keys, in reveal order (5 plain keys, spacebar, AI key last).
-    static let keyCount = 7
+// MARK: - Geometry
 
-    var width: CGFloat
-    var palette: KeyboardGlyphPalette = .onDark
-    var revealed: Int = keyCount
-    var aiLit: Bool = true
+/// The key on a 1024-point square canvas, turned and seen from above.
+/// Heights are measured straight up from the floor.
+enum KeyMarkGeometry {
+    static let canvas: CGFloat = 1024
+    /// Top of the cap when the key is up, and when it's pressed.
+    static let restingHeight: CGFloat = 83.88
+    static let pressedHeight: CGFloat = 30
+    static let shadowDrop: CGFloat = 46
+    /// Where the key touches the floor.
+    static let center = CGPoint(x: 512, y: 553.94)
 
-    // Geometry in "key" units: 3 keys + 2 gaps across.
-    private var key: CGFloat { width / 3.44 }
-    private var gap: CGFloat { key * 0.22 }
-    private var lip: CGFloat { key * 0.09 }
-    private var radius: CGFloat { key * 0.22 }
+    private static let half: CGFloat = 335
+    private static let corner: CGFloat = 0.34 * half
+    private static let turn = Angle.degrees(13).radians
+    private static let foreshortening = CGFloat(sin(Angle.degrees(56).radians))
 
-    static func height(forWidth width: CGFloat) -> CGFloat {
-        let key = width / 3.44
-        return key * (1 + 0.22 + 1 + 0.22 + 0.62 + 0.09)
+    /// Lays a flat drawing (centered on zero) onto the key at a height.
+    private static func lay(at height: CGFloat) -> CGAffineTransform {
+        let c = CGFloat(cos(turn)), s = CGFloat(sin(turn)), f = foreshortening
+        return CGAffineTransform(a: c, b: s * f, c: -s, d: c * f, tx: center.x, ty: center.y - height)
+    }
+
+    /// The key's outline at a height.
+    static func outline(at height: CGFloat) -> Path {
+        Path(roundedRect: CGRect(x: -half, y: -half, width: half * 2, height: half * 2),
+             cornerRadius: corner, style: .circular)
+            .applying(lay(at: height))
+    }
+
+    /// Everything the outline covers while moving between two heights: the
+    /// key's side, or its shadow.
+    static func side(from low: CGFloat, to high: CGFloat) -> Path {
+        let c = CGFloat(cos(turn)), s = CGFloat(sin(turn))
+        let reach = (half - corner) * (c + s) + corner
+        let tilt = (half - corner) * (s - c) * foreshortening
+        var path = outline(at: low)
+        path.addPath(outline(at: high))
+        path.addLines([
+            CGPoint(x: center.x - reach, y: center.y - tilt - low),
+            CGPoint(x: center.x - reach, y: center.y - tilt - high),
+            CGPoint(x: center.x + reach, y: center.y + tilt - high),
+            CGPoint(x: center.x + reach, y: center.y + tilt - low)
+        ])
+        path.closeSubpath()
+        return path
+    }
+
+    static func cursor(at height: CGFloat) -> Path { letter(height: 1.32 * half).cursor.applying(lay(at: height)) }
+    static func arrow(at height: CGFloat) -> Path { letter(height: 1.32 * half).arrow.applying(lay(at: height)) }
+
+    /// The K, centered on zero: a typing cursor and an arrow.
+    static func letter(height: CGFloat) -> (cursor: Path, arrow: Path) {
+        let weight = height * 0.225, reach = height * 0.47
+        let left = -(weight * 2.17 + reach) / 2
+        let tip = left + weight * 1.67
+        let rise = (height - weight) / 2
+
+        let cursor = Path(roundedRect: CGRect(x: left, y: -height / 2, width: weight, height: height),
+                          cornerRadius: weight / 2, style: .circular)
+        var line = Path()
+        line.move(to: CGPoint(x: tip + reach, y: -rise))
+        line.addLine(to: CGPoint(x: tip, y: 0))
+        line.addLine(to: CGPoint(x: tip + reach, y: rise))
+        let arrow = line.strokedPath(StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
+        return (cursor, arrow)
+    }
+}
+
+/// A path drawn on the 1024-point canvas, scaled to fit.
+private struct CanvasPath: Shape {
+    let source: Path
+
+    func path(in rect: CGRect) -> Path {
+        let scale = min(rect.width, rect.height) / KeyMarkGeometry.canvas
+        return source.applying(CGAffineTransform(translationX: rect.minX, y: rect.minY).scaledBy(x: scale, y: scale))
+    }
+}
+
+// MARK: - The key
+
+/// The key without its floor. `press` moves the cap down (0 up, 1 pressed) and
+/// `light` switches the violet edge and the K on (0 off, 1 lit); both animate.
+struct KeyMark: View, Animatable {
+    var size: CGFloat
+    var palette: KeyMarkPalette = .standard
+    var press: CGFloat = 0
+    var light: CGFloat = 1
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(press, light) }
+        set { (press, light) = (newValue.first, newValue.second) }
     }
 
     var body: some View {
-        VStack(spacing: gap) {
-            HStack(spacing: gap) {
-                plainKey(order: 0)
-                plainKey(order: 1)
-                aiKey
-            }
-            HStack(spacing: gap) {
-                plainKey(order: 2)
-                plainKey(order: 3)
-                plainKey(order: 4)
-            }
-            keycap(width: width, height: key * 0.62, face: palette.key, lipColor: palette.keyLip)
-                .modifier(GlyphKeyReveal(isShown: revealed > 5))
+        let up = KeyMarkGeometry.restingHeight, down = KeyMarkGeometry.pressedHeight
+        let height = max(8, up + (down - up) * press)
+        let side = CanvasPath(source: KeyMarkGeometry.side(from: 0, to: height))
+
+        ZStack {
+            CanvasPath(source: KeyMarkGeometry.side(from: -KeyMarkGeometry.shadowDrop, to: 0)).fill(palette.shadow)
+            side.fill(palette.edgeOff)
+            side.fill(palette.edge).opacity(light)
+            CanvasPath(source: KeyMarkGeometry.outline(at: height)).fill(palette.cap)
+            CanvasPath(source: KeyMarkGeometry.cursor(at: height)).fill(palette.cursor).opacity(0.45 + 0.55 * light)
+            CanvasPath(source: KeyMarkGeometry.arrow(at: height)).fill(palette.arrow).opacity(0.35 + 0.65 * light)
         }
-        .padding(.bottom, lip)
-        // Glow sits behind every key so it never tints the AI key's neighbours.
-        .background(alignment: .topTrailing) {
-            Circle()
-                .fill(palette.glow.opacity(aiLit ? 0.55 : 0))
-                .frame(width: key * 2, height: key * 2)
-                .blur(radius: key * 0.45)
-                .offset(x: key * 0.5, y: -key * 0.5)
-        }
-        .frame(width: width, height: Self.height(forWidth: width))
-    }
-
-    private func plainKey(order: Int) -> some View {
-        keycap(width: key, height: key, face: palette.key, lipColor: palette.keyLip)
-            .modifier(GlyphKeyReveal(isShown: revealed > order))
-    }
-
-    private var aiKey: some View {
-        keycap(width: key, height: key, face: palette.aiKey, lipColor: palette.aiKeyLip)
-            .overlay {
-                ZStack(alignment: .topTrailing) {
-                    SparkleShape()
-                        .fill(palette.sparkle)
-                        .frame(width: key * 0.5, height: key * 0.5)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    SparkleShape()
-                        .fill(palette.sparkle.opacity(0.85))
-                        .frame(width: key * 0.2, height: key * 0.2)
-                        .offset(x: -key * 0.14, y: key * 0.13)
-                }
-                .scaleEffect(aiLit ? 1 : 0.4)
-                .opacity(aiLit ? 1 : 0)
-            }
-            .modifier(GlyphKeyReveal(isShown: revealed > 6))
-    }
-
-    private func keycap(width: CGFloat, height: CGFloat, face: Color, lipColor: Color) -> some View {
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        return shape.fill(face)
-            .frame(width: width, height: height)
-            .background(shape.fill(lipColor).offset(y: lip))
-    }
-}
-
-/// Keys drop in from slightly above and settle — like being typed.
-private struct GlyphKeyReveal: ViewModifier {
-    let isShown: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .opacity(isShown ? 1 : 0)
-            .scaleEffect(isShown ? 1 : 0.6)
-            .offset(y: isShown ? 0 : -8)
+        .frame(width: size, height: size)
+        // The K must never be mirrored in right-to-left languages.
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
 // MARK: - App icon artwork
 
-/// The full icon: ink background with a violet glow behind the AI key and the
-/// keyboard glyph. `cornerRadius` is nil for the exported icon (iOS applies
-/// its own mask) and set for in-app tiles.
+/// The full icon: the key on its dark purple floor. `rounded` is off for the
+/// exported icon (iOS applies its own mask) and on for in-app tiles.
 struct AppIconArtwork: View {
     enum Style { case standard, dark, tinted }
 
     var size: CGFloat
     var style: Style = .standard
     var rounded: Bool = true
-    var revealed: Int = KeyboardGlyph.keyCount
-    var aiLit: Bool = true
 
-    var body: some View {
-        ZStack {
-            background
-            KeyboardGlyph(
-                width: size * 0.62,
-                palette: style == .tinted ? .tinted : .onDark,
-                revealed: revealed,
-                aiLit: aiLit
-            )
-            .offset(y: size * 0.01)
+    private var palette: KeyMarkPalette {
+        switch style {
+        case .standard: .standard
+        case .dark: .dark
+        case .tinted: .tinted
         }
-        .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: rounded ? size * 0.2237 : 0, style: .continuous))
     }
 
-    @ViewBuilder private var background: some View {
-        switch style {
-        case .standard:
-            ZStack {
-                LinearGradient(colors: [Color(hex: 0x231A4A), Color(hex: 0x0E0B1A)],
-                               startPoint: .top, endPoint: .bottom)
-                RadialGradient(colors: [Theme.accent.opacity(0.45), .clear],
-                               center: UnitPoint(x: 0.72, y: 0.3), startRadius: 0, endRadius: size * 0.55)
-            }
-        case .dark:
-            ZStack {
-                Color(hex: 0x07060D)
-                RadialGradient(colors: [Theme.accent.opacity(0.3), .clear],
-                               center: UnitPoint(x: 0.72, y: 0.3), startRadius: 0, endRadius: size * 0.5)
-            }
-        case .tinted:
-            Color.black
-        }
+    var body: some View {
+        KeyMark(size: size, palette: palette)
+            .background(palette.floor)
+            .clipShape(RoundedRectangle(cornerRadius: rounded ? size * 0.2237 : 0, style: .continuous))
     }
 }
 
 // MARK: - In-app marks
 
-/// Small brand mark for top bars and heroes — the app icon as a tile.
+/// Small brand mark for top bars and heroes: the app icon as a tile. At very
+/// small sizes the whole key gets too fine, so only its K is drawn.
 struct BrandMark: View {
     var size: CGFloat = 36
 
     var body: some View {
-        AppIconArtwork(size: size)
-            .shadow(color: Theme.ink.opacity(0.18), radius: size * 0.12, x: 0, y: size * 0.06)
+        Group {
+            if size < 32 {
+                LetterTile(size: size)
+            } else {
+                AppIconArtwork(size: size)
+            }
+        }
+        .shadow(color: Theme.ink.opacity(0.18), radius: size * 0.12, x: 0, y: size * 0.06)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct LetterTile: View {
+    let size: CGFloat
+    private let palette = KeyMarkPalette.standard
+
+    var body: some View {
+        let letter = KeyMarkGeometry.letter(height: size * 0.62)
+        let middle = CGAffineTransform(translationX: size / 2, y: size / 2)
+        ZStack {
+            letter.cursor.applying(middle).fill(palette.cursor)
+            letter.arrow.applying(middle).fill(palette.arrow)
+        }
+        .frame(width: size, height: size)
+        .background(palette.floor)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous))
+        // The K must never be mirrored in right-to-left languages.
+        .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+/// The K alone, in one line of color: its cursor and its arrow.
+struct KeyLetter: View {
+    let height: CGFloat
+    var cursor: Color = .white
+    var arrow: Color = Color(hex: 0xD3C8FF)
+
+    var body: some View {
+        let letter = KeyMarkGeometry.letter(height: height)
+        let width = height * (0.225 * 2.17 + 0.47)
+        let middle = CGAffineTransform(translationX: width / 2, y: height / 2)
+        ZStack {
+            letter.cursor.applying(middle).fill(cursor)
+            letter.arrow.applying(middle).fill(arrow)
+        }
+        .frame(width: width, height: height)
+        // The K must never be mirrored in right-to-left languages.
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The K with a spark on its arrow: the button that opens the AI tools.
+struct KeySparkIcon: View {
+    /// Height of the K; the spark stands out above it.
+    var height: CGFloat = 17
+    var color: Color = .white
+
+    var body: some View {
+        let spark = height * 0.65
+        KeyLetter(height: height, cursor: color)
+            .padding(.trailing, spark * 0.9)
+            .overlay(alignment: .topTrailing) {
+                SparkleShape().fill(color)
+                    .frame(width: spark, height: spark)
+                    .offset(x: spark * 0.24, y: -spark * 0.48)
+            }
+            // Centered by eye: the spark is lighter than the K.
+            .offset(x: -spark * 0.06, y: spark * 0.18)
+            .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
     }
 }
 
-/// Mark + "Key Brain" wordmark, for headers.
+/// Mark + "KIVO" wordmark, for headers.
 struct BrandLockup: View {
     var size: CGFloat = 30
     var color: Color = Theme.textPrimary
@@ -217,35 +296,13 @@ struct BrandLockup: View {
         HStack(spacing: 10) {
             BrandMark(size: size)
             // Brand name: never translated.
-            Text(verbatim: "Key Brain")
+            Text(verbatim: "KIVO")
                 .font(BrandFont.wordmark(size: size * 0.66))
                 .tracking(BrandFont.tracking(size: size * 0.66))
                 .foregroundStyle(color)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Key Brain"))
-    }
-}
-
-/// Splash lockup: the icon tile with keys typing in, then the wordmark.
-struct BrandLogo: View {
-    var size: CGFloat = 128
-    var revealed: Int = KeyboardGlyph.keyCount
-    var aiLit: Bool = true
-
-    var body: some View {
-        VStack(spacing: size * 0.2) {
-            AppIconArtwork(size: size, revealed: revealed, aiLit: aiLit)
-                .shadow(color: Theme.accent.opacity(aiLit ? 0.35 : 0.12), radius: size * 0.18, x: 0, y: size * 0.1)
-            // Brand name: never translated.
-            Text(verbatim: "Key Brain")
-                .font(BrandFont.wordmark(size: size * 0.3))
-                .tracking(BrandFont.tracking(size: size * 0.3))
-                .foregroundStyle(Theme.textPrimary)
-                .opacity(revealed >= KeyboardGlyph.keyCount ? 1 : 0)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "Key Brain"))
+        .accessibilityLabel(Text(verbatim: "KIVO"))
     }
 }
 
@@ -282,8 +339,16 @@ struct LogoKeycap: View {
 
 #Preview {
     VStack(spacing: 32) {
-        AppIconArtwork(size: 180)
-        BrandLogo()
+        HStack(spacing: 16) {
+            AppIconArtwork(size: 110)
+            AppIconArtwork(size: 110, style: .dark)
+            AppIconArtwork(size: 110, style: .tinted)
+        }
+        HStack(spacing: 24) {
+            KeyMark(size: 150, press: 1, light: 0)
+            KeyMark(size: 150)
+        }
+        .background(KeyMarkPalette.standard.floor)
         BrandLockup()
     }
     .padding()

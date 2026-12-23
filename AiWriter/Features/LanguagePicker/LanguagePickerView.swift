@@ -17,13 +17,13 @@ struct LanguagePickerView: View {
                     ScreenHeader(
                         pill: String(localized: "Language", comment: "Settings section title"),
                         title: String(localized: "Choose your language"),
-                        subtitle: String(localized: "Key Brain and its keyboard will use it. Your iPhone stays the same.")
+                        subtitle: String(localized: "KIVO and its keyboard will use it. Your iPhone stays the same.")
                     )
                     LanguagePickerListView(state: viewModel.viewState.languages, onSelect: viewModel.select)
                 }
                 .padding(20)
             }
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(GlassBackdrop())
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }

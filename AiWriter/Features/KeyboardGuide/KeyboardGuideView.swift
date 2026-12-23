@@ -2,12 +2,15 @@
 //  KeyboardGuideView.swift
 //  AiWriter — Features/KeyboardGuide
 //
+//  Two short guides: add the keyboard, then allow Full Access. The first one
+//  leads to the second; each can also be opened on its own from Settings.
+//
 
 import SwiftUI
 
 struct KeyboardGuideView: View {
 
-    @StateObject private var viewModel = KeyboardGuideViewModel()
+    @StateObject private var viewModel: KeyboardGuideViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -15,48 +18,52 @@ struct KeyboardGuideView: View {
     /// instead of dismissing a sheet.
     private let onFinish: (() -> Void)?
 
-    init(onFinish: (() -> Void)? = nil) {
+    /// `guide`: the one to open; nil opens the first one that isn't done.
+    init(guide: KeyboardGuide? = nil, onFinish: (() -> Void)? = nil) {
+        _viewModel = StateObject(wrappedValue: KeyboardGuideViewModel(guide: guide))
         self.onFinish = onFinish
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    ScreenHeader(
-                        pill: String(localized: "Setup guide"),
-                        title: String(localized: "Add the Key Brain keyboard"),
-                        subtitle: String(localized: "Use Key Brain's AI tools in every app — Messages, Mail, WhatsApp and more.")
-                    )
-
-                    KeyboardGuideStatusSectionView(state: viewModel.viewState.status)
-
-                    KeyboardGuideStepsView(steps: viewModel.viewState.content.steps)
-
-                    KeyboardGuideFullAccessView(uses: viewModel.viewState.content.fullAccessUses,
-                                                neverCollected: viewModel.viewState.content.neverCollected)
-
-                    OpenSettingsButton(action: viewModel.openSettings)
-
-                    KeyboardGuideTipsView(tips: viewModel.viewState.content.tips)
-
-                    if let onFinish {
-                        KeyboardGuideContinueButton(action: onFinish)
+                KeyboardGuidePageView(guide: viewModel.viewState.guide,
+                                      status: viewModel.viewState.status,
+                                      content: viewModel.viewState.content,
+                                      onConfirming: { viewModel.viewState.isConfirming = $0 })
+                    .padding(20)
+            }
+            // A new page starts at its top.
+            .id(viewModel.viewState.guide)
+            .background(GlassBackdrop())
+            .safeAreaInset(edge: .bottom) {
+                if viewModel.viewState.showsControls {
+                    KeyboardGuideControls(guide: viewModel.viewState.guide,
+                                          status: viewModel.viewState.status,
+                                          isFirstLaunch: onFinish != nil,
+                                          onOpenSettings: viewModel.openSettings,
+                                          onNext: viewModel.showFullAccess,
+                                          onFinish: finish)
+                }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .toolbar {
+                if viewModel.viewState.canGoBack {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button("Back", systemImage: "chevron.backward", action: viewModel.back)
                     }
                 }
-                .padding(20)
-            }
-            .background(Theme.canvas)
-            .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(onFinish == nil ? "Done" : "Skip") { finish() }
                 }
             }
+            .navigationBarTitleDisplayMode(.inline)
             .task { await viewModel.watch() }
             .onChange(of: scenePhase) { _, phase in
                 // Re-check after the user returns from the Settings app.
                 if phase == .active { Task { await viewModel.load() } }
             }
+            .sensoryFeedback(.success, trigger: viewModel.viewState.isGuideDone) { _, done in done }
         }
     }
 
@@ -65,6 +72,6 @@ struct KeyboardGuideView: View {
     }
 }
 
-#Preview {
-    KeyboardGuideView()
+#Preview("Add the keyboard") {
+    KeyboardGuideView(guide: .addKeyboard)
 }

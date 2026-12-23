@@ -27,7 +27,7 @@ struct PaymentRemindersView: View {
             )
             .padding(20)
         }
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(GlassBackdrop())
         .navigationTitle(String(localized: "Payment reminders", comment: "Screen title"))
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.load() }

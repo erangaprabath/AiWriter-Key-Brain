@@ -20,7 +20,7 @@ enum APIError: LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .notConfigured:
-            return String(localized: "This tool isn't on Key Brain AI yet. Add your own AI key in Settings to use it.")
+            return String(localized: "This tool isn't on KIVO AI yet. Add your own AI key in Settings to use it.")
         case .emptyInput:
             return String(localized: "Type or paste some text first.")
         case .transport(let error):
@@ -28,24 +28,24 @@ enum APIError: LocalizedError, Sendable {
             case .notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff:
                 return String(localized: "You're offline. Check your connection, then try again.")
             case .timedOut:
-                return String(localized: "Key Brain AI took too long to answer. Try again.")
+                return String(localized: "KIVO AI took too long to answer. Try again.")
             default:
-                return String(localized: "Couldn't reach Key Brain AI. Check your connection, then try again.")
+                return String(localized: "Couldn't reach KIVO AI. Check your connection, then try again.")
             }
         case .server(let status, _):
             if isRateLimited {
-                return String(localized: "Key Brain AI is busy right now. Wait a minute, then try again.")
+                return String(localized: "KIVO AI is busy right now. Wait a minute, then try again.")
             }
             switch status {
             case 413:
                 return String(localized: "That text is too long for one go. Try a shorter part.")
             case 401, 403:
-                return String(localized: "Key Brain AI couldn't confirm your access. Try again. If it keeps happening, contact support.")
+                return String(localized: "KIVO AI couldn't confirm your access. Try again. If it keeps happening, contact support.")
             default:
-                return String(localized: "Key Brain AI is having trouble right now. Try again in a moment.")
+                return String(localized: "KIVO AI is having trouble right now. Try again in a moment.")
             }
         case .invalidURL, .encodingFailed, .invalidResponse, .decodingFailed:
-            return String(localized: "Key Brain AI sent an answer we couldn't read. Try again. If it keeps happening, contact support.")
+            return String(localized: "KIVO AI sent an answer we couldn't read. Try again. If it keeps happening, contact support.")
         }
     }
 
@@ -63,16 +63,16 @@ enum APIError: LocalizedError, Sendable {
             case .timedOut:
                 return String(localized: "Took too long. Try again.")
             default:
-                return String(localized: "Couldn't reach Key Brain AI.")
+                return String(localized: "Couldn't reach KIVO AI.")
             }
         case .server(let status, _):
             if isRateLimited { return String(localized: "Busy right now. Try again soon.") }
             switch status {
             case 413: return String(localized: "Text too long. Try a shorter part.")
-            default: return String(localized: "Key Brain AI had a problem. Try again.")
+            default: return String(localized: "KIVO AI had a problem. Try again.")
             }
         case .invalidURL, .encodingFailed, .invalidResponse, .decodingFailed:
-            return String(localized: "Key Brain AI had a problem. Try again.")
+            return String(localized: "KIVO AI had a problem. Try again.")
         }
     }
 

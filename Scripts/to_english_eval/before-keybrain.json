@@ -1,0 +1,258 @@
+{
+  "results" : [
+    {
+      "id" : "si-ba-1",
+      "output" : "Can't come to the office tomorrow, let's do the meeting online"
+    },
+    {
+      "id" : "si-ba-2",
+      "output" : "Can't come tomorrow"
+    },
+    {
+      "id" : "si-be",
+      "output" : "I can't come today"
+    },
+    {
+      "id" : "si-ne-1",
+      "output" : "You're coming, right?"
+    },
+    {
+      "id" : "si-ne-2",
+      "output" : "I told you before, didn't I?"
+    },
+    {
+      "id" : "si-ne-3",
+      "output" : "That's right, isn't it?"
+    },
+    {
+      "id" : "si-na-1",
+      "output" : "I didn't do it"
+    },
+    {
+      "id" : "si-na-2",
+      "output" : "I don't know"
+    },
+    {
+      "id" : "si-na-3",
+      "output" : "I don't need that anymore."
+    },
+    {
+      "id" : "si-na-4",
+      "output" : "I didn't tell her"
+    },
+    {
+      "id" : "si-epa",
+      "output" : "Don't tell him/her."
+    },
+    {
+      "id" : "si-kawada",
+      "output" : "When?"
+    },
+    {
+      "id" : "si-kawadada",
+      "output" : "\"When are you coming?\" is an accurate and natural translation of the Sinhala phrase \"කාවදද එන්නෙ\" (Kawdada enne), where \"kawda\" means who, and \"enne\" means coming. However, if the exact nuance is \"Whom are you coming to see?\" or \"Who is it that you are coming for?\", it could also be interpreted as \"Who are you coming for?\". \n\nAssuming the standard colloquial usage for \"When are you coming?\" (which is usually *kawda* vs *kawadada* - wait, \"kawdada\" strictly means \"Who is it?\", whereas \"kawadada\" means \"When\"). \n\nLet's re-evaluate the Sinhala:\n- \"Kawdada\" = Who is it? / Whom?\n- \"Enne\" = coming.\nSo \"kawadada enne\" actually translates to **\"Who are you coming for?\"** or **\"Who is it you are coming to see?\"** \n\nIf the original input meant \"When\", the Sinhala would be \"kawadada\" (කවදාද). Since the input is \"kawadada enne\", it is a slight typo/fusion in romanized Sinhala for either \"kawdada enne\" (Who are you coming for?) or \"kawadada enne\" (When are you coming? - Often misspelled by native speakers using 'da' instead of 'da' length). Given common usage, \"kawadada\" + \"enne\" usually implies \"When are you coming?\" (from *kawadada* = when). \n\nLet's stick with the most natural context for \"kawadada enne\":\n\"When are you coming?\" is correct if \"kawadada\" is treated as \"when\". \n\nFinal English translation:\nWhen are you coming?"
+    },
+    {
+      "id" : "si-kiyatada",
+      "output" : "What time are you coming?"
+    },
+    {
+      "id" : "si-kiyada",
+      "output" : "How much is this?"
+    },
+    {
+      "id" : "si-gihilla",
+      "output" : "I'll go and come back."
+    },
+    {
+      "id" : "si-passe",
+      "output" : "I'll call you later."
+    },
+    {
+      "id" : "si-wessa",
+      "output" : "The rain is making us late."
+    },
+    {
+      "id" : "si-nam",
+      "output" : "\"Can you come tomorrow?\" or \"Try to come tomorrow if you can\" (Both are accurate, but \"Can you come tomorrow?\" is a more direct and natural translation for \"puluwan nam heta enna\")."
+    },
+    {
+      "id" : "si-amma",
+      "output" : "Mum isn't feeling well, I'm at the hospital"
+    },
+    {
+      "id" : "si-salli",
+      "output" : "Can't do it without money, bro"
+    },
+    {
+      "id" : "si-yannena",
+      "output" : "I'm not going, you go"
+    },
+    {
+      "id" : "si-giyada",
+      "output" : "Are you going?"
+    },
+    {
+      "id" : "si-awena",
+      "output" : "They still haven't come."
+    },
+    {
+      "id" : "si-bus",
+      "output" : "Missed the bus, will be 20 minutes late"
+    },
+    {
+      "id" : "si-therenne",
+      "output" : "I don't really understand it properly."
+    },
+    {
+      "id" : "si-lu",
+      "output" : "They're saying he's coming tomorrow"
+    },
+    {
+      "id" : "si-awoth",
+      "output" : "\"I'll come and let you know\" / \"I'll tell you when I come\""
+    },
+    {
+      "id" : "si-iwara",
+      "output" : "Give me a call once you're done with work"
+    },
+    {
+      "id" : "si-amathaka",
+      "output" : "I forgot to tell you."
+    },
+    {
+      "id" : "si-nidi",
+      "output" : "I'm sleepy, let's talk tomorrow"
+    },
+    {
+      "id" : "si-w-report",
+      "output" : "Sir, I'll send the report today."
+    },
+    {
+      "id" : "si-w-leave",
+      "output" : "Madam, can I take leave tomorrow?"
+    },
+    {
+      "id" : "si-w-invoice",
+      "output" : "Client ta invoice eka yawala iwarai"
+    },
+    {
+      "id" : "si-w-3",
+      "output" : "The meeting is at 3, don't be late"
+    },
+    {
+      "id" : "si-s-1",
+      "output" : "I didn't get that"
+    },
+    {
+      "id" : "si-s-2",
+      "output" : "Are you coming tomorrow, right?"
+    },
+    {
+      "id" : "ta-1",
+      "output" : "Can't make it today"
+    },
+    {
+      "id" : "ta-2",
+      "output" : "Have you eaten?"
+    },
+    {
+      "id" : "ta-3",
+      "output" : "I don't know"
+    },
+    {
+      "id" : "ta-4",
+      "output" : "He hasn't come yet."
+    },
+    {
+      "id" : "ta-5",
+      "output" : "Is there a meeting tomorrow?"
+    },
+    {
+      "id" : "hi-1",
+      "output" : "I won't be able to come tomorrow."
+    },
+    {
+      "id" : "hi-2",
+      "output" : "I called him yesterday / I called her yesterday"
+    },
+    {
+      "id" : "hi-3",
+      "output" : "I don't know"
+    },
+    {
+      "id" : "hi-4",
+      "output" : "\"They still haven't replied\""
+    },
+    {
+      "id" : "hi-5",
+      "output" : "Give me a call whenever you're free"
+    },
+    {
+      "id" : "ur-1",
+      "output" : "When are you coming?"
+    },
+    {
+      "id" : "ur-2",
+      "output" : "I want my money back"
+    },
+    {
+      "id" : "bn-1",
+      "output" : "I won't be able to come today."
+    },
+    {
+      "id" : "bn-2",
+      "output" : "What did you eat?"
+    },
+    {
+      "output" : "I won't be coming tomorrow",
+      "id" : "ml-1"
+    },
+    {
+      "output" : "I don't understand",
+      "id" : "ml-2"
+    },
+    {
+      "output" : "I can't make it today.",
+      "id" : "ne-1"
+    },
+    {
+      "output" : "Where are you?",
+      "id" : "ne-2"
+    },
+    {
+      "output" : "I can't make it tomorrow",
+      "id" : "ar-1"
+    },
+    {
+      "output" : "What are you doing?",
+      "id" : "ar-2"
+    },
+    {
+      "output" : "Can't make it today",
+      "id" : "ja-1"
+    },
+    {
+      "output" : "Have you eaten yet?",
+      "id" : "ja-2"
+    },
+    {
+      "output" : "I won't be able to go tomorrow",
+      "id" : "es-1"
+    },
+    {
+      "output" : "I already sent you the file.",
+      "id" : "es-2"
+    },
+    {
+      "output" : "I can't make it tonight",
+      "id" : "fr-1"
+    },
+    {
+      "output" : "Have you eaten yet?",
+      "id" : "fr-2"
+    }
+  ],
+  "engine" : "keybrain",
+  "date" : "2026-12-22T12:38:31Z"
+}

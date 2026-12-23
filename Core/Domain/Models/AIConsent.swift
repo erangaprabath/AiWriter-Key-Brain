@@ -21,7 +21,7 @@ enum AIConsentError: LocalizedError {
     case required
 
     var errorDescription: String? {
-        String(localized: "Open Key Brain and allow AI processing (Google Gemini, OpenAI ChatGPT) to use this tool.",
+        String(localized: "Open KIVO and allow AI processing (Google Gemini, OpenAI ChatGPT) to use this tool.",
                comment: "Error when an AI tool is used before the user agreed to send text to Google and OpenAI")
     }
 }

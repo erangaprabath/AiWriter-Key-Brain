@@ -52,21 +52,21 @@ struct SettingsInfo: Equatable {
 
 /// The user's own AI keys, as shown on the Settings row.
 struct SettingsOwnKey: Equatable {
-    /// The provider AI tools run on, or nil for Key Brain AI.
+    /// The provider AI tools run on, or nil for KIVO AI.
     let inUse: AIProvider?
     /// At least one key is saved (it may not be the one in use).
     let hasSavedKey: Bool
 
     var statusText: String {
         if let inUse { return inUse.shortName }
-        return hasSavedKey ? "Key Brain AI" : String(localized: "Not set", comment: "Settings value: nothing chosen yet")
+        return hasSavedKey ? "KIVO AI" : String(localized: "Not set", comment: "Settings value: nothing chosen yet")
     }
 
     var isActive: Bool { inUse != nil }
 }
 
-/// The language Key Brain is shown in: the iPhone's, or one picked for
-/// Key Brain only (see AppLanguage).
+/// The language KIVO is shown in: the iPhone's, or one picked for
+/// KIVO only (see AppLanguage).
 struct SettingsLanguage: Equatable {
     /// The language's own name, e.g. "සිංහල", "Español", "English".
     let currentName: String

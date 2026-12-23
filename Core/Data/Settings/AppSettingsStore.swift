@@ -80,7 +80,7 @@ final class AppSettingsStore: @unchecked Sendable {
         set { defaults.set(newValue.rawValue, forKey: Key.selectedMode) }
     }
 
-    /// The interface language picked for Key Brain only (e.g. "si"), or nil
+    /// The interface language picked for KIVO only (e.g. "si"), or nil
     /// to follow the iPhone. Written by the app, read by the keyboard.
     var appLanguage: String? {
         get { defaults.string(forKey: Key.appLanguage) }
@@ -288,7 +288,7 @@ final class AppSettingsStore: @unchecked Sendable {
     }
 
     /// Whether the user has the Own Key plan ($0.99): AI tools work only on
-    /// their own Gemini or ChatGPT key; Key Brain AI isn't included. Written
+    /// their own Gemini or ChatGPT key; KIVO AI isn't included. Written
     /// by the app (from RevenueCat), read by the keyboard. False for Pro users.
     var hasOwnKeyPlan: Bool {
         get { defaults.bool(forKey: Key.hasOwnKeyPlan) }
@@ -363,7 +363,7 @@ final class AppSettingsStore: @unchecked Sendable {
     // The keys themselves are in the Keychain (see OwnKeyStore), never here.
     // These settings are shared with the keyboard.
 
-    /// What AI tools run on: Key Brain's AI service (the default) or one of
+    /// What AI tools run on: KIVO's AI service (the default) or one of
     /// the user's own keys. Check that the key is still saved before using it
     /// (see OwnKeyRouting).
     var aiEngine: AIEngine {

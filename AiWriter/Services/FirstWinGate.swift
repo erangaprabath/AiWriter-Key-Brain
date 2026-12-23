@@ -3,7 +3,7 @@
 //  AiWriter — Services
 //
 //  New users get three free rewrites in the app before the paywall, so they see
-//  Key Brain work before paying (complaints.md #1: "I never even used it").
+//  KIVO work before paying (complaints.md #1: "I never even used it").
 //  Only a run that succeeds and actually changes the text uses a free
 //  rewrite; a failed or unchanged one doesn't. From then on, people without a
 //  plan see the paywall instead.

@@ -13,7 +13,7 @@ struct AiWriterApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        // First, so every string below is in the language picked for Key Brain.
+        // First, so every string below is in the language picked for KIVO.
         AppLanguage.startInApp()
         #if DEBUG
         // Design checks: KB_APP_LANGUAGE=ja switches the running app, as the picker does.
@@ -21,6 +21,7 @@ struct AiWriterApp: App {
             AppLanguage.choose(code == "system" ? nil : code)
         }
         #endif
+        TestBuild.replayFirstLaunchOnce()
         SubscriptionManager.shared.configure()
         // Crash, hang and memory reports from iOS, for "Contact support".
         MetricsReporter.start()
@@ -42,6 +43,14 @@ struct AiWriterApp: App {
                             }
                         }
                     }
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "keysetup" {
+                OwnKeySetupView(onFinish: {})
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "newproject" {
+                NewProjectGuideView()
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "keyboardguide" {
+                KeyboardGuideView(onFinish: {})
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "paywall" {
+                PaywallView(isIntro: true, onUnlocked: {})
             } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "usage" {
                 let summary = OwnKeyUsageStore.summary(for: .gemini)
                 let week = OwnKeyUsageStore.daily(for: .gemini).map { OwnKeyUsageDay(date: $0.date, usage: $0.usage) }
@@ -53,6 +62,12 @@ struct AiWriterApp: App {
                 VStack(spacing: 40) {
                     MadeInSriLankaFooter()
                 }
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "welcome" {
+                WelcomeView(onContinue: {}, onSkip: {})
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "keyboard" {
+                KeyboardSettingsView()
+            } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "quicktools" {
+                KeyboardToolsView()
             } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "tools" {
                 EditingView()
             } else if ProcessInfo.processInfo.environment["KB_SCREEN"] == "settings" {

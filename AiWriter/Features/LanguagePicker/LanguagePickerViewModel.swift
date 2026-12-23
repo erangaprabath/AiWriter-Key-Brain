@@ -2,7 +2,7 @@
 //  LanguagePickerViewModel.swift
 //  AiWriter — Features/LanguagePicker
 //
-//  Lets people use Key Brain in a different language from their iPhone, or
+//  Lets people use KIVO in a different language from their iPhone, or
 //  keep it the same. Opened from onboarding and from Settings.
 //
 
@@ -23,7 +23,7 @@ struct LanguageOption: Identifiable, Equatable {
 
     var id: String { code ?? "system" }
 
-    /// "Same as iPhone", then every language Key Brain is translated into.
+    /// "Same as iPhone", then every language KIVO is translated into.
     static func all() -> [LanguageOption] {
         let choice = AppLanguage.choice
         let sameAsIPhone = LanguageOption(
@@ -70,7 +70,7 @@ final class LanguagePickerViewModel: ObservableObject {
         viewState.languages = .data(LanguageOption.all())
     }
 
-    /// Switches Key Brain (and its keyboard) to this language at once.
+    /// Switches KIVO (and its keyboard) to this language at once.
     func select(_ option: LanguageOption) {
         center.choose(option.code)
         load()

@@ -2,7 +2,7 @@
 //  KeyboardProbeView.swift
 //  AiWriter — App (debug builds only)
 //
-//  Design check: Key Brain's keyboard (Auto theme) right above Apple's own
+//  Design check: KIVO's keyboard (Auto theme) right above Apple's own
 //  keyboard, so their colors can be compared side by side in the simulator.
 //  Launch with KB_KEYBOARD_PROBE=dark (or light).
 //
@@ -14,7 +14,7 @@ import UIKit
 struct KeyboardProbeView: View {
     let dark: Bool
     @StateObject private var model = KeyboardAppearanceViewModel()
-    /// KB_PROBE_REAL=1: the field opens the installed Key Brain keyboard (when
+    /// KB_PROBE_REAL=1: the field opens the installed KIVO keyboard (when
     /// it was the last one used) instead of Apple's, and no preview is drawn.
     private let real = ProcessInfo.processInfo.environment["KB_PROBE_REAL"] != nil
 
@@ -89,10 +89,50 @@ struct KeyboardProbeView: View {
             if let category = env["KB_KEYBOARD_CATEGORY"].flatMap(KeyboardCategory.init(rawValue:)) {
                 model.previewKeyboard.select(category)
             }
+            // KB_PROBE_ENGINES=keybrain (gemini, openai) shows the AI choice in the
+            // panel with that AI chosen, KB_PROBE_ENGINES_OPEN=1 its open list. No keys needed.
+            if let raw = env["KB_PROBE_ENGINES"] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    model.previewKeyboard.openPanel()
+                    let engines: [(AIEngine, String, String)] = [(.keyBrain, "KIVO AI", "Included with KIVO"),
+                                                                 (.own(.gemini), "Gemini", "sample-model"),
+                                                                 (.own(.openAI), "ChatGPT", "sample-model")]
+                    model.previewKeyboard.viewState.engines = .data(KeyboardEngines(options: engines.map {
+                        KeyboardEngineOption(engine: $0.0, title: $0.1, detail: $0.2, isSelected: $0.0.storedValue == raw)
+                    }))
+                    model.previewKeyboard.viewState.isEnginePickerOpen = env["KB_PROBE_ENGINES_OPEN"] != nil
+                }
+            }
+            // KB_PROBE_STATUS=loading,done,failure,reply,simplify holds that state open
+            // (with KB_PROBE_PANEL=1, in the AI panel).
+            if let status = env["KB_PROBE_STATUS"] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                    if env["KB_PROBE_PANEL"] != nil { model.previewKeyboard.openPanel() }
+                    showSample(status)
+                }
+            }
             // KB_KEYBOARD_RUN=improve runs a tool (offline demo AI) to show "applied".
             if let raw = env["KB_KEYBOARD_RUN"], let mode = RefineMode(rawValue: raw) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1) { model.previewKeyboard.apply(mode) }
             }
+        }
+    }
+
+    private func showSample(_ status: String) {
+        let keyboard = model.previewKeyboard
+        let message = "Can you send me the report before lunch?"
+        switch status {
+        case "loading": keyboard.viewState.action = .loading(.improve)
+        case "done": keyboard.viewState.action = .data(.applied(KeyboardApplied(title: "Improve", original: "a", output: "b")))
+        case "failure": keyboard.viewState.action = .failure(APIError.transport(URLError(.notConnectedToInternet)))
+        case "reply":
+            keyboard.select(.reply)
+            keyboard.viewState.replies = .loading(message: message)
+        case "simplify":
+            keyboard.openPanel()
+            keyboard.select(.reply)
+            keyboard.viewState.simplified = .loading(message: message)
+        default: break
         }
     }
 }

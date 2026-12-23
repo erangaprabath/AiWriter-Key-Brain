@@ -3,57 +3,131 @@
 //  AiWriter — Features/Onboarding
 //
 //  A short, personal setup on first launch (replayable from Settings):
-//  app language → name → what they want help with → how they type → a
-//  hands-on try → what they write → their tone → quick tools → keyboard look
-//  → a summary. Steps that don't fit their answers are left out (no "How do
-//  you type?" for someone who only wants grammar fixed). Each answer shapes the next steps
+//  app language → what gets in their way → where it happens → the turning
+//  point → the same message two ways → how they type → a hands-on try →
+//  their tone → the keyboard's quick tools → name → a summary. "How do you type?" is left out for someone
+//  who doesn't write in their own language. Each answer shapes the next steps
 //  and is saved (UserProfile) so the app and the keyboard can tailor
-//  themselves.
+//  themselves. The keyboard's look, the translation language and AI keys live
+//  in Settings.
 //
 
 import Foundation
 import Combine
+import UIKit
 
 // MARK: - Steps
 
 enum OnboardingStep: Int, CaseIterable, Identifiable {
-    case language, name, help, typing, tryIt, translateTo, goals, tone, quickTools, aiKey, customize, ready
+    case language, problems, places, turningPoint, twoWays, typing, tryIt, tone, quickTools, name, ready
 
     var id: Int { rawValue }
 
     /// The steps for these answers. With nothing picked yet, all of them.
     static func steps(for profile: UserProfile) -> [OnboardingStep] {
         let help = profile.helpGoals
-        guard !help.isEmpty else { return allCases }
-        return allCases.filter { step in
-            switch step {
-            // Only people who type in their own language pick how.
-            case .typing: return help.contains(.toEnglish)
-            // Translating messages they get, or typing in their language.
-            case .translateTo: return help.contains(.readMessages) || help.contains(.toEnglish)
-            default: return true
-            }
-        }
+        // Only people who type in their own language pick how.
+        guard !help.isEmpty, !help.contains(.toEnglish) else { return allCases }
+        return allCases.filter { $0 != .typing }
     }
 }
 
 // MARK: - Models
 
-/// The "free Gemini key" step: why bring your own key (the lowest-price
-/// plan) and how to get a free one in Google AI Studio.
-struct OnboardingAIKey: Equatable {
-    /// A key that's saved and in use (nil = none yet).
-    var connected: AIProvider?
-    /// The Own Key plan's price, e.g. "$0.99 per month" (nil: not loaded,
-    /// not on sale, or a tester build).
-    var planPrice: String?
-    /// Prices and plans are shown (never in tester builds).
-    let showsPlans: Bool
+/// The turning point: a finding that shows their problem is a common one, and
+/// what KIVO does about each problem they picked.
+struct OnboardingTurningPoint: Equatable {
+    let fact: WritingFact
+    let answers: [WritingProblem]
 
-    var steps: [OwnKeyStep] { OwnKeyStep.freeGeminiGuide }
+    /// The first problem they picked leads; grammar when they picked none.
+    init(profile: UserProfile) {
+        let picked = profile.problems ?? []
+        fact = WritingFact(problem: picked.first ?? .grammarWorry)
+        answers = picked.isEmpty ? [.grammarWorry, .soundsRude, .ownLanguage] : picked
+    }
 }
 
-/// One "try it" tab: what they picked becomes a real Key Brain run on a
+/// A published finding about a writing problem. Keep the wording as close to
+/// the finding as this: it's a claim, and it has to stay true.
+struct WritingFact: Equatable {
+    let figure: String
+    let text: String
+    let source: String
+
+    init(problem: WritingProblem) {
+        // Grammarly's 2019 survey of 3,400+ people about work email.
+        let emailSurvey = String(localized: "2019 survey of over 3,400 people about work email",
+                                 comment: "Onboarding: source of a finding")
+        switch problem {
+        case .grammarWorry:
+            figure = String(localized: "Nearly 3 in 4", comment: "Onboarding: big figure above a finding")
+            text = String(localized: "people worry about spelling and grammar mistakes in their work email.",
+                          comment: "Onboarding: finding, read after 'Nearly 3 in 4'")
+            source = emailSurvey
+        case .rereading:
+            figure = String(localized: "Over half", comment: "Onboarding: big figure above a finding")
+            text = String(localized: "of people read a work email 2 to 4 times before they send it.",
+                          comment: "Onboarding: finding, read after 'Over half'")
+            source = emailSurvey
+        case .soundsRude:
+            figure = String(localized: "Over half", comment: "Onboarding: big figure above a finding")
+            text = String(localized: "of people worry about the tone of their work email.",
+                          comment: "Onboarding: finding, read after 'Over half'")
+            source = emailSurvey
+        case .ownLanguage:
+            // FRND's survey of 12,666 of its users.
+            figure = "78%"
+            text = String(localized: "of people say they express themselves better in their mother tongue.",
+                          comment: "Onboarding: finding, read after '78%'")
+            source = String(localized: "App survey of 12,666 people in India", comment: "Onboarding: source of a finding")
+        case .otherApps:
+            // OpenAI / NBER, "How People Use ChatGPT", 2025.
+            figure = String(localized: "2 in 3", comment: "Onboarding: big figure above a finding")
+            text = String(localized: "writing requests to ChatGPT are about text people already wrote.",
+                          comment: "Onboarding: finding, read after '2 in 3'")
+            source = String(localized: "2025 study of how people use ChatGPT", comment: "Onboarding: source of a finding")
+        }
+    }
+}
+
+/// "Same message, two ways": a quick message from where they write most, and
+/// KIVO's version. Sample text, so it isn't translated.
+struct OnboardingTwoWays: Equatable {
+    let typed: String
+    let better: String
+    /// The tool the demo taps: a tone for people who worry they sound rude.
+    let tool: RefineMode
+
+    init(profile: UserProfile) {
+        tool = profile.problems?.first == .soundsRude ? .friendly : .improve
+        switch profile.goals.first ?? .work {
+        case .work:
+            typed = "why the report is not done yet, i need it today"
+            better = "Hi! How is the report coming along? I need it today, so please let me know if I can help."
+        case .email:
+            typed = "i am waiting your reply since monday, send it fast"
+            better = "I'm following up on my email from Monday. Could you please reply when you get a chance?"
+        case .friends:
+            typed = "u never call me now, whats ur problem"
+            better = "Hey, I miss our calls! Is everything okay with you?"
+        case .social:
+            typed = "finaly we open our new shop today, come and see"
+            better = "Our new shop is finally open today! Come and see us."
+        case .study:
+            typed = "sir i cant submit today, give me more time"
+            better = "Dear Sir, I'm unable to submit my assignment today. Could I please have a little more time?"
+        case .customers:
+            typed = "your order is late because courier problem, wait 2 days"
+            better = "Sorry, your order is delayed because of a courier problem. It should reach you in 2 days."
+        case .jobs:
+            typed = "i want this job, i have 3 year experience in sales"
+            better = "I'd like to apply for this role. I have three years of experience in sales."
+        }
+    }
+}
+
+/// One "try it" tab: what they picked becomes a real KIVO run on a
 /// ready-made example, which they can change before tapping the key.
 struct OnboardingTry: Identifiable, Equatable {
     enum Kind: Equatable {
@@ -65,7 +139,7 @@ struct OnboardingTry: Identifiable, Equatable {
     let kind: Kind
     /// The example the box starts with.
     let sample: String
-    /// Key Brain's answer for the example, shown when they don't allow AI yet.
+    /// KIVO's answer for the example, shown when they don't allow AI yet.
     let exampleOutput: String?
     let exampleReplies: [String]
     var input: String
@@ -80,7 +154,7 @@ struct OnboardingTry: Identifiable, Equatable {
         }
     }
 
-    /// Key Brain's icon for the key (nil: Reply, which uses a symbol).
+    /// KIVO's icon for the key (nil: Reply, which uses a symbol).
     var toolMode: RefineMode? {
         if case .tool(let mode, _, _) = kind { return mode }
         return nil
@@ -97,9 +171,11 @@ struct OnboardingTry: Identifiable, Equatable {
         input.trimmingCharacters(in: .whitespacesAndNewlines) == sample
     }
 
-    // Sample text (not translated): what people type, and Key Brain's answer.
+    // Sample text (not translated): what people type, and KIVO's answer.
     static let grammarSample = (typed: "i has went to the meeting yesterday but nobody were their",
                                 fixed: "I went to the meeting yesterday, but nobody was there.")
+    static let toneSample = (typed: "send me the file today",
+                             friendly: "Hi! Could you please send me the file today? Thank you!")
     static let receivedSample = (message: "Per our discussion, kindly revert at the earliest with the requisite documents so we can expedite the process.",
                                  simple: "Please send the documents soon so we can move faster.")
     /// The message the Translate tab starts with, and its translation into
@@ -144,6 +220,10 @@ struct OnboardingTry: Identifiable, Equatable {
             kind = .tool(.improve, target: nil, source: nil)
             sample = english.typed
             exampleOutput = english.english
+        case .tone:
+            kind = .tool(.friendly, target: nil, source: nil)
+            sample = Self.toneSample.typed
+            exampleOutput = Self.toneSample.friendly
         case .toEnglish:
             let typing = profile.typing.flatMap { $0 == .english ? nil : $0 } ?? .sinhala
             kind = .tool(.transliterate, target: nil, source: typing.mixName)
@@ -178,7 +258,7 @@ struct OnboardingDemo: Equatable {
     var tries: [OnboardingTry]
     var selected: HelpGoal
 
-    /// With nothing picked, the To English demo (Key Brain's signature).
+    /// With nothing picked, the To English demo (KIVO's signature).
     init(profile: UserProfile) {
         let goals = HelpGoal.allCases.filter(profile.helpGoals.contains)
         tries = (goals.isEmpty ? [.toEnglish] : goals).map { OnboardingTry(goal: $0, profile: profile) }
@@ -208,8 +288,73 @@ enum OnboardingTryError: LocalizedError {
     case limit
 
     var errorDescription: String? {
-        String(localized: "You've tried Key Brain here. Add the keyboard to use it everywhere.",
+        String(localized: "You've tried KIVO here. Add the keyboard to use it everywhere.",
                comment: "Onboarding demo: shown after the free tries in onboarding are used")
+    }
+}
+
+/// Plays "Same message, two ways" on the real keyboard UI: types the message,
+/// taps the tool, and the keyboard swaps in the better one. Everything is
+/// written out here, so nothing is sent anywhere.
+@MainActor
+final class OnboardingKeyboardDemo {
+    let editor = PreviewTextEditor(text: "")
+    private(set) lazy var keyboard = KeyboardViewModel(editor: editor, service: ScriptedService(script: script),
+                                                       enforcesSubscription: false, switchesEngines: false,
+                                                       replyService: DummyReplyService())
+    private let script = Script()
+    private var task: Task<Void, Never>?
+
+    deinit { task?.cancel() }
+
+    func play(_ example: OnboardingTwoWays, reduceMotion: Bool) {
+        stop()
+        script.output = example.better
+        keyboard.reloadSettings()
+        keyboard.viewState.style = .typingAndAI
+        keyboard.clearStatus()
+        setText(reduceMotion ? example.typed : "")
+        task = Task { [weak self] in
+            if !reduceMotion {
+                try? await Task.sleep(for: .milliseconds(600))
+                for count in example.typed.indices.map({ example.typed[...$0] }) {
+                    guard !Task.isCancelled else { return }
+                    self?.setText(String(count))
+                    try? await Task.sleep(for: .milliseconds(45))
+                }
+            }
+            try? await Task.sleep(for: .milliseconds(900))
+            guard !Task.isCancelled else { return }
+            self?.keyboard.apply(example.tool)
+        }
+    }
+
+    func stop() {
+        task?.cancel()
+        keyboard.cancel()
+    }
+
+    private func setText(_ text: String) {
+        editor.text = text
+        keyboard.refreshContext()
+    }
+
+    /// The written-out answer the keyboard's tool gives back.
+    private final class Script: @unchecked Sendable {
+        private let lock = NSLock()
+        private var value = ""
+        var output: String {
+            get { lock.withLock { value } }
+            set { lock.withLock { value = newValue } }
+        }
+    }
+
+    private struct ScriptedService: AIRefineService {
+        let script: Script
+        func refine(_ text: String, mode: RefineMode, targetLanguage: String?, source: String?) async throws -> String {
+            try await Task.sleep(for: .milliseconds(1100))
+            return script.output
+        }
     }
 }
 
@@ -236,19 +381,13 @@ enum OnboardingProfileState {
     case failure(Error)
 }
 
-enum OnboardingAIKeyState {
-    case loading
-    case data(OnboardingAIKey)
-    case failure(Error)
-}
-
 enum OnboardingDemoState {
     case loading
     case data(OnboardingDemo)
     case failure(Error)
 }
 
-/// The tab's run: Key Brain working, its answer, or what went wrong.
+/// The tab's run: KIVO working, its answer, or what went wrong.
 enum OnboardingTryRunState {
     case loading
     case data(OnboardingTryResult)
@@ -265,28 +404,15 @@ struct OnboardingViewState {
     var tryRun: OnboardingTryRunState = .data(.idle)
     /// The key was tapped before AI processing was allowed: ask on the spot.
     var asksAIConsent = false
-    /// The last quick-tool tap was refused (already three, or the last one).
-    var quickToolLimitReached = false
-    var aiKey: OnboardingAIKeyState = .loading
-    /// The AI keys screen is open over onboarding, on this provider's tab.
-    var keySetupProvider: AIProvider? = nil
-    /// The provider's key page (Google AI Studio), open inside the app.
-    var keyPageProvider: AIProvider? = nil
-    /// The AI keys screen opens on its "Paste your key" card (back from the key page).
-    var keySetupOffersPaste = false
-
+    /// The last quick tool tap was refused: already three, or the only one left.
+    var quickToolsLimitReached = false
+    /// Tools, writing or tones, as in the Tools tab.
+    var quickToolGroup: KeyboardToolGroup = .tools
     /// The steps for their answers so far (see OnboardingStep.steps(for:)).
     var steps: [OnboardingStep] = OnboardingStep.allCases
 
     var isFirst: Bool { step == steps.first }
     var isLast: Bool { step == steps.last }
-    /// The free key step with no key yet: the main button gets the key, and
-    /// a quiet "Later" beside it moves on. A plain "Continue" here read as
-    /// "set it up" and skipped the step.
-    var asksForKey: Bool {
-        guard step == .aiKey, case .data(let aiKey) = aiKey else { return false }
-        return aiKey.connected == nil
-    }
     /// Where the current step sits in `steps`, for the progress bar.
     var stepIndex: Int { steps.firstIndex(of: step) ?? 0 }
 }
@@ -297,6 +423,9 @@ struct OnboardingViewState {
 final class OnboardingViewModel: ObservableObject {
 
     @Published var viewState = OnboardingViewState()
+
+    /// The keyboard on "Same message, two ways".
+    let keyboardDemo = OnboardingKeyboardDemo()
 
     private let onComplete: () -> Void
     private let settings = AppSettingsStore.shared
@@ -326,7 +455,7 @@ final class OnboardingViewModel: ObservableObject {
         viewState.steps = OnboardingStep.steps(for: profile)
         viewState.demo = .data(OnboardingDemo(profile: profile))
         #if DEBUG
-        // Screenshots and design checks: KB_ONBOARDING_STEP=3 opens "Try it".
+        // Screenshots and design checks: KB_ONBOARDING_STEP=6 opens "Try it".
         if let raw = ProcessInfo.processInfo.environment["KB_ONBOARDING_STEP"].flatMap(Int.init),
            let step = OnboardingStep(rawValue: raw) {
             goTo(step)
@@ -353,54 +482,25 @@ final class OnboardingViewModel: ObservableObject {
 
     func goTo(_ step: OnboardingStep) {
         guard step != viewState.step else { return }
+        if viewState.step == .problems { updateSteps() }
         viewState.step = step
-        if step == .aiKey { Task { await loadAIKey() } }
+        viewState.quickToolsLimitReached = false
+        if step == .twoWays { playKeyboardDemo() } else { keyboardDemo.stop() }
     }
 
-    // MARK: - Free Gemini key
-
-    /// Whether a key is already in use, and the Own Key plan's price.
-    func loadAIKey() async {
-        let showsPlans = !TestBuild.isActive
-        var aiKey = OnboardingAIKey(connected: OwnKeyRouting.activeProvider(), planPrice: nil, showsPlans: showsPlans)
-        #if DEBUG
-        // Design checks: KB_ONBOARDING_NO_KEY=1 shows the free key guide even
-        // with a key saved on this device.
-        if ProcessInfo.processInfo.environment["KB_ONBOARDING_NO_KEY"] != nil { aiKey.connected = nil }
-        #endif
-        if case .data(let current) = viewState.aiKey { aiKey.planPrice = current.planPrice }
-        viewState.aiKey = .data(aiKey)
-        guard showsPlans, aiKey.planPrice == nil,
-              let plan = try? await StoreOwnKeyPlanProvider().plan() else { return }
-        aiKey.planPrice = String(localized: "\(plan.price) \(plan.period)",
-                                 comment: "Own Key plan price and period, e.g. $0.99 per month")
-        viewState.aiKey = .data(aiKey)
+    /// Adding or dropping a page reloads the pages, which would scroll the
+    /// question back to the top at every tap; so it waits until they've moved on.
+    private func updateSteps() {
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(500))
+            guard let self else { return }
+            let steps = OnboardingStep.steps(for: profile)
+            if steps != viewState.steps, steps.contains(viewState.step) { viewState.steps = steps }
+        }
     }
 
-    /// "Paste my key" (Gemini) or "Have a ChatGPT key instead?" (OpenAI).
-    func openKeySetup(_ provider: AIProvider) {
-        viewState.keySetupOffersPaste = false
-        viewState.keySetupProvider = provider
-    }
-
-    /// "Open Google AI Studio": the key page inside the app, as in Settings.
-    func openKeyPage(_ provider: AIProvider) {
-        viewState.keyPageProvider = provider
-    }
-
-    /// Back from the key page: the AI keys screen with its "Paste your key"
-    /// card, as in Settings.
-    func keyPageClosed() {
-        guard let provider = viewState.keyPageProvider else { return }
-        viewState.keyPageProvider = nil
-        viewState.keySetupOffersPaste = true
-        viewState.keySetupProvider = provider
-    }
-
-    /// The AI keys screen closed: show whether a key is now connected.
-    func keySetupClosed() {
-        viewState.keySetupProvider = nil
-        Task { await loadAIKey() }
+    func playKeyboardDemo() {
+        keyboardDemo.play(OnboardingTwoWays(profile: profile), reduceMotion: UIAccessibility.isReduceMotionEnabled)
     }
 
     func advance() {
@@ -424,9 +524,7 @@ final class OnboardingViewModel: ObservableObject {
 
     private func finish() {
         demoTask?.cancel()
-        var profile = self.profile
-        // Keep the language the Translate step showed, even if it wasn't tapped.
-        if profile.translateTo == nil { profile.translateTo = profile.translateLanguage.code }
+        keyboardDemo.stop()
         settings.userProfile = profile
         onComplete()
     }
@@ -446,20 +544,13 @@ final class OnboardingViewModel: ObservableObject {
         update { $0.name = String(name.prefix(30)) }
     }
 
-    /// Picks or unpicks something they want help with. Steps that no longer
-    /// apply drop out, and the demo and quick tools follow the answer.
-    func toggleHelp(_ goal: HelpGoal) {
+    /// Picks or unpicks a problem. Steps that no longer apply drop out, and
+    /// the demo and quick tools follow the answer (tools they chose themselves
+    /// in Settings stay).
+    func toggleProblem(_ problem: WritingProblem) {
         update { profile in
-            var help = profile.helpGoals
-            if let index = help.firstIndex(of: goal) {
-                help.remove(at: index)
-            } else {
-                help.append(goal)
-            }
-            profile.helpWith = help
-            // The quick strip follows the new answer (they can still change it
-            // on the Quick tools step), also when onboarding is replayed.
-            profile.resetQuickTools()
+            profile.toggleProblem(problem)
+            let help = profile.helpGoals
             if !help.isEmpty && !help.contains(.toEnglish) {
                 // Not typing in another language: they write in English.
                 profile.typing = .english
@@ -468,7 +559,7 @@ final class OnboardingViewModel: ObservableObject {
                 profile.typing = TypingLanguage.allCases.first { $0 != .english && $0.languageCode == AppLanguage.code }
             }
         }
-        viewState.steps = OnboardingStep.steps(for: profile)
+        // viewState.steps follows when they leave this step (see goTo).
         rebuildDemo()
     }
 
@@ -487,20 +578,19 @@ final class OnboardingViewModel: ObservableObject {
         }
     }
 
-    /// The language copied messages are translated into.
-    func chooseTranslate(_ language: Language) {
-        update { $0.translateTo = language.code }
-    }
-
     func chooseTone(_ tone: RefineMode) {
         update { $0.tone = tone }
     }
 
     /// Adds or removes a tool on the keyboard's quick strip (up to three).
+    func chooseQuickToolGroup(_ group: KeyboardToolGroup) {
+        viewState.quickToolGroup = group
+    }
+
     func toggleQuickTool(_ tool: QuickTool) {
         var changed = false
         update { changed = $0.toggleQuickTool(tool) }
-        viewState.quickToolLimitReached = !changed
+        viewState.quickToolsLimitReached = !changed
     }
 
     private func update(_ change: (inout UserProfile) -> Void) {
@@ -510,7 +600,7 @@ final class OnboardingViewModel: ObservableObject {
         settings.userProfile = profile
     }
 
-    // MARK: - Demo (real Key Brain runs on a ready-made example)
+    // MARK: - Demo (real KIVO runs on a ready-made example)
 
     private func rebuildDemo() {
         demoTask?.cancel()
@@ -551,9 +641,9 @@ final class OnboardingViewModel: ObservableObject {
         viewState.tryRun = .data(.idle)
     }
 
-    /// The key. On the example it shows Key Brain's written-out answer after
+    /// The key. On the example it shows KIVO's written-out answer after
     /// a short beat (no AI, no consent needed, always reads right). On their
-    /// own text it runs Key Brain for real, asking for AI processing first if
+    /// own text it runs KIVO for real, asking for AI processing first if
     /// it isn't allowed yet. Real runs don't use the free rewrites, but there
     /// are only `maxTries` of them.
     func runTry() {
@@ -630,7 +720,7 @@ final class OnboardingViewModel: ObservableObject {
         }
     }
 
-    /// "Not now": Key Brain's ready-made answer for the example, no AI. The
+    /// "Not now": KIVO's ready-made answer for the example, no AI. The
     /// consent stays unanswered, so it's asked again after onboarding.
     func showTryExample() {
         guard var demo else { return }
@@ -657,7 +747,7 @@ final class OnboardingViewModel: ObservableObject {
         if !profile.helpGoals.isEmpty {
             items.append(OnboardingSummaryItem(
                 icon: "sparkles",
-                label: String(localized: "Help with", comment: "Onboarding summary: what the person wants Key Brain for"),
+                label: String(localized: "Help with", comment: "Onboarding summary: what the person wants KIVO for"),
                 value: HelpGoal.allCases.filter(profile.helpGoals.contains).map(\.title)
                     .formatted(.list(type: .and).locale(AppLanguage.locale))
             ))
@@ -671,11 +761,6 @@ final class OnboardingViewModel: ObservableObject {
                     : String(localized: "\(typing.mixName) → English", comment: "Onboarding summary, e.g. Singlish → English; %@ is a name like Singlish")
             ))
         }
-        items.append(OnboardingSummaryItem(
-            icon: "character.bubble",
-            label: String(localized: "Translate into", comment: "Onboarding summary and Settings row: the language copied messages are translated into"),
-            value: profile.translateLanguage.displayName
-        ))
         if !profile.goals.isEmpty {
             items.append(OnboardingSummaryItem(
                 icon: "pencil.line",
@@ -692,12 +777,6 @@ final class OnboardingViewModel: ObservableObject {
             icon: "bolt",
             label: String(localized: "Quick tools", comment: "Settings row: the tools on the keyboard's one-tap strip"),
             value: profile.keyboardQuickTools.map(\.shortTitle).joined(separator: " · ")
-        ))
-        items.append(OnboardingSummaryItem(
-            icon: "paintpalette",
-            label: String(localized: "Keyboard", comment: "Settings section title"),
-            value: String(localized: "\(settings.keyboardStyle.title) · \(settings.keyboardTheme.title)",
-                          comment: "Keyboard appearance summary in Settings: keyboard style, then color theme")
         ))
         return items
     }

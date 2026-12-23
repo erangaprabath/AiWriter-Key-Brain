@@ -124,7 +124,7 @@ private struct KeyboardLanguageCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
             .stroke(item.isOn ? Theme.accent.opacity(0.35) : Theme.cardStroke, lineWidth: 1))
         .animation(.easeInOut(duration: 0.2), value: item.isOn)

@@ -32,7 +32,7 @@ struct KeychainOwnKeyStore: OwnKeyStoring {
         ]
         #if !os(macOS)
         // The Mac app has no extension to share the key with: its key stays in
-        // the login keychain, readable by Key Brain for Mac only.
+        // the login keychain, readable by KIVO for Mac only.
         query[kSecAttrAccessGroup as String] = AppGroup.identifier
         #endif
         return query

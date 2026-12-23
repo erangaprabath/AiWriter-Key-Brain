@@ -74,34 +74,38 @@ struct QuickToolsPicker: View {
     let onToggle: (QuickTool) -> Void
 
     private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-    /// Rewrite tools and Reply, then the tones.
-    private var tools: [QuickTool] { UserProfile.quickToolChoices.filter { !$0.isTone } }
+    /// Rewrite tools and Reply, the writing tools, then the tones.
+    private var tools: [QuickTool] { UserProfile.quickToolChoices.filter { !$0.isTone && !$0.isWriting } }
+    private var writing: [QuickTool] { UserProfile.quickToolChoices.filter(\.isWriting) }
     private var tones: [QuickTool] { UserProfile.quickToolChoices.filter { $0.isTone } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            QuickToolsStripPreview(chosen: chosen)
-
-            Group {
-                if limitReached {
-                    Label("You can keep up to 3. Tap a numbered tool to remove it first.",
-                          systemImage: "exclamationmark.circle.fill")
-                        .foregroundStyle(Theme.accent)
-                } else {
-                    Text("Tap to add or remove. \(chosen.count) of \(UserProfile.maxQuickTools) chosen.",
-                         comment: "Quick tools picker hint; the numbers are how many tools are chosen and the limit (3)")
+        // The strip and the limit stay in view: the list is longer than a screen.
+        LazyVStack(alignment: .leading, spacing: 18, pinnedViews: .sectionHeaders) {
+            Section {
+                group(title: String(localized: "Tools", comment: "Quick tools picker: rewrite tools section"), tools: tools)
+                VStack(alignment: .leading, spacing: 8) {
+                    group(title: String(localized: "Writing", comment: "Quick tools picker: section with tools that write a whole message, e.g. Apology"),
+                          tools: writing)
+                    Text("Type a short idea, then tap the tool to get the whole message. Social media posts need your own Gemini or ChatGPT key.",
+                         comment: "Quick tools picker: note under the writing tools")
+                        .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.leading, 4)
                 }
+                group(title: String(localized: "Tones", comment: "Quick tools picker: tones section"), tools: tones)
+            } header: {
+                header
             }
-            .font(.footnote.weight(.semibold))
-            .fixedSize(horizontal: false, vertical: true)
-            .animation(.easeInOut(duration: 0.2), value: limitReached)
-
-            group(title: String(localized: "Tools", comment: "Quick tools picker: rewrite tools section"), tools: tools)
-            group(title: String(localized: "Tones", comment: "Quick tools picker: tones section"), tools: tones)
         }
         .sensoryFeedback(.selection, trigger: chosen)
         .sensoryFeedback(.warning, trigger: limitReached) { _, reached in reached }
+    }
+
+    private var header: some View {
+        QuickToolsStripPreview(chosen: chosen, limitReached: limitReached, onRemove: onToggle)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private func group(title: String, tools: [QuickTool]) -> some View {
@@ -120,30 +124,43 @@ struct QuickToolsPicker: View {
     }
 }
 
-/// How the strip will look above the keys.
-private struct QuickToolsStripPreview: View {
+/// How the strip will look above the keys, and how many tools are left to
+/// pick. Tapping a tool here removes it, so there's no scrolling back to it.
+struct QuickToolsStripPreview: View {
     let chosen: [QuickTool]
+    let limitReached: Bool
+    /// Off where the keyboard itself is right above (the Tools tab).
+    var showsLabel = true
+    let onRemove: (QuickTool) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("On your keyboard", systemImage: "keyboard")
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Theme.textTertiary)
+            if showsLabel {
+                Label("On your keyboard", systemImage: "keyboard")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.textTertiary)
+            }
             HStack(spacing: 6) {
                 ForEach(chosen) { tool in
-                    HStack(spacing: 5) {
-                        QuickToolIcon(tool: tool, size: 17)
-                        Text(verbatim: tool.shortTitle)
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Theme.textPrimary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.65)
+                    Button { onRemove(tool) } label: {
+                        HStack(spacing: 5) {
+                            QuickToolIcon(tool: tool, size: 17)
+                            Text(verbatim: tool.shortTitle)
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Theme.textPrimary)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.55)
+                        }
+                        .padding(.horizontal, 6)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 34)
+                        .background(Color.white, in: Capsule())
+                        .overlay(Capsule().stroke(limitReached ? Theme.accent : Theme.cardStroke, lineWidth: 1))
+                        .contentShape(Rectangle().inset(by: -5))
                     }
-                    .padding(.horizontal, 8)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 34)
-                    .background(Color.white, in: Capsule())
-                    .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+                    .buttonStyle(PressScaleStyle())
+                    .accessibilityHint(Text("Removes it from your keyboard", comment: "Quick tools picker: VoiceOver hint on a chosen tool"))
+                    .accessibilityIdentifier("quickTools.chosen.\(tool.rawValue)")
                     .transition(.scale.combined(with: .opacity))
                 }
                 ForEach(chosen.count..<UserProfile.maxQuickTools, id: \.self) { _ in
@@ -152,17 +169,31 @@ private struct QuickToolsStripPreview: View {
                         .frame(maxWidth: .infinity)
                         .frame(height: 34)
                 }
-                Image(systemName: "sparkles")
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(.white)
+                KeySparkIcon(height: 14)
                     .frame(width: 40, height: 34)
                     .background(Theme.accent, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             .animation(.spring(response: 0.3, dampingFraction: 0.8), value: chosen)
+
+            Group {
+                if limitReached {
+                    Label("You can keep up to 3. Tap one here to remove it first.",
+                          systemImage: "exclamationmark.circle.fill")
+                        .foregroundStyle(Theme.accent)
+                } else {
+                    Text("Tap to add or remove. \(chosen.count) of \(UserProfile.maxQuickTools) chosen.",
+                         comment: "Quick tools picker hint; the numbers are how many tools are chosen and the limit (3)")
+                        .foregroundStyle(Theme.textSecondary)
+                }
+            }
+            .font(.footnote.weight(.semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            .animation(.easeInOut(duration: 0.2), value: limitReached)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
         .background(Color(hex: 0xE4E0EE), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
     }
 }
 
@@ -176,13 +207,13 @@ private struct QuickToolChip: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
+            HStack(spacing: 8) {
                 QuickToolIcon(tool: tool, size: 24, color: isChosen ? .white : nil)
                 Text(verbatim: tool.title)
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(isChosen ? .white : Theme.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
                 Spacer(minLength: 0)
                 if let order {
                     Text(order, format: .number)
@@ -195,7 +226,7 @@ private struct QuickToolChip: View {
             }
             .padding(.horizontal, 12)
             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-            .background(isChosen ? Theme.accent : Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(isChosen ? Theme.accent : Glass.fill, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(isChosen ? Theme.accent : Theme.cardStroke, lineWidth: 1))
             .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isChosen)
@@ -203,5 +234,6 @@ private struct QuickToolChip: View {
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(isChosen ? [.isSelected] : [])
+        .accessibilityIdentifier("quickTools.\(tool.rawValue)")
     }
 }

@@ -12,7 +12,7 @@ enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
     case leaveRequest, runningLate, apology, thankYou, askToMeet, followUp
     case sayNo, complaint, refund, congratulations, introduce, birthday
     /// A full social media post (LinkedIn, Facebook, Instagram) from rough
-    /// notes. Own Gemini or ChatGPT key only: never runs on Key Brain AI.
+    /// notes. Own Gemini or ChatGPT key only: never runs on KIVO AI.
     case socialPost
 
     var id: String { rawValue }
@@ -74,7 +74,7 @@ enum WritingSituation: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Runs only on the user's own Gemini or ChatGPT key, never on Key Brain AI.
+    /// Runs only on the user's own Gemini or ChatGPT key, never on KIVO AI.
     var needsOwnKey: Bool { self == .socialPost }
 
     /// The server's name for it (type "Compose", `situation`).

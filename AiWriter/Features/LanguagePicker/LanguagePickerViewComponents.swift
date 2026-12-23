@@ -42,8 +42,8 @@ private struct LanguagePickerListDataView: View {
                 }
             }
         }
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -120,8 +120,8 @@ struct LanguagePickerButton: View {
             .foregroundStyle(Theme.textPrimary)
             .padding(.horizontal, 12)
             .frame(minHeight: 36)
-            .background(Theme.card, in: Capsule())
-            .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+            .background(Glass.fill, in: Capsule())
+            .overlay(Capsule().stroke(Glass.stroke, lineWidth: 1))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }

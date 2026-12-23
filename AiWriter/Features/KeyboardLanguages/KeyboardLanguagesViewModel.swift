@@ -2,7 +2,7 @@
 //  KeyboardLanguagesViewModel.swift
 //  AiWriter — Features/KeyboardLanguages
 //
-//  Settings › Keyboard languages: the languages the Key Brain keyboard types
+//  Settings › Keyboard languages: the languages the KIVO keyboard types
 //  itself, in one place. Tick the ones you want (the language key beside 123
 //  cycles through them) and pick how each is typed.
 //

@@ -2,7 +2,7 @@
 //  Theme.swift
 //  AiWriter — App
 //
-//  "Ink & Violet" — taken straight from the Key Brain logo: ink-black keycaps
+//  "Ink & Violet" — taken straight from the KIVO logo: ink-black keycaps
 //  with one violet AI key. Ink carries text and structure, violet marks the
 //  single most important action or the AI moment on each screen.
 //

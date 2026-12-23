@@ -9,11 +9,7 @@ import SwiftUI
 
 struct OnboardingBackgroundView: View {
     var body: some View {
-        ZStack(alignment: .top) {
-            Theme.canvas
-            Theme.canvasGlow
-        }
-        .ignoresSafeArea()
+        GlassBackdrop()
     }
 }
 
@@ -42,6 +38,8 @@ struct OnboardingTopBar: View {
                 .disabled(!showsSkip)
                 .accessibilityHidden(!showsSkip)
         }
+        // One row has to fit; the page itself grows with any text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 20)
         .padding(.top, 4)
         .animation(.easeInOut(duration: 0.2), value: showsLanguage)
@@ -82,45 +80,38 @@ struct OnboardingStepPage: View {
     let typingOptions: [TypingLanguage]
     let name: Binding<String>
     let onLanguage: (LanguageOption) -> Void
-    var onHelp: (HelpGoal) -> Void = { _ in }
+    var onProblem: (WritingProblem) -> Void = { _ in }
     let onTyping: (TypingLanguage) -> Void
     var tryRun: OnboardingTryRunState = .data(.idle)
     var asksAIConsent = false
     var tryActions = OnboardingTryActions()
     let onGoal: (WritingGoal) -> Void
     let onTone: (RefineMode) -> Void
-    let quickToolLimitReached: Bool
-    let onQuickTool: (QuickTool) -> Void
-    var aiKey: OnboardingAIKeyState = .loading
-    var onTranslate: (Language) -> Void = { _ in }
-    /// Opens the AI keys screen on this provider's tab.
-    var onKeySetup: (AIProvider) -> Void = { _ in }
+    var quickToolsLimitReached = false
+    var quickToolGroup: KeyboardToolGroup = .tools
+    var onQuickToolGroup: (KeyboardToolGroup) -> Void = { _ in }
+    var onQuickTool: (QuickTool) -> Void = { _ in }
+    let keyboardDemo: OnboardingKeyboardDemo
+    let onReplayDemo: () -> Void
     let onNext: () -> Void
 
     var body: some View {
-        switch step {
-        case .customize:
-            VStack(alignment: .leading, spacing: 0) {
-                header.padding(.horizontal, 24).padding(.top, 20)
-                FitToHeight(designHeight: 470) {
-                    KeyboardAppearanceView(layout: .embedded)
-                }
-                .frame(maxHeight: .infinity)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 8)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 22) {
+                header
+                content
             }
-        default:
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: 22) {
-                    header
-                    content
-                }
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
-                .padding(.bottom, 24)
+            .padding(.horizontal, 24)
+            .padding(.top, 20)
+            .padding(.bottom, 24)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        // Cards fade out above the buttons instead of being cut off.
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 22)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 
@@ -132,16 +123,16 @@ struct OnboardingStepPage: View {
     private var content: some View {
         switch step {
         case .language:  OnboardingLanguageStep(state: languages, onSelect: onLanguage)
-        case .name:      OnboardingNameStep(name: name, onSubmit: onNext)
-        case .help:      OnboardingHelpStep(state: profile, onToggle: onHelp)
+        case .problems:  OnboardingProblemsStep(state: profile, onToggle: onProblem)
+        case .places:    OnboardingPlacesStep(state: profile, onToggle: onGoal)
+        case .turningPoint: OnboardingTurningPointStep(state: profile, isActive: isActive)
+        case .twoWays:   OnboardingTwoWaysStep(state: profile, demo: keyboardDemo, onReplay: onReplayDemo)
         case .typing:    OnboardingTypingStep(state: profile, options: typingOptions, onSelect: onTyping)
         case .tryIt:     OnboardingTryStep(state: demo, run: tryRun, asksAIConsent: asksAIConsent, actions: tryActions)
-        case .translateTo: OnboardingTranslateStep(state: profile, onSelect: onTranslate)
-        case .goals:     OnboardingGoalsStep(state: profile, onToggle: onGoal)
         case .tone:      OnboardingToneStep(state: profile, onSelect: onTone)
-        case .quickTools: OnboardingQuickToolsStep(state: profile, limitReached: quickToolLimitReached, onToggle: onQuickTool)
-        case .aiKey:     OnboardingAIKeyStep(state: aiKey, onKeySetup: onKeySetup)
-        case .customize: EmptyView()
+        case .quickTools: OnboardingQuickToolsStep(state: profile, limitReached: quickToolsLimitReached,
+                                                   group: quickToolGroup, onGroup: onQuickToolGroup, onToggle: onQuickTool)
+        case .name:      OnboardingNameStep(name: name, isActive: isActive, onSubmit: onNext)
         case .ready:     OnboardingReadyStep(summary: summary, isActive: isActive)
         }
     }
@@ -161,13 +152,10 @@ private struct OnboardingHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionPill(text: pill.text, icon: pill.icon)
-            Text(title)
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Theme.textPrimary)
+            EmphasizedTitle(title)
                 .lineSpacing(1)
                 .minimumScaleFactor(0.75)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
             Text(subtitle)
                 .font(.body)
                 .foregroundStyle(Theme.textSecondary)
@@ -180,16 +168,15 @@ private struct OnboardingHeader: View {
     private var pill: (text: String, icon: String) {
         switch step {
         case .language:  return (String(localized: "Welcome", comment: "Onboarding step label"), "hand.wave")
-        case .name:      return (String(localized: "About you", comment: "Onboarding step label"), "person")
-        case .help:      return (String(localized: "What you need", comment: "Onboarding step label"), "sparkles")
+        case .name:      return (String(localized: "Nice to meet you", comment: "Onboarding step label"), "person")
+        case .problems:  return (String(localized: "About you", comment: "Onboarding step label"), "person")
+        case .places:    return (String(localized: "Your writing", comment: "Onboarding step label"), "pencil.line")
+        case .turningPoint: return (String(localized: "Good news", comment: "Onboarding step label"), "sun.max")
+        case .twoWays:   return (String(localized: "See the difference", comment: "Onboarding step label"), "sparkles")
         case .typing:    return (String(localized: "Your typing", comment: "Onboarding step label"), "character.bubble")
         case .tryIt:     return (String(localized: "Try it", comment: "Onboarding step label"), "hand.tap")
-        case .translateTo: return (String(localized: "Translate", comment: "AI tool name"), "character.bubble")
-        case .goals:     return (String(localized: "Your writing", comment: "Onboarding step label"), "pencil.line")
         case .tone:      return (String(localized: "Your tone", comment: "Onboarding summary: favourite tone"), "theatermasks")
         case .quickTools: return (String(localized: "Quick tools", comment: "Settings row: the tools on the keyboard's one-tap strip"), "bolt")
-        case .aiKey:     return (String(localized: "Save money", comment: "Onboarding step label: using your own free AI key"), "key")
-        case .customize: return (String(localized: "Your keyboard", comment: "Onboarding page 4 label above the title"), "paintpalette")
         case .ready:     return (String(localized: "All set", comment: "Onboarding step label"), "checkmark.seal")
         }
     }
@@ -197,69 +184,63 @@ private struct OnboardingHeader: View {
     private var title: String {
         switch step {
         case .language:
-            return String(localized: "Hi! Let's set up\nKey Brain for you.", comment: "Onboarding title; \\n is a deliberate line break")
+            return String(localized: "Hi! Let's set up\nKIVO for you.", comment: "Onboarding title; \\n is a deliberate line break")
         case .name:
             return String(localized: "What should\nwe call you?", comment: "Onboarding title; \\n is a deliberate line break")
-        case .help:
-            if let firstName {
-                return String(localized: "Nice to meet you, \(firstName)!\nWhat do you want help with?",
-                              comment: "Onboarding title; %@ is the person's first name; \\n is a deliberate line break")
-            }
-            return String(localized: "What do you want\nhelp with?", comment: "Onboarding title; \\n is a deliberate line break")
+        case .problems:
+            return String(localized: "Which of these\nsound like you?", comment: "Onboarding title; \\n is a deliberate line break")
+        case .places:
+            return String(localized: "Where does it\nhappen most?", comment: "Onboarding title; \\n is a deliberate line break")
+        case .turningPoint:
+            return String(localized: "The problem was\nnever you.", comment: "Onboarding title; \\n is a deliberate line break")
+        case .twoWays:
+            return String(localized: "Same message,\ntwo ways.", comment: "Onboarding title; \\n is a deliberate line break")
         case .typing:
             return String(localized: "How do you type?", comment: "Onboarding title")
         case .tryIt:
             return String(localized: "Now you try.", comment: "Onboarding title")
-        case .translateTo:
-            return String(localized: "Read messages\nin your language.", comment: "Onboarding title; \\n is a deliberate line break")
-        case .goals:
-            return String(localized: "What do you\nwrite most?", comment: "Onboarding title; \\n is a deliberate line break")
         case .tone:
             return String(localized: "How do you\nwant to sound?", comment: "Onboarding title; \\n is a deliberate line break")
         case .quickTools:
             return String(localized: "Pick your\nquick tools.", comment: "Onboarding title; \\n is a deliberate line break")
-        case .aiKey:
-            return String(localized: "Get a free\nGemini key.", comment: "Onboarding title; \\n is a deliberate line break. Gemini is Google's AI; keep the name")
-        case .customize:
-            return String(localized: "Make it yours.", comment: "Onboarding page 4 title")
         case .ready:
             if let firstName {
-                return String(localized: "You're all set,\n\(firstName)! 🎉",
+                return String(localized: "You're all set,\n\(firstName)!",
                               comment: "Onboarding title; %@ is the person's first name; \\n is a deliberate line break")
             }
-            return String(localized: "You're all set! 🎉", comment: "Onboarding title")
+            return String(localized: "You're all set!", comment: "Onboarding title")
         }
     }
 
     private var subtitle: String {
         switch step {
         case .language:
-            return String(localized: "First, pick the language you want to use Key Brain in. It changes right away.")
+            return String(localized: "First, pick the language you want to use KIVO in. It changes right away.")
         case .name:
             return String(localized: "Your name stays on this iPhone.")
-        case .help:
-            return String(localized: "Pick as many as you like. We'll set up Key Brain around them.",
-                          comment: "Onboarding: subtitle under What do you want help with?")
+        case .problems:
+            return String(localized: "Pick all that fit. We'll set up KIVO around them.",
+                          comment: "Onboarding: subtitle under Which of these sound like you?")
+        case .places:
+            return String(localized: "Pick as many as you like.")
+        case .turningPoint:
+            return String(localized: "Your ideas are good. You just never had help right where you type.",
+                          comment: "Onboarding: subtitle under The problem was never you")
+        case .twoWays:
+            return String(localized: "You mean the same thing. It just lands better.",
+                          comment: "Onboarding: subtitle under Same message, two ways")
         case .typing:
-            return String(localized: "Pick how you write. Key Brain turns it into clear English.",
+            return String(localized: "Pick how you write. KIVO turns it into clear English.",
                           comment: "Onboarding: choose a typing style, e.g. Singlish, Spanish or English")
         case .tryIt:
-            return String(localized: "Tap the key and watch Key Brain work. Change the text first if you like.",
+            return String(localized: "Tap the key and watch KIVO work. Change the text first if you like.",
                           comment: "Onboarding: subtitle of the hands-on demo, which has a ready-made example")
-        case .translateTo:
-            return String(localized: "Got a message you can't read well? Copy it and tap Translate on the keyboard. Which language should it be in?")
-        case .goals:
-            return String(localized: "Pick as many as you like.")
         case .tone:
             return String(localized: "This tone goes first on your keyboard. The others are always one tap away.")
         case .quickTools:
-            return String(localized: "Up to 3 tools sit right on your keyboard, one tap away. We picked a start for you.")
-        case .aiKey:
-            return String(localized: "Run Key Brain on your own Google Gemini key. It's free to start and takes about 2 minutes.")
-        case .customize:
-            return String(localized: "Pick a layout and color. You can change these later in Settings.")
+            return String(localized: "Choose up to 3 tools to keep on your keyboard, one tap away. The rest are always in the ✦ panel.")
         case .ready:
-            return String(localized: "Here's your Key Brain. Next, add the keyboard to your iPhone and start writing.")
+            return String(localized: "Here's your KIVO. Next, add the keyboard to your iPhone and start writing.")
         }
     }
 }
@@ -286,18 +267,17 @@ private struct OnboardingLanguageGrid: View {
     let options: [LanguageOption]
     let onSelect: (LanguageOption) -> Void
 
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-
     var body: some View {
         VStack(spacing: 10) {
             if let sameAsIPhone = options.first(where: { $0.code == nil }) {
-                OnboardingChoiceChip(title: sameAsIPhone.title, detail: sameAsIPhone.detail, icon: "iphone",
+                OnboardingChoiceCard(title: sameAsIPhone.title, detail: sameAsIPhone.detail, icon: .symbol("iphone"),
                                      isSelected: sameAsIPhone.isSelected) { onSelect(sameAsIPhone) }
             }
-            LazyVGrid(columns: columns, spacing: 10) {
+            OnboardingCardGrid {
                 ForEach(options.filter { $0.code != nil }) { option in
-                    OnboardingChoiceChip(title: option.title, detail: option.detail,
-                                         isSelected: option.isSelected) { onSelect(option) }
+                    OnboardingChoiceCard(title: option.title, detail: option.detail,
+                                         icon: .language(option.title),
+                                         isSelected: option.isSelected, style: .compact) { onSelect(option) }
                 }
             }
         }
@@ -308,42 +288,55 @@ private struct OnboardingLanguageGrid: View {
 
 private struct OnboardingNameStep: View {
     let name: Binding<String>
+    let isActive: Bool
     let onSubmit: () -> Void
 
-    private var initial: String {
-        name.wrappedValue.trimmingCharacters(in: .whitespaces).first.map { String($0).uppercased() } ?? "🙂"
-    }
+    @FocusState private var isFocused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 14) {
-                Text(verbatim: initial)
-                    .font(.title.weight(.heavy))
-                    .foregroundStyle(.white)
-                    .frame(width: 60, height: 60)
-                    .background(Theme.accent, in: Circle())
-                    .shadow(color: Theme.accent.opacity(0.3), radius: 12, y: 6)
-                    .contentTransition(.numericText())
-                    .animation(.spring(response: 0.3), value: initial)
-                    .accessibilityHidden(true)
-
+        // The key stands on the card and reads along as they type.
+        VStack(alignment: .leading, spacing: 0) {
+            OnboardingKeyCharacter(mood: isFocused ? .read : .idle, isActive: isActive)
+            VStack(alignment: .leading, spacing: 12) {
                 TextField("Your first name", text: name)
-                    .font(.title3.weight(.semibold))
+                    .font(.title2.weight(.semibold))
                     .textContentType(.givenName)
                     .textInputAutocapitalization(.words)
                     .autocorrectionDisabled()
                     .submitLabel(.continue)
+                    .focused($isFocused)
                     .onSubmit(onSubmit)
-                    .padding(.horizontal, 16)
-                    .frame(minHeight: 56)
-                    .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+                    .frame(minHeight: 44)
+                Divider().overlay(Theme.cardStroke)
+                Label("Only kept on this iPhone. You can skip this.", systemImage: "lock.fill")
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
             }
-
-            Label("Only kept on this iPhone. You can skip this.", systemImage: "lock.fill")
-                .font(.footnote)
-                .foregroundStyle(Theme.textSecondary)
+            .padding(18)
+            .glassCard()
+            .contentShape(Rectangle())
+            .onTapGesture { isFocused = true }
         }
+    }
+}
+
+/// The key character standing on the card below it. Drawn only on the page
+/// they're on.
+private struct OnboardingKeyCharacter: View {
+    let mood: KeyMood
+    let isActive: Bool
+    private static let size: CGFloat = 104
+
+    var body: some View {
+        Group {
+            if isActive { KeyCharacterView(mood: mood, size: Self.size) } else { Color.clear }
+        }
+        .frame(width: Self.size, height: Self.size)
+        .padding(.leading, 8)
+        .padding(.top, -14)
+        .padding(.bottom, -12)
+        .zIndex(1)
+        .accessibilityHidden(true)
     }
 }
 
@@ -371,8 +364,6 @@ private struct OnboardingTypingDataView: View {
     let options: [TypingLanguage]
     let onSelect: (TypingLanguage) -> Void
 
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-
     var body: some View {
         VStack(spacing: 16) {
             if let selected {
@@ -380,12 +371,14 @@ private struct OnboardingTypingDataView: View {
                     .id(selected)
                     .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
             }
-            LazyVGrid(columns: columns, spacing: 10) {
+            OnboardingCardGrid {
                 ForEach(options) { typing in
-                    OnboardingChoiceChip(
+                    OnboardingChoiceCard(
                         title: typing == .english ? String(localized: "English") : typing.mixName,
                         detail: detail(for: typing),
-                        isSelected: typing == selected
+                        icon: .language(AppLanguage.nativeName(typing.languageCode)),
+                        isSelected: typing == selected,
+                        style: .compact
                     ) { onSelect(typing) }
                 }
             }
@@ -406,7 +399,7 @@ extension OnboardingTypingDataView {
     }
 }
 
-/// "You type … → Key Brain writes …", in their own kind of message.
+/// "You type … → KIVO writes …", in their own kind of message.
 private struct OnboardingSamplePreview: View {
     let typing: TypingLanguage
 
@@ -431,49 +424,249 @@ private struct OnboardingSamplePreview: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.accent.opacity(0.35), lineWidth: 1.5))
-        .shadow(color: Theme.accent.opacity(0.14), radius: 18, x: 0, y: 10)
+        .glassCard()
     }
 }
 
-// MARK: - Step: what they want help with
+// MARK: - Step: what gets in their way (loading / data / failure)
 
-private struct OnboardingHelpStep: View {
+private struct OnboardingProblemsStep: View {
     let state: OnboardingProfileState
-    let onToggle: (HelpGoal) -> Void
+    let onToggle: (WritingProblem) -> Void
 
     var body: some View {
         switch state {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         case .data(let profile):
-            OnboardingHelpDataView(selected: profile.helpGoals, onToggle: onToggle)
+            OnboardingProblemsDataView(selected: profile.problems ?? [], onToggle: onToggle)
         case .failure(let error):
             OnboardingFailureView(error: error)
         }
     }
 }
 
-private struct OnboardingHelpDataView: View {
-    let selected: [HelpGoal]
-    let onToggle: (HelpGoal) -> Void
+private struct OnboardingProblemsDataView: View {
+    let selected: [WritingProblem]
+    let onToggle: (WritingProblem) -> Void
 
     var body: some View {
         VStack(spacing: 10) {
-            ForEach(HelpGoal.allCases) { goal in
-                OnboardingChoiceChip(
-                    title: goal.title,
-                    detail: goal.detail,
-                    icon: goal.tool == nil ? "arrowshape.turn.up.left.fill" : nil,
-                    tool: goal.tool,
-                    isSelected: selected.contains(goal),
-                    isMultiple: true
-                ) { onToggle(goal) }
-                .accessibilityIdentifier("onboarding.help.\(goal.rawValue)")
+            ForEach(WritingProblem.allCases) { problem in
+                OnboardingChoiceCard(title: problem.title, detail: problem.about, icon: .symbol(problem.icon), tint: problem.tint,
+                                     isSelected: selected.contains(problem), isMultiple: true) { onToggle(problem) }
+                    .accessibilityIdentifier("onboarding.problem.\(problem.rawValue)")
             }
         }
         .sensoryFeedback(.selection, trigger: selected)
+    }
+}
+
+// MARK: - Step: the turning point (loading / data / failure)
+
+private struct OnboardingTurningPointStep: View {
+    let state: OnboardingProfileState
+    let isActive: Bool
+
+    var body: some View {
+        switch state {
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+        case .data(let profile):
+            OnboardingTurningPointDataView(turningPoint: OnboardingTurningPoint(profile: profile), tone: profile.tone,
+                                           isActive: isActive)
+        case .failure(let error):
+            OnboardingFailureView(error: error)
+        }
+    }
+}
+
+private struct OnboardingTurningPointDataView: View {
+    let turningPoint: OnboardingTurningPoint
+    let tone: RefineMode
+    let isActive: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 0) {
+            OnboardingKeyCharacter(mood: .done, isActive: isActive)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(verbatim: turningPoint.fact.figure)
+                    .font(.largeTitle.weight(.heavy))
+                    .foregroundStyle(Theme.accent)
+                Text(verbatim: turningPoint.fact.text)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(Theme.textPrimary)
+                Text(verbatim: turningPoint.fact.source)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.textSecondary)
+                    .padding(.top, 4)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .glassCard()
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("onboarding.turningPoint.fact")
+            }
+
+            VStack(alignment: .leading, spacing: 10) {
+                Text("From now on", comment: "Onboarding: heading above what KIVO does about the problems they picked")
+                    .font(.headline)
+                    .foregroundStyle(Theme.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(spacing: 0) {
+                ForEach(turningPoint.answers) { problem in
+                    HStack(spacing: 12) {
+                        OnboardingIconCircle(tint: tint(for: problem)) { icon(for: problem) }
+                        Text(verbatim: answer(to: problem))
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(Theme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .accessibilityElement(children: .combine)
+                }
+                }
+                .padding(.vertical, 5)
+                .glassCard()
+            }
+        }
+    }
+
+    private func tint(for problem: WritingProblem) -> Color {
+        problem == .soundsRude ? tone.iconTint(dark: false) : problem.tint
+    }
+
+    @ViewBuilder
+    private func icon(for problem: WritingProblem) -> some View {
+        switch problem {
+        case .grammarWorry: ToolIcon(mode: .grammar, size: 24)
+        case .rereading:    ToolIcon(mode: .improve, size: 24)
+        case .soundsRude:   ToolIcon(mode: tone, size: 24)
+        case .ownLanguage:  ToolIcon(mode: .transliterate, size: 24)
+        case .otherApps:
+            Image(systemName: "keyboard").font(.body.weight(.semibold)).foregroundStyle(problem.tint)
+        }
+    }
+
+    private func answer(to problem: WritingProblem) -> String {
+        switch problem {
+        case .grammarWorry:
+            return String(localized: "One tap fixes your grammar and spelling.", comment: "Onboarding: what KIVO does about a problem")
+        case .rereading:
+            return String(localized: "One tap makes it clear, so you can just send it.", comment: "Onboarding: what KIVO does about a problem")
+        case .soundsRude:
+            return String(localized: "Pick a tone, and it sounds the way you mean it.", comment: "Onboarding: what KIVO does about a problem")
+        case .ownLanguage:
+            return String(localized: "Type in your own language and get natural English.", comment: "Onboarding: what KIVO does about a problem")
+        case .otherApps:
+            return String(localized: "It's all on your keyboard. No more switching apps.", comment: "Onboarding: what KIVO does about a problem")
+        }
+    }
+}
+
+// MARK: - Step: same message, two ways (loading / data / failure)
+
+private struct OnboardingTwoWaysStep: View {
+    let state: OnboardingProfileState
+    let demo: OnboardingKeyboardDemo
+    let onReplay: () -> Void
+
+    var body: some View {
+        switch state {
+        case .loading:
+            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
+        case .data(let profile):
+            OnboardingTwoWaysDataView(example: OnboardingTwoWays(profile: profile), editor: demo.editor,
+                                      keyboard: demo.keyboard, onReplay: onReplay)
+        case .failure(let error):
+            OnboardingFailureView(error: error)
+        }
+    }
+}
+
+/// Their kind of message in a chat field, on KIVO's real keyboard.
+private struct OnboardingTwoWaysDataView: View {
+    let example: OnboardingTwoWays
+    @ObservedObject var editor: PreviewTextEditor
+    let keyboard: KeyboardViewModel
+    let onReplay: () -> Void
+
+    private var isBetter: Bool { editor.text == example.better }
+
+    var body: some View {
+        VStack(spacing: 10) {
+            VStack(spacing: 0) {
+                message
+                // Laid out as wide as the smallest iPhone, then scaled to the
+                // card, so the strip looks like it does in real use.
+                GeometryReader { geo in
+                    let scale = min(1, max(geo.size.width, 1) / 375)
+                    KeyboardView(viewModel: keyboard)
+                        .frame(width: geo.size.width / scale, height: geo.size.height / scale)
+                        .scaleEffect(scale, anchor: .topLeading)
+                }
+                    .frame(height: 250)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .stroke(isBetter ? Theme.accent.opacity(0.5) : Theme.cardStroke, lineWidth: isBetter ? 1.5 : 1))
+            .shadow(color: isBetter ? Theme.accent.opacity(0.22) : Theme.shadowSoft, radius: 20, x: 0, y: 10)
+
+            Button(action: onReplay) {
+                Label("Watch again", systemImage: "arrow.counterclockwise")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Theme.accent)
+                    .frame(minHeight: 44)
+            }
+            .opacity(isBetter ? 1 : 0)
+            .disabled(!isBetter)
+            .accessibilityIdentifier("onboarding.twoWays.replay")
+        }
+        // A tall field pushes the keyboard off a small screen.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .animation(.spring(response: 0.45, dampingFraction: 0.8), value: isBetter)
+        .sensoryFeedback(.success, trigger: isBetter) { _, better in better }
+    }
+
+    private var message: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label {
+                Text(verbatim: isBetter
+                     ? String(localized: "With KIVO", comment: "Onboarding: label on the improved message")
+                     : String(localized: "Typed in a hurry", comment: "Onboarding: label on a rough message"))
+            } icon: {
+                Image(systemName: isBetter ? "sparkles" : "keyboard")
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(isBetter ? Theme.success : Theme.textTertiary)
+
+            // The longer text holds the height, so the keyboard stays put.
+            Text(verbatim: example.better)
+                .font(.callout.weight(.semibold))
+                .hidden()
+                .accessibilityHidden(true)
+                .overlay(alignment: .topLeading) {
+                    Text(verbatim: editor.text)
+                        .font(.callout.weight(isBetter ? .semibold : .regular))
+                        .foregroundStyle(isBetter ? Theme.textPrimary : Theme.textSecondary)
+                        .id(isBetter)
+                        .transition(.opacity)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Glass.fill)
+        .overlay(alignment: .topTrailing) {
+            if isBetter { SparkleBurst().padding(.top, 18).padding(.trailing, 22) }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -578,8 +771,8 @@ private struct OnboardingTryTabs: View {
                         }
                         .padding(.horizontal, 14)
                         .frame(minHeight: 44)
-                        .background(isSelected ? Theme.accent : Theme.card, in: Capsule())
-                        .overlay(Capsule().stroke(isSelected ? Theme.accent : Theme.cardStroke, lineWidth: 1))
+                        .background(isSelected ? Theme.ink : Glass.fill, in: Capsule())
+                        .overlay(Capsule().stroke(isSelected ? Theme.ink : Glass.stroke, lineWidth: 1))
                     }
                     .buttonStyle(PressScaleStyle())
                     .accessibilityAddTraits(isSelected ? [.isSelected] : [])
@@ -592,7 +785,7 @@ private struct OnboardingTryTabs: View {
     }
 }
 
-/// The key, Key Brain's answer, the AI question, or what went wrong.
+/// The key, KIVO's answer, the AI question, or what went wrong.
 private struct OnboardingTryRunView: View {
     let current: OnboardingTry
     let run: OnboardingTryRunState
@@ -654,7 +847,7 @@ private struct OnboardingTryRunView: View {
     }
 }
 
-/// The big violet key, with Key Brain's icon for the tool.
+/// The big violet key, with KIVO's icon for the tool.
 private struct OnboardingTryKey: View {
     let current: OnboardingTry
     let action: () -> Void
@@ -665,7 +858,7 @@ private struct OnboardingTryKey: View {
     }
 }
 
-/// Key Brain's answer, with a way back to the text.
+/// KIVO's answer, with a way back to the text.
 private struct OnboardingTryResultCard<Content: View>: View {
     let isExample: Bool
     let onEdit: () -> Void
@@ -675,7 +868,7 @@ private struct OnboardingTryResultCard<Content: View>: View {
         VStack(spacing: 10) {
             DemoCard(label: isExample
                         ? String(localized: "Example", comment: "Onboarding demo: label on a ready-made answer shown without AI")
-                        : String(localized: "Key Brain", comment: "Onboarding demo: label on the result"),
+                        : String(localized: "KIVO", comment: "Onboarding demo: label on the result"),
                      labelIcon: "sparkles", accent: true) {
                 content
             }
@@ -706,7 +899,7 @@ private struct OnboardingTryConsentCard: View {
             Text("Allow AI processing?")
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
-            Text("To rewrite, translate and reply, Key Brain AI sends your text to OpenAI's GPT models. With your own Gemini key, it goes to Google instead.",
+            Text("To rewrite, translate and reply, KIVO AI sends your text to OpenAI's GPT models. With your own Gemini key, it goes to Google instead.",
                  comment: "AI consent screen: what happens to the user's text")
                 .font(.subheadline)
                 .foregroundStyle(Theme.textSecondary)
@@ -716,7 +909,7 @@ private struct OnboardingTryConsentCard: View {
                     .font(.headline)
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .background(Theme.ink, in: Capsule())
             }
             .buttonStyle(PressScaleStyle())
             .accessibilityIdentifier("onboarding.try.allow")
@@ -728,15 +921,14 @@ private struct OnboardingTryConsentCard: View {
             }
             .accessibilityIdentifier("onboarding.try.example")
         }
-        .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .padding(18)
+        .glassCard()
     }
 }
 
-// MARK: - Step: goals
+// MARK: - Step: where it happens most
 
-private struct OnboardingGoalsStep: View {
+private struct OnboardingPlacesStep: View {
     let state: OnboardingProfileState
     let onToggle: (WritingGoal) -> Void
 
@@ -747,8 +939,9 @@ private struct OnboardingGoalsStep: View {
         case .data(let profile):
             VStack(spacing: 10) {
                 ForEach(WritingGoal.allCases) { goal in
-                    OnboardingChoiceChip(title: goal.title, emoji: goal.emoji,
+                    OnboardingChoiceCard(title: goal.title, detail: goal.about, icon: .symbol(goal.icon), tint: goal.tint,
                                          isSelected: profile.goals.contains(goal), isMultiple: true) { onToggle(goal) }
+                        .accessibilityIdentifier("onboarding.place.\(goal.rawValue)")
                 }
             }
             .sensoryFeedback(.selection, trigger: profile.goals)
@@ -765,7 +958,6 @@ private struct OnboardingToneStep: View {
     let onSelect: (RefineMode) -> Void
 
     private let tones: [RefineMode] = [.friendly, .formal, .confident, .casual, .positive, .relaxed, .direct, .worried]
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
 
     var body: some View {
         switch state {
@@ -781,10 +973,11 @@ private struct OnboardingToneStep: View {
                 }
                 .animation(.spring(response: 0.4, dampingFraction: 0.85), value: profile.tone)
 
-                LazyVGrid(columns: columns, spacing: 10) {
+                OnboardingCardGrid {
                     ForEach(tones) { tone in
-                        OnboardingChoiceChip(title: tone.title, tool: tone,
-                                             isSelected: tone == profile.tone, singleLine: true) { onSelect(tone) }
+                        OnboardingChoiceCard(title: tone.title, detail: QuickTool.mode(tone).about,
+                                             icon: .tool(tone), tint: tone.iconTint(dark: false),
+                                             isSelected: tone == profile.tone, style: .tile) { onSelect(tone) }
                     }
                 }
             }
@@ -795,11 +988,13 @@ private struct OnboardingToneStep: View {
     }
 }
 
-// MARK: - Step: quick tools
+// MARK: - Step: quick tools (the same cards as in the Tools tab)
 
 private struct OnboardingQuickToolsStep: View {
     let state: OnboardingProfileState
     let limitReached: Bool
+    let group: KeyboardToolGroup
+    let onGroup: (KeyboardToolGroup) -> Void
     let onToggle: (QuickTool) -> Void
 
     var body: some View {
@@ -807,240 +1002,13 @@ private struct OnboardingQuickToolsStep: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, minHeight: 160)
         case .data(let profile):
-            QuickToolsPicker(chosen: profile.keyboardQuickTools, limitReached: limitReached, onToggle: onToggle)
+            KeyboardToolsListView(state: .data(KeyboardToolsList(chosen: profile.keyboardQuickTools,
+                                                                 // No "back to the default" here.
+                                                                 isDefault: true, limitReached: limitReached)),
+                                  group: group, showsLabel: true, onGroup: onGroup, onToggle: onToggle, onReset: {})
         case .failure(let error):
             OnboardingFailureView(error: error)
         }
-    }
-}
-
-// MARK: - Step: translate into (loading / data / failure)
-
-private struct OnboardingTranslateStep: View {
-    let state: OnboardingProfileState
-    let onSelect: (Language) -> Void
-
-    var body: some View {
-        switch state {
-        case .loading:
-            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
-        case .data(let profile):
-            OnboardingTranslateDataView(selected: profile.translateLanguage, onSelect: onSelect)
-        case .failure(let error):
-            OnboardingFailureView(error: error)
-        }
-    }
-}
-
-private struct OnboardingTranslateDataView: View {
-    let selected: Language
-    let onSelect: (Language) -> Void
-
-    @State private var showsAll = false
-    private let columns = [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)]
-
-    /// The 12 most likely first; the rest behind "More languages" (the
-    /// selected one always shows).
-    private var languages: [Language] {
-        let choices = Language.translateChoices
-        guard !showsAll else { return choices }
-        var top = Array(choices.prefix(12))
-        if !top.contains(selected) { top.insert(selected, at: 0) }
-        return top
-    }
-
-    var body: some View {
-        VStack(spacing: 12) {
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(languages) { language in
-                    OnboardingChoiceChip(
-                        title: language.displayName,
-                        detail: language.nativeName == language.displayName ? nil : language.nativeName,
-                        emoji: language.flag,
-                        isSelected: language == selected
-                    ) { onSelect(language) }
-                }
-            }
-            if !showsAll {
-                Button { withAnimation(.easeInOut(duration: 0.25)) { showsAll = true } } label: {
-                    Label("More languages", systemImage: "chevron.down")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(minHeight: 44)
-                }
-            }
-        }
-        .sensoryFeedback(.selection, trigger: selected)
-    }
-}
-
-// MARK: - Step: free Gemini key (loading / data / failure)
-
-private struct OnboardingAIKeyStep: View {
-    let state: OnboardingAIKeyState
-    let onKeySetup: (AIProvider) -> Void
-
-    var body: some View {
-        switch state {
-        case .loading:
-            ProgressView().frame(maxWidth: .infinity, minHeight: 160)
-        case .data(let aiKey):
-            OnboardingAIKeyDataView(aiKey: aiKey, onKeySetup: onKeySetup)
-        case .failure(let error):
-            OnboardingFailureView(error: error)
-        }
-    }
-}
-
-private struct OnboardingAIKeyDataView: View {
-    let aiKey: OnboardingAIKey
-    let onKeySetup: (AIProvider) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            if let connected = aiKey.connected {
-                OnboardingKeyConnectedCard(provider: connected)
-            } else {
-                OnboardingFreeKeyValueCard(planPrice: aiKey.planPrice, showsPlans: aiKey.showsPlans)
-                OnboardingFreeKeyGuide(steps: aiKey.steps,
-                                       onPaste: { onKeySetup(.gemini) })
-                Text("Free keys have daily limits. On the free tier, Google may use what you send to improve its products.")
-                    .font(.footnote)
-                    .foregroundStyle(Theme.textTertiary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button { onKeySetup(.openAI) } label: {
-                    Label("Have a ChatGPT key instead?", systemImage: "key")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(minHeight: 44)
-                }
-            }
-        }
-    }
-}
-
-/// Why bring your own key: it's free from Google, and our lowest price.
-private struct OnboardingFreeKeyValueCard: View {
-    let planPrice: String?
-    let showsPlans: Bool
-
-    var body: some View {
-        BrandCard {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    ProviderLogoTile(provider: .gemini, size: 44)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Free Gemini key", comment: "Onboarding card title: a free Google Gemini API key")
-                            .font(.headline)
-                            .foregroundStyle(Theme.textPrimary)
-                        Text("From Google. No card needed.")
-                            .font(.footnote)
-                            .foregroundStyle(Theme.textSecondary)
-                    }
-                    Spacer(minLength: 0)
-                    Text("Free", comment: "Badge: costs nothing")
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(Theme.success)
-                        .padding(.horizontal, 10)
-                        .frame(height: 26)
-                        .background(Theme.successSoft, in: Capsule())
-                }
-                VStack(alignment: .leading, spacing: 8) {
-                    point(String(localized: "Every Key Brain tool and tone"))
-                    point(String(localized: "Your text goes straight to Google, not through Key Brain"))
-                    if showsPlans {
-                        point(planPrice.map {
-                            String(localized: "Our lowest price: \($0)",
-                                   comment: "Onboarding: the Own Key plan's price, e.g. $0.99 per month")
-                        } ?? String(localized: "Our lowest-price plan", comment: "Onboarding: the Own Key plan, when its price isn't known"))
-                    }
-                }
-            }
-        }
-    }
-
-    private func point(_ text: String) -> some View {
-        Label {
-            Text(text)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(Theme.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(Theme.success)
-        }
-    }
-}
-
-/// The real steps in Google AI Studio, then open it or paste the key.
-private struct OnboardingFreeKeyGuide: View {
-    let steps: [OwnKeyStep]
-    let onPaste: () -> Void
-
-    var body: some View {
-        BrandCard {
-            VStack(alignment: .leading, spacing: 16) {
-                Text("How to get your free key")
-                    .font(.headline)
-                    .foregroundStyle(Theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(steps) { step in
-                    HStack(alignment: .top, spacing: 12) {
-                        Text(step.id, format: .number)
-                            .font(.footnote.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 26, height: 26)
-                            .background(Theme.ink, in: Circle())
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(step.title)
-                                .font(.subheadline.weight(.bold))
-                                .foregroundStyle(Theme.textPrimary)
-                            Text(step.detail)
-                                .font(.footnote)
-                                .foregroundStyle(Theme.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                // "Get my free key" at the bottom opens Google AI Studio.
-                BrandButton(title: String(localized: "Already copied a key? Paste it",
-                                          comment: "Onboarding button: add a Gemini key the user already copied"),
-                            systemImage: "doc.on.clipboard", kind: .secondary, action: onPaste)
-            }
-        }
-    }
-}
-
-private struct OnboardingKeyConnectedCard: View {
-    let provider: AIProvider
-
-    var body: some View {
-        BrandCard {
-            HStack(spacing: 12) {
-                ProviderLogoTile(provider: provider, size: 44)
-                    .overlay(alignment: .bottomTrailing) {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.subheadline.weight(.bold))
-                            .foregroundStyle(.white, Theme.success)
-                            .background(Circle().fill(.white).padding(1))
-                            .offset(x: 5, y: 5)
-                    }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("\(provider.shortName) connected",
-                         comment: "Onboarding: the user's own AI key works; argument is Gemini or ChatGPT")
-                        .font(.headline)
-                        .foregroundStyle(Theme.textPrimary)
-                    Text("Key Brain will use your key for every tool.")
-                        .font(.footnote)
-                        .foregroundStyle(Theme.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -1052,13 +1020,27 @@ private struct OnboardingReadyStep: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // The key jumps when they get here, standing on the summary card.
+            KeyCharacterView(mood: isActive ? .done : .idle, size: 170)
+                .padding(.top, -34)
+                .padding(.bottom, -20)
+                .zIndex(1)
+            card
+        }
+        .overlay(alignment: .top) { ConfettiBurst(isActive: isActive).allowsHitTesting(false) }
+        .sensoryFeedback(.success, trigger: isActive) { _, active in active }
+    }
+
+    private var card: some View {
+        VStack(spacing: 0) {
             ForEach(summary) { item in
                 HStack(spacing: 12) {
-                    Image(systemName: item.icon)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.accent)
-                        .frame(width: 34, height: 34)
-                        .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    OnboardingIconCircle(tint: Theme.accent) {
+                        Image(systemName: item.icon)
+                            .font(.body.weight(.semibold))
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(Theme.accent)
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: item.label)
                             .font(.caption.weight(.semibold))
@@ -1074,15 +1056,11 @@ private struct OnboardingReadyStep: View {
                 .padding(.vertical, 12)
                 .accessibilityElement(children: .combine)
                 if item.id != summary.last?.id {
-                    Rectangle().fill(Theme.cardStroke).frame(height: 1).padding(.leading, 62)
+                    Rectangle().fill(Theme.cardStroke).frame(height: 1).padding(.leading, 70)
                 }
             }
         }
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
-        .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
-        .overlay(alignment: .top) { ConfettiBurst(isActive: isActive).allowsHitTesting(false) }
-        .sensoryFeedback(.success, trigger: isActive) { _, active in active }
+        .glassCard()
     }
 }
 
@@ -1091,11 +1069,8 @@ private struct OnboardingReadyStep: View {
 struct OnboardingControls: View {
     let isFirst: Bool
     let isLast: Bool
-    /// The free key step with no key yet: "Get my free key" + a "Later" arrow.
-    var asksForKey = false
     let onBack: () -> Void
     let onNext: () -> Void
-    var onGetKey: () -> Void = {}
 
     var body: some View {
         HStack(spacing: 12) {
@@ -1105,31 +1080,19 @@ struct OnboardingControls: View {
                 .transition(.move(edge: .leading).combined(with: .opacity))
             }
 
-            if asksForKey {
-                BrandButton(
-                    title: String(localized: "Get my free key",
-                                  comment: "Onboarding button: opens Google AI Studio to get a free Gemini key"),
-                    systemImage: "arrow.up.right",
-                    kind: .accent,
-                    action: onGetKey
-                )
-                // Later: the same square as Back, so the row stays even.
-                OnboardingSquareButton(systemImage: "chevron.right", action: onNext)
-                    .accessibilityLabel(Text("Later", comment: "Onboarding: move on without adding an AI key now"))
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
-            } else {
-                BrandButton(
-                    title: isLast
-                        ? String(localized: "Let's go", comment: "Onboarding button on the last step")
-                        : String(localized: "Continue", comment: "Onboarding button: go to the next page"),
-                    systemImage: "arrow.right",
-                    kind: .accent,
-                    action: onNext
-                )
-            }
+            BrandButton(
+                title: isLast
+                    ? String(localized: "Let's go", comment: "Onboarding button on the last step")
+                    : String(localized: "Continue", comment: "Onboarding button: go to the next page"),
+                systemImage: "arrow.right",
+                kind: .accent,
+                action: onNext
+            )
+            .accessibilityIdentifier("onboarding.next")
         }
+        // One row has to fit; the page itself grows with any text size.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .animation(.spring(response: 0.3, dampingFraction: 0.85), value: isFirst)
-        .animation(.easeOut(duration: 0.2), value: asksForKey)
         .padding(.horizontal, 24)
         .padding(.top, 12)
         .padding(.bottom, 12)
@@ -1138,7 +1101,7 @@ struct OnboardingControls: View {
 
 // MARK: - Building blocks
 
-/// The square keycap beside the onboarding's main button (Back, Later).
+/// The round button beside the onboarding's main button (Back).
 private struct OnboardingSquareButton: View {
     let systemImage: String
     let action: () -> Void
@@ -1149,86 +1112,217 @@ private struct OnboardingSquareButton: View {
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .flipsForRightToLeftLayoutDirection(true)
-                .frame(width: 54, height: 54)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Theme.cardStroke, lineWidth: 1)
-                )
+                .frame(width: 56, height: 56)
+                .background(.white.opacity(0.75), in: Circle())
+                .overlay(Circle().stroke(Glass.stroke, lineWidth: 1))
+                .contentShape(Circle())
         }
-        .buttonStyle(KeycapButtonStyle(face: Theme.card, lip: Color(hex: 0xD9D4E6)))
+        .buttonStyle(PillButtonStyle())
     }
 }
 
-/// A selectable card used for languages, typing, goals and tones.
-private struct OnboardingChoiceChip: View {
+/// An answer to pick: the same card as in the Tools tab. A colored round icon,
+/// the name, one plain sentence, and a black check once it's chosen.
+private struct OnboardingChoiceCard: View {
+    enum Icon {
+        case symbol(String)
+        case tool(RefineMode)
+        /// A language's first letter, in its own script.
+        case letter(String)
+
+        /// The first letter of the language's own name. Arabic and Urdu start
+        /// with a plain stroke, so they get a letter people recognize.
+        static func language(_ name: String) -> Icon {
+            if name.hasPrefix("ال") { return .letter(String(name.dropFirst(2).prefix(1))) }
+            if name.hasPrefix("ا") { return .letter("ے") }
+            return .letter(String(name.prefix(1)))
+        }
+    }
+    enum Style {
+        /// Full width, the check at the end.
+        case row
+        /// Half width, the words under the icon.
+        case tile
+        /// Half width, the words beside the icon.
+        case compact
+    }
+
     let title: String
     var detail: String? = nil
-    var emoji: String? = nil
-    var icon: String? = nil
-    /// A tool or tone: shows Key Brain's own icon for it.
-    var tool: RefineMode? = nil
+    let icon: Icon
+    var tint: Color = Theme.accent
     let isSelected: Bool
     var isMultiple = false
-    /// Short labels (tones) stay on one line and shrink a little instead.
-    var singleLine = false
+    var style: Style = .row
     let action: () -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var radius: CGFloat { style == .row ? Glass.cardRadius : Glass.tileRadius }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                if let tool {
-                    ToolIcon(mode: tool, size: 24, color: isSelected ? .white : nil)
-                } else if let emoji {
-                    Text(verbatim: emoji).font(.title3)
-                } else if let icon {
-                    Image(systemName: icon)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(isSelected ? .white : Theme.accent)
+            content
+                .padding(style == .compact ? 12 : 14)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: style == .tile ? .topLeading : .leading)
+                .glassCard(radius: radius)
+                .overlay {
+                    RoundedRectangle(cornerRadius: radius, style: .continuous)
+                        .strokeBorder(Theme.ink, lineWidth: 1.5)
+                        .opacity(isSelected ? 1 : 0)
                 }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: title)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(isSelected ? .white : Theme.textPrimary)
-                        .multilineTextAlignment(.leading)
-                        .lineLimit(singleLine ? 1 : nil)
-                        .minimumScaleFactor(singleLine ? 0.7 : 1)
-                        .fixedSize(horizontal: false, vertical: !singleLine)
-                    if let detail {
-                        Text(verbatim: detail)
-                            .font(.caption)
-                            .foregroundStyle(isSelected ? .white.opacity(0.85) : Theme.textSecondary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.leading)
+                // No room beside the words on a small card: on its corner.
+                .overlay(alignment: .topTrailing) {
+                    if style == .compact, isSelected {
+                        check.offset(x: 5, y: -5).transition(.scale.combined(with: .opacity))
                     }
                 }
-                Spacer(minLength: 0)
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.body)
-                        .foregroundStyle(.white)
-                        .transition(.scale.combined(with: .opacity))
-                } else if isMultiple {
-                    Image(systemName: "plus.circle")
-                        .font(.body)
-                        .foregroundStyle(Theme.cardStroke)
-                }
-            }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-            .background(isSelected ? Theme.accent : Theme.card,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(isSelected ? Theme.accent : Theme.cardStroke, lineWidth: 1)
-            )
-            .shadow(color: isSelected ? Theme.accent.opacity(0.25) : .clear, radius: 10, y: 5)
-            .scaleEffect(isSelected ? 1.02 : 1)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isSelected)
-            .contentShape(Rectangle())
+                .animation(.spring(response: 0.3, dampingFraction: 0.75), value: isSelected)
+                .contentShape(Rectangle())
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        // One column at accessibility text sizes, so every card is a row.
+        if style == .tile, !typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(alignment: .top) {
+                    circle(size: 42)
+                    Spacer(minLength: 0)
+                    check
+                }
+                words
+            }
+        } else {
+            HStack(spacing: style == .compact ? 10 : 12) {
+                if !typeSize.isAccessibilitySize { circle(size: style == .compact ? 36 : 46) }
+                words
+                Spacer(minLength: 0)
+                if style != .compact { check }
+            }
+        }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(verbatim: title)
+                .font(style == .compact ? .subheadline.weight(.semibold) : .headline)
+                .foregroundStyle(Theme.textPrimary)
+                .minimumScaleFactor(style == .compact ? 0.8 : 1)
+            if let detail {
+                Text(verbatim: detail)
+                    .font(style == .compact ? .caption : .footnote)
+                    .foregroundStyle(Theme.textSecondary)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func circle(size: CGFloat) -> some View {
+        Group {
+            switch icon {
+            case .symbol(let name):
+                Image(systemName: name).font(.system(size: size * 0.4, weight: .semibold)).symbolRenderingMode(.hierarchical)
+            case .tool(let mode):
+                ToolIcon(mode: mode, size: size * 0.56)
+            case .letter(let letter):
+                Text(verbatim: letter).font(.system(size: size * 0.44, weight: .semibold))
+            }
+        }
+        .foregroundStyle(tint)
+        .frame(width: size, height: size)
+        .background(tint.opacity(0.12), in: Circle())
+        .accessibilityHidden(true)
+    }
+
+    private var check: some View {
+        Image(systemName: isSelected ? "checkmark" : "plus")
+            .font(.system(size: 12, weight: .bold))
+            .foregroundStyle(isSelected ? .white : Theme.textPrimary)
+            .opacity(isSelected || isMultiple ? 1 : 0)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: style == .compact ? 22 : 30, height: style == .compact ? 22 : 30)
+            .background(isSelected ? Theme.ink : .white, in: Circle())
+            // One answer only: an empty ring, like a radio button.
+            .overlay(Circle().strokeBorder(Theme.textTertiary.opacity(0.45), lineWidth: 1.5)
+                .opacity(isSelected || isMultiple ? 0 : 1))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Two columns, or one at accessibility text sizes.
+private struct OnboardingCardGrid<Content: View>: View {
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2),
+                  spacing: 10) { content }
+    }
+}
+
+/// A round tinted icon, as on the cards.
+private struct OnboardingIconCircle<Icon: View>: View {
+    let tint: Color
+    @ViewBuilder var icon: Icon
+
+    var body: some View {
+        icon
+            .frame(width: 42, height: 42)
+            .background(tint.opacity(0.12), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
+
+private extension WritingProblem {
+    var tint: Color {
+        switch self {
+        case .grammarWorry: return RefineMode.grammar.iconTint(dark: false)
+        case .rereading: return RefineMode.improve.iconTint(dark: false)
+        case .soundsRude: return RefineMode.friendly.iconTint(dark: false)
+        case .ownLanguage: return RefineMode.transliterate.iconTint(dark: false)
+        case .otherApps: return RefineMode.rephrase.iconTint(dark: false)
+        }
+    }
+
+    var about: String {
+        switch self {
+        case .grammarWorry: return String(localized: "You're never quite sure it's correct.", comment: "Onboarding card: under I worry about my grammar")
+        case .rereading: return String(localized: "Even a short message takes a long time.", comment: "Onboarding card: under I read it again and again before I send it")
+        case .soundsRude: return String(localized: "You mean it nicely, but it may not read that way.", comment: "Onboarding card: under I worry it sounds rude")
+        case .ownLanguage: return String(localized: "The right English words don't come fast enough.", comment: "Onboarding card: under I say it better in my own language")
+        case .otherApps: return String(localized: "Copy, fix, copy back. Every single time.", comment: "Onboarding card: under I paste it into another app to fix it first")
+        }
+    }
+}
+
+private extension WritingGoal {
+    var tint: Color {
+        switch self {
+        case .work: return RefineMode.formal.iconTint(dark: false)
+        case .email: return RefineMode.casual.iconTint(dark: false)
+        case .friends: return RefineMode.friendly.iconTint(dark: false)
+        case .social: return RefineMode.confident.iconTint(dark: false)
+        case .study: return RefineMode.improve.iconTint(dark: false)
+        case .customers: return RefineMode.relaxed.iconTint(dark: false)
+        case .jobs: return RefineMode.summarize.iconTint(dark: false)
+        }
+    }
+
+    var about: String {
+        switch self {
+        case .work: return String(localized: "Chats with your team and your boss.", comment: "Onboarding card: under Work messages")
+        case .email: return String(localized: "From a quick note to a formal letter.", comment: "Onboarding card: under Emails")
+        case .friends: return String(localized: "Plans, jokes and everyday news.", comment: "Onboarding card: under Chats with friends & family")
+        case .social: return String(localized: "Captions, comments and posts.", comment: "Onboarding card: under Social media posts")
+        case .study: return String(localized: "Essays, reports and notes to teachers.", comment: "Onboarding card: under Studies & assignments")
+        case .customers: return String(localized: "Answers, offers and updates.", comment: "Onboarding card: under Customer messages")
+        case .jobs: return String(localized: "Your CV, cover letters and interview emails.", comment: "Onboarding card: under Job applications")
+        }
     }
 }
 
@@ -1266,12 +1360,7 @@ private struct DemoCard<Content: View>: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .stroke(accent ? Theme.accent.opacity(0.35) : Theme.cardStroke, lineWidth: accent ? 1.5 : 1)
-        )
-        .shadow(color: accent ? Theme.accent.opacity(0.14) : Theme.shadowSoft, radius: 18, x: 0, y: 10)
+        .glassCard()
     }
 }
 
@@ -1328,7 +1417,7 @@ private struct DemoBubble: View {
                 .foregroundStyle(isOutgoing ? .white : Theme.textPrimary)
                 .padding(.horizontal, 16).padding(.vertical, 12)
                 .background(
-                    isOutgoing ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Theme.card),
+                    isOutgoing ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Glass.fill),
                     in: RoundedRectangle(cornerRadius: 20, style: .continuous)
                 )
                 .overlay(
@@ -1403,26 +1492,9 @@ private struct ConfettiBurst: View {
     }
 }
 
-/// Lays content out at `designHeight` and scales it down to fit smaller
-/// screens, so it never crowds the copy on an iPhone SE.
-struct FitToHeight<Content: View>: View {
-    let designHeight: CGFloat
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        GeometryReader { geo in
-            let scale = min(1, geo.size.height / designHeight)
-            content
-                .frame(width: geo.size.width / max(scale, 0.01), height: designHeight)
-                .scaleEffect(scale)
-                .frame(width: geo.size.width, height: geo.size.height)
-        }
-    }
-}
-
 // MARK: - Demo: what changed
 
-/// Marks the words Key Brain changed in the grammar demo, so the fixes are
+/// Marks the words KIVO changed in the grammar demo, so the fixes are
 /// easy to spot ("has went" → "went", "were their" → "was there").
 enum OnboardingDemoChanges {
     static func highlighted(_ output: String, from input: String, enabled: Bool) -> AttributedString {

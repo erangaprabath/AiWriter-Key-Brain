@@ -27,7 +27,7 @@ struct KeyboardAppearanceView: View {
                     }
                     .padding(20)
                 }
-                .background(Theme.canvas.ignoresSafeArea())
+                .background(GlassBackdrop())
                 .navigationTitle("Keyboard appearance")
                 .navigationBarTitleDisplayMode(.inline)
             } else {

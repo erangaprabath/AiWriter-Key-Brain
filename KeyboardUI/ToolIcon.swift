@@ -2,7 +2,7 @@
 //  ToolIcon.swift
 //  KeyboardUI (shared)
 //
-//  Key Brain's own icons for every AI tool and tone, used in the keyboard and
+//  KIVO's own icons for every AI tool and tone, used in the keyboard and
 //  the app instead of SF Symbols and emoji. One style for all of them: drawn
 //  on a 24 × 24 grid, a soft fill (the color at low opacity) behind rounded
 //  1.8 pt outlines, so they read as one family in light, dark and on the
@@ -39,6 +39,15 @@ enum IconImages {
         return found
     }
 
+    /// The picture's pixels, to cut frames out of.
+    static func pixels(_ name: String) -> CGImage? {
+        #if canImport(UIKit)
+        return UIImage(named: name)?.cgImage
+        #else
+        return macImage(name)?.cgImage(forProposedRect: nil, context: nil, hints: nil)
+        #endif
+    }
+
     /// The icon as a SwiftUI image: from the asset catalog in the app, or
     /// straight from the catalog's files in the macOS screenshot renderer
     /// (run from the project folder).
@@ -55,7 +64,7 @@ enum IconImages {
     private static var macCache: [String: NSImage] = [:]
     private static func macImage(_ name: String) -> NSImage? {
         if let cached = macCache[name] { return cached }
-        // Key Brain for Mac ships the catalog; the screenshot renderer reads the files.
+        // KIVO for Mac ships the catalog; the screenshot renderer reads the files.
         if let bundled = NSImage(named: name) {
             macCache[name] = bundled
             return bundled
@@ -127,6 +136,8 @@ struct QuickToolIcon: View {
             ToolIcon(mode: .simplify, size: size, color: color)
         case .translateMessage:
             ToolIcon(mode: .translate, size: size, color: color)
+        case .write(let situation):
+            SituationIcon(situation: situation, size: size, color: color)
         }
     }
 }
@@ -156,14 +167,15 @@ struct SituationIcon: View {
     @Environment(\.keyboardPalette) private var palette
     let situation: WritingSituation
     var size: CGFloat = 20
+    var color: Color? = nil
 
     var body: some View {
         if IconImages.has("situation.\(situation.rawValue)") {
             IconImage(name: "situation.\(situation.rawValue)", size: size,
-                      color: situation.iconTint(dark: palette.isDark))
+                      color: color ?? situation.iconTint(dark: palette.isDark))
         } else {
             IconArtwork(layers: SituationIconArt.layers(for: situation), size: size,
-                        tint: situation.iconTint(dark: palette.isDark))
+                        tint: color ?? situation.iconTint(dark: palette.isDark))
         }
     }
 }
@@ -200,6 +212,7 @@ extension QuickTool {
         case .reply: return Color(hex: dark ? 0x22D3EE : 0x0891B2)   // cyan
         case .simplifyMessage: return RefineMode.simplify.iconTint(dark: dark)
         case .translateMessage: return RefineMode.translate.iconTint(dark: dark)
+        case .write(let situation): return situation.iconTint(dark: dark)
         }
     }
 }

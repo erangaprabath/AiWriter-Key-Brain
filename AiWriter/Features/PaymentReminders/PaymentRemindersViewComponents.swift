@@ -108,8 +108,8 @@ private struct PaymentRemindersPermissionCard: View {
                  button: String(localized: "Allow notifications", comment: "Button: ask iOS for notification permission"),
                  action: actions.onAllow)
         case .denied:
-            card(text: String(localized: "Notifications are off for Key Brain, so no reminders will show. Turn them on in iOS Settings.", comment: "Payment reminders: notifications denied"),
-                 button: String(localized: "Open iOS Settings", comment: "Button: open Key Brain's notification settings"),
+            card(text: String(localized: "Notifications are off for KIVO, so no reminders will show. Turn them on in iOS Settings.", comment: "Payment reminders: notifications denied"),
+                 button: String(localized: "Open iOS Settings", comment: "Button: open KIVO's notification settings"),
                  action: actions.onOpenSettings)
         }
     }

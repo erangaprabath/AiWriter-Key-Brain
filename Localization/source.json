@@ -1,12 +1,12 @@
 [
  {
   "key": "AiWriter/InfoPlist.xcstrings|NSMicrophoneUsageDescription",
-  "source": "Key Brain uses the microphone so you can dictate your text.",
+  "source": "KIVO uses the microphone so you can dictate your text.",
   "note": "Privacy - Microphone Usage Description"
  },
  {
   "key": "AiWriter/InfoPlist.xcstrings|NSSpeechRecognitionUsageDescription",
-  "source": "Key Brain turns your speech into text.",
+  "source": "KIVO turns your speech into text.",
   "note": "Privacy - Speech Recognition Usage Description"
  },
  {
@@ -95,8 +95,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|%@ took too long to answer. Try again, or pick a faster model in Key Brain's Settings.",
-  "source": "%@ took too long to answer. Try again, or pick a faster model in Key Brain's Settings.",
+  "key": "Core/Localizable.xcstrings|%@ took too long to answer. Try again, or pick a faster model in KIVO's Settings.",
+  "source": "%@ took too long to answer. Try again, or pick a faster model in KIVO's Settings.",
   "note": "%@ is the AI company: Google or OpenAI"
  },
  {
@@ -262,12 +262,12 @@
  {
   "key": "Core/Localizable.xcstrings|AI tools use",
   "source": "AI tools use",
-  "note": "Section title above the choice of Key Brain AI, Gemini or ChatGPT"
+  "note": "Section title above the choice of KIVO AI, Gemini or ChatGPT"
  },
  {
   "key": "Core/Localizable.xcstrings|AI tools use %@. Change",
   "source": "AI tools use %@. Change",
-  "note": "VoiceOver label of the AI switcher pill; the value is an AI name such as 'Key Brain AI' or 'Gemini'"
+  "note": "VoiceOver label of the AI switcher pill; the value is an AI name such as 'KIVO AI' or 'Gemini'"
  },
  {
   "key": "Core/Localizable.xcstrings|AI tools use this key",
@@ -305,8 +305,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Add Key Brain AI: no API key or AI bills needed.",
-  "source": "Add Key Brain AI: no API key or AI bills needed.",
+  "key": "Core/Localizable.xcstrings|Add KIVO AI: no API key or AI bills needed.",
+  "source": "Add KIVO AI: no API key or AI bills needed.",
   "note": ""
  },
  {
@@ -315,13 +315,13 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Add the Key Brain keyboard",
-  "source": "Add the Key Brain keyboard",
+  "key": "Core/Localizable.xcstrings|Add the KIVO keyboard",
+  "source": "Add the KIVO keyboard",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Add your Gemini or ChatGPT key in the Key Brain app, or upgrade to Pro.",
-  "source": "Add your Gemini or ChatGPT key in the Key Brain app, or upgrade to Pro.",
+  "key": "Core/Localizable.xcstrings|Add your Gemini or ChatGPT key in the KIVO app, or upgrade to Pro.",
+  "source": "Add your Gemini or ChatGPT key in the KIVO app, or upgrade to Pro.",
   "note": "Keyboard error: on the Own Key plan without a saved API key. 'Pro' is the plan name"
  },
  {
@@ -350,8 +350,8 @@
   "note": "Button: allow AI processing"
  },
  {
-  "key": "Core/Localizable.xcstrings|Allow AI processing in the Key Brain app to use this tool.",
-  "source": "Allow AI processing in the Key Brain app to use this tool.",
+  "key": "Core/Localizable.xcstrings|Allow AI processing in the KIVO app to use this tool.",
+  "source": "Allow AI processing in the KIVO app to use this tool.",
   "note": ""
  },
  {
@@ -370,8 +370,8 @@
   "note": "AI processing consent status"
  },
  {
-  "key": "Core/Localizable.xcstrings|Already turned it on? Tap the box below, hold 🌐 and choose Key Brain to confirm.",
-  "source": "Already turned it on? Tap the box below, hold 🌐 and choose Key Brain to confirm.",
+  "key": "Core/Localizable.xcstrings|Already turned it on? Tap the box below, hold 🌐 and choose KIVO to confirm.",
+  "source": "Already turned it on? Tap the box below, hold 🌐 and choose KIVO to confirm.",
   "note": ""
  },
  {
@@ -392,7 +392,7 @@
  {
   "key": "Core/Localizable.xcstrings|App language",
   "source": "App language",
-  "note": "Settings row: the language Key Brain is shown in"
+  "note": "Settings row: the language KIVO is shown in"
  },
  {
   "key": "Core/Localizable.xcstrings|Appearance",
@@ -625,13 +625,13 @@
   "note": "Section title: keyboard color options"
  },
  {
-  "key": "Core/Localizable.xcstrings|Come back here and paste it. Key Brain checks it right away.",
-  "source": "Come back here and paste it. Key Brain checks it right away.",
+  "key": "Core/Localizable.xcstrings|Come back here and paste it. KIVO checks it right away.",
+  "source": "Come back here and paste it. KIVO checks it right away.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Come back to Key Brain and tap Paste.",
-  "source": "Come back to Key Brain and tap Paste.",
+  "key": "Core/Localizable.xcstrings|Come back to KIVO and tap Paste.",
+  "source": "Come back to KIVO and tap Paste.",
   "note": "Paste is the system Paste button on this screen"
  },
  {
@@ -645,8 +645,8 @@
   "note": "Tone name for rewriting text"
  },
  {
-  "key": "Core/Localizable.xcstrings|Confirmed once you open Key Brain in any app.",
-  "source": "Confirmed once you open Key Brain in any app.",
+  "key": "Core/Localizable.xcstrings|Confirmed once you open KIVO in any app.",
+  "source": "Confirmed once you open KIVO in any app.",
   "note": ""
  },
  {
@@ -655,8 +655,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, Key Brain's AI service isn't used.",
-  "source": "Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, Key Brain's AI service isn't used.",
+  "key": "Core/Localizable.xcstrings|Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, KIVO's AI service isn't used.",
+  "source": "Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, KIVO's AI service isn't used.",
   "note": ""
  },
  {
@@ -670,8 +670,8 @@
   "note": "Onboarding button: go to the next page\nPaywall button that buys the selected plan"
  },
  {
-  "key": "Core/Localizable.xcstrings|Continue to Key Brain",
-  "source": "Continue to Key Brain",
+  "key": "Core/Localizable.xcstrings|Continue to KIVO",
+  "source": "Continue to KIVO",
   "note": ""
  },
  {
@@ -770,13 +770,13 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Counts Key Brain's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
-  "source": "Counts Key Brain's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
+  "key": "Core/Localizable.xcstrings|Counts KIVO's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
+  "source": "Counts KIVO's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Counts Key Brain's requests only. OpenAI's usage page shows your whole account and what it costs.",
-  "source": "Counts Key Brain's requests only. OpenAI's usage page shows your whole account and what it costs.",
+  "key": "Core/Localizable.xcstrings|Counts KIVO's requests only. OpenAI's usage page shows your whole account and what it costs.",
+  "source": "Counts KIVO's requests only. OpenAI's usage page shows your whole account and what it costs.",
   "note": ""
  },
  {
@@ -875,18 +875,18 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Every Key Brain tool and tone",
-  "source": "Every Key Brain tool and tone",
+  "key": "Core/Localizable.xcstrings|Every KIVO tool and tone",
+  "source": "Every KIVO tool and tone",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
-  "source": "Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.",
+  "key": "Core/Localizable.xcstrings|Every KIVO tool, running on your own key. KIVO AI isn't included. KIVO Pro includes own keys at no extra cost.",
+  "source": "Every KIVO tool, running on your own key. KIVO AI isn't included. KIVO Pro includes own keys at no extra cost.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Every Key Brain tool, the same as on the keyboard.",
-  "source": "Every Key Brain tool, the same as on the keyboard.",
+  "key": "Core/Localizable.xcstrings|Every KIVO tool, the same as on the keyboard.",
+  "source": "Every KIVO tool, the same as on the keyboard.",
   "note": ""
  },
  {
@@ -925,8 +925,8 @@
   "note": "Language name in the Translate list"
  },
  {
-  "key": "Core/Localizable.xcstrings|First, pick the language you want to use Key Brain in. It changes right away.",
-  "source": "First, pick the language you want to use Key Brain in. It changes right away.",
+  "key": "Core/Localizable.xcstrings|First, pick the language you want to use KIVO in. It changes right away.",
+  "source": "First, pick the language you want to use KIVO in. It changes right away.",
   "note": ""
  },
  {
@@ -955,8 +955,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Flip the Key Brain switch on to add it to your keyboards.",
-  "source": "Flip the Key Brain switch on to add it to your keyboards.",
+  "key": "Core/Localizable.xcstrings|Flip the KIVO switch on to add it to your keyboards.",
+  "source": "Flip the KIVO switch on to add it to your keyboards.",
   "note": ""
  },
  {
@@ -1140,8 +1140,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Here's your Key Brain. Next, add the keyboard to your iPhone and start writing.",
-  "source": "Here's your Key Brain. Next, add the keyboard to your iPhone and start writing.",
+  "key": "Core/Localizable.xcstrings|Here's your KIVO. Next, add the keyboard to your iPhone and start writing.",
+  "source": "Here's your KIVO. Next, add the keyboard to your iPhone and start writing.",
   "note": ""
  },
  {
@@ -1150,8 +1150,8 @@
   "note": "Onboarding demo: the same message rewritten in a friendly, warmer tone"
  },
  {
-  "key": "Core/Localizable.xcstrings|Hi! Let's set up\nKey Brain for you.",
-  "source": "Hi! Let's set up\nKey Brain for you.",
+  "key": "Core/Localizable.xcstrings|Hi! Let's set up\nKIVO for you.",
+  "source": "Hi! Let's set up\nKIVO for you.",
   "note": ""
  },
  {
@@ -1235,8 +1235,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|In any app, tap and hold the 🌐 globe key and pick Key Brain.",
-  "source": "In any app, tap and hold the 🌐 globe key and pick Key Brain.",
+  "key": "Core/Localizable.xcstrings|In any app, tap and hold the 🌐 globe key and pick KIVO.",
+  "source": "In any app, tap and hold the 🌐 globe key and pick KIVO.",
   "note": ""
  },
  {
@@ -1250,9 +1250,9 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Included with Key Brain",
-  "source": "Included with Key Brain",
-  "note": "Under 'Key Brain AI' in the keyboard's AI choice list (vs. the user's own Gemini/ChatGPT key)"
+  "key": "Core/Localizable.xcstrings|Included with KIVO",
+  "source": "Included with KIVO",
+  "note": "Under 'KIVO AI' in the keyboard's AI choice list (vs. the user's own Gemini/ChatGPT key)"
  },
  {
   "key": "Core/Localizable.xcstrings|Indonesian",
@@ -1275,8 +1275,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|It's near the top of the Key Brain settings page.",
-  "source": "It's near the top of the Key Brain settings page.",
+  "key": "Core/Localizable.xcstrings|It's near the top of the KIVO settings page.",
+  "source": "It's near the top of the KIVO settings page.",
   "note": ""
  },
  {
@@ -1315,43 +1315,43 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain",
-  "source": "Key Brain",
+  "key": "Core/Localizable.xcstrings|KIVO",
+  "source": "KIVO",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain Pro",
-  "source": "Key Brain Pro",
+  "key": "Core/Localizable.xcstrings|KIVO Pro",
+  "source": "KIVO Pro",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain Pro is active",
-  "source": "Key Brain Pro is active",
+  "key": "Core/Localizable.xcstrings|KIVO Pro is active",
+  "source": "KIVO Pro is active",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
-  "source": "Key Brain adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
+  "key": "Core/Localizable.xcstrings|KIVO adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
+  "source": "KIVO adds no AI charges. Google may charge your account, depending on your Gemini API plan.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
-  "source": "Key Brain adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
+  "key": "Core/Localizable.xcstrings|KIVO adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
+  "source": "KIVO adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain and its keyboard will use it. Your iPhone stays the same.",
-  "source": "Key Brain and its keyboard will use it. Your iPhone stays the same.",
+  "key": "Core/Localizable.xcstrings|KIVO and its keyboard will use it. Your iPhone stays the same.",
+  "source": "KIVO and its keyboard will use it. Your iPhone stays the same.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain uses an external AI service to rewrite, translate and polish your text.",
-  "source": "Key Brain uses an external AI service to rewrite, translate and polish your text.",
+  "key": "Core/Localizable.xcstrings|KIVO uses an external AI service to rewrite, translate and polish your text.",
+  "source": "KIVO uses an external AI service to rewrite, translate and polish your text.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Key Brain will use your key for every tool.",
-  "source": "Key Brain will use your key for every tool.",
+  "key": "Core/Localizable.xcstrings|KIVO will use your key for every tool.",
+  "source": "KIVO will use your key for every tool.",
   "note": ""
  },
  {
@@ -1875,8 +1875,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Own Key plan · add Key Brain AI",
-  "source": "Own Key plan · add Key Brain AI",
+  "key": "Core/Localizable.xcstrings|Own Key plan · add KIVO AI",
+  "source": "Own Key plan · add KIVO AI",
   "note": ""
  },
  {
@@ -1910,8 +1910,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Paste it in Key Brain",
-  "source": "Paste it in Key Brain",
+  "key": "Core/Localizable.xcstrings|Paste it in KIVO",
+  "source": "Paste it in KIVO",
   "note": ""
  },
  {
@@ -1960,13 +1960,13 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Pick how you write. Key Brain turns it into clear English.",
-  "source": "Pick how you write. Key Brain turns it into clear English.",
+  "key": "Core/Localizable.xcstrings|Pick how you write. KIVO turns it into clear English.",
+  "source": "Pick how you write. KIVO turns it into clear English.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Pick the language you write in English letters. Key Brain turns it into clear English.",
-  "source": "Pick the language you write in English letters. Key Brain turns it into clear English.",
+  "key": "Core/Localizable.xcstrings|Pick the language you write in English letters. KIVO turns it into clear English.",
+  "source": "Pick the language you write in English letters. KIVO turns it into clear English.",
   "note": ""
  },
  {
@@ -2215,13 +2215,13 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Run Key Brain on your own Google Gemini key. It's free to start and takes about 2 minutes.",
-  "source": "Run Key Brain on your own Google Gemini key. It's free to start and takes about 2 minutes.",
+  "key": "Core/Localizable.xcstrings|Run KIVO on your own Google Gemini key. It's free to start and takes about 2 minutes.",
+  "source": "Run KIVO on your own Google Gemini key. It's free to start and takes about 2 minutes.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
-  "source": "Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.",
+  "key": "Core/Localizable.xcstrings|Run KIVO's AI tools on your own Google Gemini or ChatGPT account.",
+  "source": "Run KIVO's AI tools on your own Google Gemini or ChatGPT account.",
   "note": ""
  },
  {
@@ -2305,9 +2305,9 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ Key Brain.",
-  "source": "Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ Key Brain.",
-  "note": "iOS Settings path; use the menu names iOS shows in this language. Keep “Key Brain” as is."
+  "key": "Core/Localizable.xcstrings|Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ KIVO.",
+  "source": "Settings ▸ General ▸ Keyboard ▸ Keyboards ▸ Add New Keyboard ▸ KIVO.",
+  "note": "iOS Settings path; use the menu names iOS shows in this language. Keep “KIVO” as is."
  },
  {
   "key": "Core/Localizable.xcstrings|Setup guide",
@@ -2470,8 +2470,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Start your free trial in the Key Brain app to use AI tools.",
-  "source": "Start your free trial in the Key Brain app to use AI tools.",
+  "key": "Core/Localizable.xcstrings|Start your free trial in the KIVO app to use AI tools.",
+  "source": "Start your free trial in the KIVO app to use AI tools.",
   "note": "Keyboard error: AI tools need a subscription"
  },
  {
@@ -2490,8 +2490,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Subscribe to keep writing with Key Brain.",
-  "source": "Subscribe to keep writing with Key Brain.",
+  "key": "Core/Localizable.xcstrings|Subscribe to keep writing with KIVO.",
+  "source": "Subscribe to keep writing with KIVO.",
   "note": ""
  },
  {
@@ -2542,7 +2542,7 @@
  {
   "key": "Core/Localizable.xcstrings|Switch",
   "source": "Switch",
-  "note": "Button after an error with the user's own AI key: choose another AI (e.g. Key Brain AI)"
+  "note": "Button after an error with the user's own AI key: choose another AI (e.g. KIVO AI)"
  },
  {
   "key": "Core/Localizable.xcstrings|Switch AI",
@@ -2550,8 +2550,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Switch to Key Brain",
-  "source": "Switch to Key Brain",
+  "key": "Core/Localizable.xcstrings|Switch to KIVO",
+  "source": "Switch to KIVO",
   "note": ""
  },
  {
@@ -2565,8 +2565,8 @@
   "note": "Language name in the Translate list"
  },
  {
-  "key": "Core/Localizable.xcstrings|Tap %@ and see what Key Brain does with your message.",
-  "source": "Tap %@ and see what Key Brain does with your message.",
+  "key": "Core/Localizable.xcstrings|Tap %@ and see what KIVO does with your message.",
+  "source": "Tap %@ and see what KIVO does with your message.",
   "note": ""
  },
  {
@@ -2620,13 +2620,13 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Tap here, then switch to Key Brain",
-  "source": "Tap here, then switch to Key Brain",
+  "key": "Core/Localizable.xcstrings|Tap here, then switch to KIVO",
+  "source": "Tap here, then switch to KIVO",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Tap the button below — it opens Key Brain's page in the Settings app.",
-  "source": "Tap the button below — it opens Key Brain's page in the Settings app.",
+  "key": "Core/Localizable.xcstrings|Tap the button below — it opens KIVO's page in the Settings app.",
+  "source": "Tap the button below — it opens KIVO's page in the Settings app.",
   "note": ""
  },
  {
@@ -2685,8 +2685,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Thanks for supporting Key Brain. Every tool is unlocked.",
-  "source": "Thanks for supporting Key Brain. Every tool is unlocked.",
+  "key": "Core/Localizable.xcstrings|Thanks for supporting KIVO. Every tool is unlocked.",
+  "source": "Thanks for supporting KIVO. Every tool is unlocked.",
   "note": ""
  },
  {
@@ -2890,8 +2890,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Turn on Allow Full Access for Key Brain to use AI tools.",
-  "source": "Turn on Allow Full Access for Key Brain to use AI tools.",
+  "key": "Core/Localizable.xcstrings|Turn on Allow Full Access for KIVO to use AI tools.",
+  "source": "Turn on Allow Full Access for KIVO to use AI tools.",
   "note": "Keyboard error. 'Allow Full Access' is the iOS keyboard setting: use iOS's own translation of it"
  },
  {
@@ -2900,8 +2900,8 @@
   "note": "“Allow Full Access” is the iOS switch name; use the name iOS shows in this language"
  },
  {
-  "key": "Core/Localizable.xcstrings|Turn on Key Brain",
-  "source": "Turn on Key Brain",
+  "key": "Core/Localizable.xcstrings|Turn on KIVO",
+  "source": "Turn on KIVO",
   "note": ""
  },
  {
@@ -2960,8 +2960,8 @@
   "note": "Button: puts back the text as it was before the AI tool changed it"
  },
  {
-  "key": "Core/Localizable.xcstrings|Unlock Key Brain Pro",
-  "source": "Unlock Key Brain Pro",
+  "key": "Core/Localizable.xcstrings|Unlock KIVO Pro",
+  "source": "Unlock KIVO Pro",
   "note": ""
  },
  {
@@ -2990,13 +2990,13 @@
   "note": "Argument is Gemini or ChatGPT"
  },
  {
-  "key": "Core/Localizable.xcstrings|Use Key Brain in any language, even if your iPhone is set to another. The keyboard switches too.",
-  "source": "Use Key Brain in any language, even if your iPhone is set to another. The keyboard switches too.",
+  "key": "Core/Localizable.xcstrings|Use KIVO in any language, even if your iPhone is set to another. The keyboard switches too.",
+  "source": "Use KIVO in any language, even if your iPhone is set to another. The keyboard switches too.",
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Use Key Brain's AI tools in every app — Messages, Mail, WhatsApp and more.",
-  "source": "Use Key Brain's AI tools in every app — Messages, Mail, WhatsApp and more.",
+  "key": "Core/Localizable.xcstrings|Use KIVO's AI tools in every app — Messages, Mail, WhatsApp and more.",
+  "source": "Use KIVO's AI tools in every app — Messages, Mail, WhatsApp and more.",
   "note": ""
  },
  {
@@ -3015,8 +3015,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Use your own Gemini or ChatGPT key. Key Brain AI not included.",
-  "source": "Use your own Gemini or ChatGPT key. Key Brain AI not included.",
+  "key": "Core/Localizable.xcstrings|Use your own Gemini or ChatGPT key. KIVO AI not included.",
+  "source": "Use your own Gemini or ChatGPT key. KIVO AI not included.",
   "note": ""
  },
  {
@@ -3060,8 +3060,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through Key Brain's AI service.",
-  "source": "While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through Key Brain's AI service.",
+  "key": "Core/Localizable.xcstrings|While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through KIVO's AI service.",
+  "source": "While this key is in use, text you rewrite goes straight to %@ under your own account's terms. It doesn't pass through KIVO's AI service.",
   "note": "Argument is the AI company: Google or OpenAI"
  },
  {
@@ -3205,8 +3205,8 @@
   "note": "First %@ is Google or OpenAI; second %@ is Google AI Studio or OpenAI Platform"
  },
  {
-  "key": "Core/Localizable.xcstrings|Your %@ key can't use %@. Pick another model in Key Brain's Settings.",
-  "source": "Your %1$@ key can't use %2$@. Pick another model in Key Brain's Settings.",
+  "key": "Core/Localizable.xcstrings|Your %@ key can't use %@. Pick another model in KIVO's Settings.",
+  "source": "Your %1$@ key can't use %2$@. Pick another model in KIVO's Settings.",
   "note": "First %@ is Gemini or ChatGPT; second %@ is an AI model id such as gemini-flash-latest"
  },
  {
@@ -3215,8 +3215,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in Key Brain's Settings, or upgrade to Pro to use Key Brain AI.",
-  "source": "Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in Key Brain's Settings, or upgrade to Pro to use Key Brain AI.",
+  "key": "Core/Localizable.xcstrings|Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in KIVO's Settings, or upgrade to Pro to use KIVO AI.",
+  "source": "Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in KIVO's Settings, or upgrade to Pro to use KIVO AI.",
   "note": ""
  },
  {
@@ -3300,8 +3300,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|Your own AI key is missing. Add it again in Key Brain's Settings.",
-  "source": "Your own AI key is missing. Add it again in Key Brain's Settings.",
+  "key": "Core/Localizable.xcstrings|Your own AI key is missing. Add it again in KIVO's Settings.",
+  "source": "Your own AI key is missing. Add it again in KIVO's Settings.",
   "note": ""
  },
  {
@@ -3335,8 +3335,8 @@
   "note": "Keyboard error: the text was edited while an AI tool was running"
  },
  {
-  "key": "Core/Localizable.xcstrings|Your text goes straight to Google, not through Key Brain",
-  "source": "Your text goes straight to Google, not through Key Brain",
+  "key": "Core/Localizable.xcstrings|Your text goes straight to Google, not through KIVO",
+  "source": "Your text goes straight to Google, not through KIVO",
   "note": ""
  },
  {
@@ -3405,8 +3405,8 @@
   "note": ""
  },
  {
-  "key": "Core/Localizable.xcstrings|iOS asks before Key Brain reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
-  "source": "iOS asks before Key Brain reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
+  "key": "Core/Localizable.xcstrings|iOS asks before KIVO reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
+  "source": "iOS asks before KIVO reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
   "note": "Paste from Other Apps and Allow are the names of the iOS setting and option for this app"
  },
  {

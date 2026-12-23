@@ -10,14 +10,7 @@ import Foundation
 import Combine
 import UIKit
 
-/// The home screen's greeting: the time of day, its icon, and the name.
-struct HomeGreeting: Equatable {
-    let text: String
-    let symbol: String
-    let name: String?
-}
-
-/// The big card at the top of the Write tab: the tool for what they said
+/// The main button on the Write tab: the tool for what they said
 /// they need in onboarding. To English first, then Fix Grammar, otherwise one
 /// of their other picks (chosen once at random and kept).
 struct SignatureTool: Equatable {
@@ -41,6 +34,8 @@ struct SignatureTool: Equatable {
     static func goal(for picked: [HelpGoal], defaults: UserDefaults = .standard) -> HelpGoal {
         if picked.isEmpty || picked.contains(.toEnglish) { return .toEnglish }
         if picked.contains(.grammar) { return .grammar }
+        // Tone's closest card is "Sound more natural".
+        if picked.contains(.tone) { return .natural }
         // Reply ideas need a copied message, so they can't be the Write tab's card.
         let others = picked.filter { $0 == .natural || $0 == .readMessages }
         let pool: [HelpGoal] = others.isEmpty ? [.natural, .readMessages] : others
@@ -59,7 +54,7 @@ struct SignatureTool: Equatable {
                                  detail: String(localized: "Spelling, grammar and punctuation, fixed in one tap. Your words stay yours.", comment: "Write tab signature card text (Fix Grammar)"),
                                  button: RefineMode.grammar.title,
                                  example: OnboardingTry.grammarSample.typed)
-        case .natural:
+        case .natural, .tone:
             return SignatureTool(goal: goal, mode: .improve, language: nil,
                                  title: String(localized: "Sound more natural", comment: "Write tab signature card title (Improve)"),
                                  detail: String(localized: "Clearer, friendlier wording that keeps what you meant.", comment: "Write tab signature card text (Improve)"),
@@ -109,10 +104,53 @@ enum DashboardSetupState {
 
 // MARK: - ViewState
 
+/// What was in the editor before a tool (or Clear) changed it, for Undo.
+struct WriteUndo: Equatable {
+    let text: String
+    let attachments: [Attachment]
+    /// After Clear, Undo goes away as soon as they type something new.
+    let isFromClear: Bool
+}
+
+/// The old words turning into the new ones, in the editor.
+struct WriteMelt: Equatable, Identifiable {
+    let id = UUID()
+    let from: String
+    let to: String
+    let mode: RefineMode
+}
+
+/// Sections that only work with the user's own Gemini or ChatGPT key for now.
+struct WriteOwnKeyNeeds: Equatable {
+    var situations = false
+    var translate = false
+    var replies = false
+
+    static func current() -> WriteOwnKeyNeeds {
+        guard OwnKeyRouting.activeProvider() == nil else { return WriteOwnKeyNeeds() }
+        let server = RemoteConfigStore.shared.current
+        return WriteOwnKeyNeeds(situations: !server.serverSupportsCompose,
+                                translate: !server.serverSupportsTranslate,
+                                replies: !server.serverSupportsReplies)
+    }
+}
+
 struct AIWriterViewState {
     var result: WorkspaceResultState = .data(.idle)
     var setup: DashboardSetupState = .loading
+    /// Suggested replies for the message in the editor.
+    var replies: EditingRepliesState = .data(.none)
+    var undo: WriteUndo? = nil
+    var melt: WriteMelt? = nil
     var showLanguages: Bool = false
+    /// What KIVO AI can't do yet, so it needs the user's own key.
+    var needsOwnKey = WriteOwnKeyNeeds()
+
+    /// The replies card is only there while there's something to show.
+    var showsReplies: Bool {
+        if case .data(let replies) = replies { return !replies.suggestions.isEmpty }
+        return true
+    }
 }
 
 // MARK: - ViewModel
@@ -122,55 +160,31 @@ final class AIWriterViewModel: ObservableObject {
 
     @Published var viewState = AIWriterViewState()
 
-    /// Featured on the dashboard grid, in order.
-    static let quickModes: [RefineMode] = [.improve, .grammar, .rephrase, .summarize, .makeLonger, .humanize]
+    /// The first section, in order. Tones, situations and languages have their own.
+    static let quickModes: [RefineMode] = [.improve, .grammar, .rephrase, .humanize, .summarize, .makeLonger, .simplify, .explain]
 
     let workspace: WorkspaceStore
     private let service: AIRefineService
+    private let replyService: ReplySuggesting
     private var lastMode: RefineMode = .improve
     private var lastLanguage: String?
     private var lastSource: String?
     private var lastInput: String?
     private var task: Task<Void, Never>?
+    private var replyTask: Task<Void, Never>?
 
     /// Defaults are resolved here (on the main actor), not in the signature.
-    init(workspace: WorkspaceStore? = nil, service: AIRefineService? = nil) {
+    init(workspace: WorkspaceStore? = nil, service: AIRefineService? = nil, replyService: ReplySuggesting? = nil) {
         self.workspace = workspace ?? .shared
         self.service = service ?? AppServices.refine
+        self.replyService = replyService ?? AppServices.replies
     }
 
     // MARK: - Load
 
     func loadSetup() async {
         viewState.setup = .data(KeyboardSetup.currentStatus())
-    }
-
-    /// "Good evening" with a moon, and their name once they've told us it.
-    var greeting: HomeGreeting {
-        let hour = Calendar.current.component(.hour, from: Date())
-        let name = AppSettingsStore.shared.userProfile.firstName.map { $0.prefix(1).uppercased() + $0.dropFirst() }
-        let text: String, symbol: String
-        switch hour {
-        case 5..<12:  (text, symbol) = (String(localized: "Good morning"), "sun.horizon.fill")
-        case 12..<17: (text, symbol) = (String(localized: "Good afternoon"), "sun.max.fill")
-        default:      (text, symbol) = (String(localized: "Good evening"), "moon.stars.fill")
-        }
-        // "Good Evening" in English. Other languages keep their own rules
-        // (Spanish writes "Buenas noches"; Japanese has no capitals).
-        let shown = AppLanguage.code == "en" ? text.capitalized(with: AppLanguage.locale) : text
-        return HomeGreeting(text: shown, symbol: symbol, name: name)
-    }
-
-    // MARK: - Result actions
-
-    var useTextAction: ResultAction {
-        ResultAction(title: String(localized: "Use text", comment: "Button: replace the editor text with the AI result"), icon: "text.insert") { [weak self] in self?.useResult() }
-    }
-
-    /// Offered unless the result is already humanized.
-    var humanizeAction: ResultAction? {
-        guard viewState.result.pendingResult?.mode != .humanize else { return nil }
-        return ResultAction(title: String(localized: "Humanize"), icon: "person.wave.2") { [weak self] in self?.humanizeResult() }
+        viewState.needsOwnKey = .current()
     }
 
     // MARK: - Actions
@@ -179,8 +193,10 @@ final class AIWriterViewModel: ObservableObject {
         runInput(workspace.text, mode: mode, language: language, source: source)
     }
 
-    private func runInput(_ input: String, mode: RefineMode, language: String?, source: String?) {
+    /// - Parameter isRepeat: "Regenerate": Undo still goes back to their own text.
+    private func runInput(_ input: String, mode: RefineMode, language: String?, source: String?, isRepeat: Bool = false) {
         task?.cancel()
+        viewState.melt = nil
         lastMode = mode
         lastLanguage = language
         lastSource = source
@@ -200,7 +216,7 @@ final class AIWriterViewModel: ObservableObject {
                 _ = OwnKeyNotice.take()   // only this request's notice
                 let output = try await service.refine(input, mode: mode, targetLanguage: language, source: source)
                 if Task.isCancelled { return }
-                viewState.result = .data(.result(AIResult(text: output, mode: mode, note: OwnKeyNotice.take()?.message)))
+                show(output, from: input, mode: mode, keepsUndo: isRepeat)
                 FirstWinGate.shared.recordSuccess(input: input, output: output)
             } catch is CancellationError {
             } catch AIConsentError.required {
@@ -216,38 +232,124 @@ final class AIWriterViewModel: ObservableObject {
 
     /// Re-runs the last request on the same input (also used by "Try again").
     func regenerate() {
-        runInput(lastInput ?? workspace.text, mode: lastMode, language: lastLanguage, source: lastSource)
+        runInput(lastInput ?? workspace.text, mode: lastMode, language: lastLanguage, source: lastSource, isRepeat: true)
     }
 
-    /// Humanize the current result text.
-    func humanizeResult() {
-        guard let result = viewState.result.pendingResult else { return }
-        runInput(result.text, mode: .humanize, language: nil, source: nil)
-    }
-
-    /// Replace the editor text with the result.
-    func useResult() {
-        guard let result = viewState.result.pendingResult else { return }
-        workspace.text = result.text
+    /// Puts the result in the editor, in place of their text (Undo brings it back).
+    private func show(_ output: String, from input: String, mode: RefineMode, keepsUndo: Bool) {
+        let old = workspace.text
+        if !keepsUndo || viewState.undo == nil {
+            viewState.undo = WriteUndo(text: old, attachments: workspace.attachments, isFromClear: false)
+        }
+        viewState.melt = WriteMelt(from: old.isEmpty ? input : old, to: output, mode: mode)
+        workspace.text = output
         workspace.attachments.removeAll()
+        viewState.result = .data(.result(AIResult(text: output, mode: mode, note: OwnKeyNotice.take()?.message)))
+    }
+
+    func finishMelt() {
+        viewState.melt = nil
+    }
+
+    func undo() {
+        guard let undo = viewState.undo else { return }
+        task?.cancel()
+        workspace.text = undo.text
+        workspace.attachments = undo.attachments
+        viewState.undo = nil
+        viewState.melt = nil
         viewState.result = .data(.idle)
     }
 
-    func dismissResult() {
+    func clear() {
         task?.cancel()
+        viewState.undo = WriteUndo(text: workspace.text, attachments: workspace.attachments, isFromClear: true)
+        viewState.melt = nil
         viewState.result = .data(.idle)
+        workspace.text = ""
+        workspace.attachments.removeAll()
     }
+
+    /// They started something new after Clear: the old text is gone for good.
+    func textChanged(_ text: String) {
+        if viewState.undo?.isFromClear == true, !text.isEmpty { viewState.undo = nil }
+        // Replies to a message that's no longer there.
+        if text.isEmpty, viewState.showsReplies { clearReplies() }
+    }
+
+    func copyText() {
+        UIPasteboard.general.string = workspace.text
+    }
+
+    // MARK: - Situations
+
+    /// The situation being written, for its chip.
+    var runningSituation: WritingSituation? {
+        guard viewState.result.runningMode == .compose else { return nil }
+        return lastLanguage.flatMap(WritingSituation.init(rawValue:))
+    }
+
+    /// "Write for a situation": the text in the editor is the idea.
+    func compose(_ situation: WritingSituation) {
+        run(.compose, language: situation.rawValue)
+    }
+
+    // MARK: - Reply to a message
+
+    /// Three replies to the message in the editor (a message they got).
+    func suggestReplies() {
+        let message = workspace.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !message.isEmpty else {
+            viewState.replies = .failure(ReplyError.noMessage)
+            return
+        }
+        guard FirstWinGate.shared.mayRun() else { return }
+        replyTask?.cancel()
+        viewState.replies = .loading
+        replyTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let replies = try await replyService.suggestReplies(to: message, draft: nil)
+                if Task.isCancelled { return }
+                viewState.replies = .data(EditingReplies(suggestions: replies))
+                FirstWinGate.shared.recordSuccess()
+            } catch is CancellationError {
+            } catch AIConsentError.required {
+                if Task.isCancelled { return }
+                viewState.replies = .data(.none)
+                AIConsentCenter.shared.request { [weak self] in self?.suggestReplies() }
+            } catch {
+                if Task.isCancelled { return }
+                viewState.replies = .failure(error)
+            }
+        }
+    }
+
+    func useReply(_ reply: String) {
+        viewState.undo = WriteUndo(text: workspace.text, attachments: workspace.attachments, isFromClear: false)
+        workspace.text = reply
+        viewState.replies = .data(.none)
+    }
+
+    func copyReply(_ reply: String) {
+        UIPasteboard.general.string = reply
+    }
+
+    func clearReplies() {
+        replyTask?.cancel()
+        viewState.replies = .data(.none)
+    }
+
+    // MARK: - Signature tool
 
     /// The Write tab's signature card for their answers in onboarding.
     var signature: SignatureTool { SignatureTool.current() }
 
-    /// The grid without the signature card's tool (it's right above), topped
-    /// back up to six so the rows stay full.
+    /// The grid without the main button's tool (it's right above). To English
+    /// takes its place, so the rows stay full.
     func quickModes(without signature: SignatureTool) -> [RefineMode] {
         let modes = Self.quickModes.filter { $0 != signature.mode }
-        guard modes.count < Self.quickModes.count else { return modes }
-        let spare = [RefineMode.simplify, .explain].first { $0 != signature.mode && !modes.contains($0) }
-        return modes + [spare].compactMap { $0 }
+        return modes.count < Self.quickModes.count ? [.transliterate] + modes : modes
     }
 
     /// The signature tool, on their text or, with an empty editor, on the

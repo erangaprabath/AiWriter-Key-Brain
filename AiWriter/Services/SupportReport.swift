@@ -14,13 +14,13 @@ import UIKit
 enum SupportReport {
 
     static var subject: String {
-        String(localized: "Key Brain support (\(appVersion))",
+        String(localized: "KIVO support (\(appVersion))",
                comment: "Subject of the support email; the argument is the app version")
     }
 
     /// Subject when the address is tapped on the paywall.
     static var billingSubject: String {
-        String(localized: "Key Brain billing question (\(appVersion))",
+        String(localized: "KIVO billing question (\(appVersion))",
                comment: "Subject of an email to support sent from the paywall; the argument is the app version")
     }
 
@@ -43,7 +43,7 @@ enum SupportReport {
             "iOS: \(UIDevice.current.systemVersion)",
             "Device: \(deviceModel)",
             "Plan: \(planText)",
-            "AI engine: \(OwnKeyRouting.activeProvider()?.shortName ?? "Key Brain AI")",
+            "AI engine: \(OwnKeyRouting.activeProvider()?.shortName ?? "KIVO AI")",
             "AI processing allowed: \(AppSettingsStore.shared.aiConsent == .granted ? "yes" : "no")",
             "Keyboard added: \(keyboard.isAdded ? "yes" : "no")",
             "Full Access: \(keyboard.hasFullAccess ? "yes" : "no")",

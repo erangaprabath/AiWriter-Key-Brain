@@ -2,7 +2,7 @@
 //  BrandFont.swift
 //  KeyboardUI (shared)
 //
-//  The "Key Brain" wordmark's font: Space Grotesk Bold (SIL Open Font
+//  The "KIVO" wordmark's font: Space Grotesk Bold (SIL Open Font
 //  License, see Fonts/SpaceGrotesk-OFL.txt). It's registered at run time, so
 //  the app, the keyboard extension, the Mac app and the command-line
 //  renderers (run from the project folder) all need no Info.plist entry.

@@ -2,17 +2,17 @@
 //  AppLanguage.swift
 //  AiWriter — Core/Domain/Services
 //
-//  The language Key Brain's interface is shown in, for the app and the
+//  The language KIVO's interface is shown in, for the app and the
 //  keyboard.
 //
 //  By default it follows the iPhone (the best of the app's translations for
-//  the iPhone's language list). People can also pick a language for Key Brain
+//  the iPhone's language list). People can also pick a language for KIVO
 //  only, from onboarding or Settings, without changing their iPhone. That
 //  choice:
 //    • switches the app at once (strings are resolved through `code`, see the
 //      `String(localized:)` override below, and RootView sets the SwiftUI locale);
 //    • is saved as the app's own "AppleLanguages", so iOS also uses it on the
-//      next launch, the same place iOS Settings › Key Brain › Language writes;
+//      next launch, the same place iOS Settings › KIVO › Language writes;
 //    • is copied into the App Group so the keyboard extension follows it.
 //
 
@@ -20,7 +20,7 @@ import Foundation
 
 enum AppLanguage {
 
-    /// Every language Key Brain is translated into. More are prepared in
+    /// Every language KIVO is translated into. More are prepared in
     /// Localization/tr/ (import them with Localization/merge_all.sh, then add
     /// their codes here and to the project's knownRegions).
     static let supported = ["en", "ar", "es", "fr", "ja", "pt-BR"]
@@ -46,7 +46,7 @@ enum AppLanguage {
 
     // MARK: - Choice
 
-    /// The person's own pick for Key Brain, or nil for "Same as iPhone".
+    /// The person's own pick for KIVO, or nil for "Same as iPhone".
     static var choice: String? {
         AppSettingsStore.shared.appLanguage.map { best(for: [$0]) }
     }
@@ -54,8 +54,8 @@ enum AppLanguage {
     /// The translation iOS would pick from the iPhone's language list.
     static var systemCode: String { best(for: deviceLanguages) }
 
-    /// App launch. Takes a language picked in iOS Settings › Key Brain ›
-    /// Language (or in Key Brain earlier) and shares it with the keyboard.
+    /// App launch. Takes a language picked in iOS Settings › KIVO ›
+    /// Language (or in KIVO earlier) and shares it with the keyboard.
     static func startInApp() {
         let picked = (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"]
                       as? [String])?.first
@@ -69,7 +69,7 @@ enum AppLanguage {
         lock.lock(); current = newCode; lock.unlock()
     }
 
-    /// Picks a language for Key Brain only; nil goes back to the iPhone's.
+    /// Picks a language for KIVO only; nil goes back to the iPhone's.
     static func choose(_ code: String?) {
         AppSettingsStore.shared.appLanguage = code
         if let code {
@@ -118,7 +118,7 @@ enum AppLanguage {
 
 extension String {
     /// Shadows Foundation's `String(localized:)` for this module so every
-    /// string follows Key Brain's own language choice at once, not only the
+    /// string follows KIVO's own language choice at once, not only the
     /// language the process started with. Xcode still extracts these strings.
     nonisolated init(localized key: String.LocalizationValue, comment: StaticString? = nil) {
         self = String(localized: LocalizedStringResource(key, locale: AppLanguage.locale, comment: comment))

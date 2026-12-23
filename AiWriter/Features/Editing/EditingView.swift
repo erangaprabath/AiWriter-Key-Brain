@@ -24,7 +24,7 @@ struct EditingView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 24) {
                             PageHeader(title: String(localized: "Tools", comment: "Title of the Tools tab"),
-                                       subtitle: String(localized: "Every Key Brain tool, the same as on the keyboard."))
+                                       subtitle: String(localized: "Every KIVO tool, the same as on the keyboard."))
 
                             ComposerCard(
                                 text: $workspace.text,

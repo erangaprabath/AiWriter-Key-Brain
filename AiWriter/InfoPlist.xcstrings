@@ -3,42 +3,42 @@
   "strings" : {
     "CFBundleDisplayName" : {
       "comment" : "Bundle display name",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         }
       }
@@ -87,84 +87,84 @@
     },
     "NSMicrophoneUsageDescription" : {
       "comment" : "Privacy - Microphone Usage Description",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يستخدم Key Brain الميكروفون لتتمكن من إملاء نصك."
+            "value" : "يستخدم KIVO الميكروفون لتتمكن من إملاء نصك."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain uses the microphone so you can dictate your text."
+            "state" : "translated",
+            "value" : "KIVO uses the microphone so you can dictate your text."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain usa el micrófono para que puedas dictar tu texto."
+            "value" : "KIVO usa el micrófono para que puedas dictar tu texto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain utilise le micro pour que vous puissiez dicter votre texte."
+            "value" : "KIVO utilise le micro pour que vous puissiez dicter votre texte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain はマイクを使って、音声で文章を入力できるようにします。"
+            "value" : "KIVO はマイクを使って、音声で文章を入力できるようにします。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Key Brain usa o microfone para você ditar o texto."
+            "value" : "O KIVO usa o microfone para você ditar o texto."
           }
         }
       }
     },
     "NSSpeechRecognitionUsageDescription" : {
       "comment" : "Privacy - Speech Recognition Usage Description",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "يحوّل Key Brain كلامك إلى نص."
+            "value" : "يحوّل KIVO كلامك إلى نص."
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Key Brain turns your speech into text."
+            "state" : "translated",
+            "value" : "KIVO turns your speech into text."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain convierte tu voz en texto."
+            "value" : "KIVO convierte tu voz en texto."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain transforme votre voix en texte."
+            "value" : "KIVO transforme votre voix en texte."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Key Brain は話した内容をテキストに変換します。"
+            "value" : "KIVO は話した内容をテキストに変換します。"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O Key Brain transforma a sua fala em texto."
+            "value" : "O KIVO transforma a sua fala em texto."
           }
         }
       }

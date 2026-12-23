@@ -41,9 +41,7 @@ struct ScreenHeader: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             SectionPill(text: pill)
-            Text(title)
-                .font(.system(size: 32, weight: .bold))
-                .foregroundStyle(Theme.textPrimary)
+            EmphasizedTitle(title, size: 32)
                 .fixedSize(horizontal: false, vertical: true)
             if let subtitle {
                 Text(subtitle)
@@ -66,13 +64,7 @@ struct BrandCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Theme.cardStroke, lineWidth: 1)
-            )
-            .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
+            .glassCard()
     }
 }
 
@@ -118,10 +110,10 @@ struct PressScaleStyle: ButtonStyle {
 // MARK: - Brand button
 
 enum BrandButtonStyleKind {
-    case dark      // ink keycap, white text (primary CTA on light)
-    case accent    // violet keycap — the "AI key", white text
-    case secondary // white keycap, dark text
-    case light     // white keycap on dark heroes
+    case dark      // ink pill, white text
+    case accent    // the same ink pill (kept for the screens that ask for it)
+    case secondary // see-through white pill, dark text
+    case light     // white pill on dark backgrounds
 }
 
 struct BrandButton: View {
@@ -147,42 +139,30 @@ struct BrandButton: View {
             }
             .font(.headline)
             .foregroundStyle(foreground)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .overlay(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(kind == .secondary ? Theme.cardStroke : .clear, lineWidth: 1)
-            )
-            .contentShape(Rectangle())
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(face, in: Capsule())
+            .overlay(Capsule().stroke(kind == .secondary ? Glass.stroke : .clear, lineWidth: 1))
+            .contentShape(Capsule())
         }
-        .buttonStyle(KeycapButtonStyle(face: face, lip: lip))
+        .buttonStyle(PillButtonStyle())
         .disabled(isLoading)
         .accessibilityLabel(title)
     }
 
     private var foreground: Color {
         switch kind {
-        case .dark, .accent: return .white
-        case .secondary:     return Theme.textPrimary
-        case .light:         return Theme.ink
+        case .dark, .accent:     return .white
+        case .secondary, .light: return Theme.textPrimary
         }
     }
 
+    /// One main button per screen, always ink; violet is for AI and selection.
     private var face: Color {
         switch kind {
-        case .dark:      return Theme.ink
-        case .accent:    return Theme.accent
-        case .secondary: return Theme.card
-        case .light:     return .white
-        }
-    }
-
-    /// Lip colors follow the logo's light edge under each key.
-    private var lip: Color {
-        switch kind {
-        case .dark:      return Theme.keyLipInk
-        case .accent:    return Theme.keyLipViolet
-        case .secondary: return Color(hex: 0xD9D4E6)
-        case .light:     return Color(hex: 0xC9C2E3)
+        case .dark, .accent: return Theme.ink
+        case .secondary:     return .white.opacity(0.75)
+        case .light:         return .white
         }
     }
 }

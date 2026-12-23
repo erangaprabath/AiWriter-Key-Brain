@@ -106,7 +106,7 @@ enum RefineMode: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    /// Key Brain's server can run this (a tool type or a tone).
+    /// KIVO's server can run this (a tool type or a tone).
     var runsOnServer: Bool { apiType != nil || serverToneType != nil }
 
     // MARK: - Display
@@ -168,7 +168,7 @@ enum RefineMode: String, CaseIterable, Codable, Identifiable, Sendable {
         case .relaxed:       return String(localized: "Making it relaxed", comment: "Shown while the Relaxed tone runs")
         case .direct:        return String(localized: "Making it direct", comment: "Shown while the Direct tone runs")
         case .confident:     return String(localized: "Making it confident", comment: "Shown while the Confident tone runs")
-        case .compose:       return String(localized: "Writing your message", comment: "Shown while Key Brain writes a message for a situation")
+        case .compose:       return String(localized: "Writing your message", comment: "Shown while KIVO writes a message for a situation")
         case .flirty:        return String(localized: "Making it flirty", comment: "Shown while the Flirty tone runs")
         case .romantic:      return String(localized: "Making it romantic", comment: "Shown while the Romantic tone runs")
         case .pickupLine:    return String(localized: "Writing a pick-up line", comment: "Shown while the Pick-up Line tone runs")

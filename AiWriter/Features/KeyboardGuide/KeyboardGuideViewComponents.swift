@@ -5,17 +5,62 @@
 
 import SwiftUI
 
+// MARK: - One guide
+
+struct KeyboardGuidePageView: View {
+    let guide: KeyboardGuide
+    let status: KeyboardSetupStatusState
+    let content: KeyboardGuideContent
+    let onConfirming: (Bool) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 22) {
+            ScreenHeader(
+                pill: String(localized: "Guide \(guide.rawValue) of \(KeyboardGuide.allCases.count)", comment: "Keyboard setup: which of the two guides this is, e.g. Guide 1 of 2"),
+                title: title,
+                subtitle: subtitle
+            )
+            KeyboardGuideStatusSectionView(guide: guide, state: status, onConfirming: onConfirming)
+            switch guide {
+            case .addKeyboard:
+                KeyboardGuideStepsView(steps: content.addSteps)
+                KeyboardGuideTipsView(tips: content.addTips)
+            case .fullAccess:
+                KeyboardGuideStepsView(steps: content.fullAccessSteps)
+                KeyboardGuideFullAccessView(uses: content.fullAccessUses, neverCollected: content.neverCollected)
+                KeyboardGuideTipsView(tips: content.useTips)
+            }
+        }
+    }
+
+    private var title: String {
+        switch guide {
+        case .addKeyboard: return String(localized: "Add the KIVO keyboard")
+        case .fullAccess: return String(localized: "Allow Full Access")
+        }
+    }
+
+    private var subtitle: String {
+        switch guide {
+        case .addKeyboard: return String(localized: "Use KIVO's AI tools in every app — Messages, Mail, WhatsApp and more.")
+        case .fullAccess: return String(localized: "The keyboard needs it to reach the AI. Your text is only sent when you tap a tool.", comment: "Under the title Allow Full Access")
+        }
+    }
+}
+
 // MARK: - Status Section (loading / data / failure)
 
 struct KeyboardGuideStatusSectionView: View {
+    let guide: KeyboardGuide
     let state: KeyboardSetupStatusState
+    let onConfirming: (Bool) -> Void
 
     var body: some View {
         switch state {
         case .loading:
             KeyboardGuideStatusLoadingView()
         case .data(let status):
-            KeyboardGuideStatusDataView(status: status)
+            KeyboardGuideStatusDataView(guide: guide, status: status, onConfirming: onConfirming)
         case .failure(let error):
             KeyboardGuideStatusFailureView(error: error)
         }
@@ -32,40 +77,55 @@ private struct KeyboardGuideStatusLoadingView: View {
 }
 
 private struct KeyboardGuideStatusDataView: View {
+    let guide: KeyboardGuide
     let status: KeyboardSetupStatus
+    let onConfirming: (Bool) -> Void
 
     var body: some View {
         BrandCard {
             VStack(alignment: .leading, spacing: 12) {
-                SectionPill(text: status.isComplete
-                                ? String(localized: "All set", comment: "Keyboard setup is complete")
-                                : String(localized: "Your setup", comment: "Label over the keyboard setup checklist"),
-                            icon: status.isComplete ? "checkmark.seal.fill" : "list.bullet")
-                StatusRow(title: String(localized: "Keyboard added"), isOn: status.isAdded)
-                StatusRow(title: String(localized: "Full Access allowed"), isOn: status.hasFullAccess,
-                          hint: status.hasFullAccess ? nil : String(localized: "Confirmed once you open Key Brain in any app."))
-                if status.isAdded && !status.hasFullAccess {
-                    KeyboardGuideFullAccessCheck()
-                        .transition(.opacity)
+                switch guide {
+                case .addKeyboard:
+                    StatusRow(title: status.isAdded
+                                ? String(localized: "Keyboard added")
+                                : String(localized: "Keyboard not added yet", comment: "Keyboard setup status"),
+                              isOn: status.isAdded)
+                case .fullAccess:
+                    StatusRow(title: status.hasFullAccess
+                                ? String(localized: "Full Access allowed")
+                                : String(localized: "Full Access not confirmed yet", comment: "Keyboard setup status"),
+                              isOn: status.hasFullAccess)
+                    if !status.hasFullAccess {
+                        KeyboardGuideFullAccessCheck(onConfirming: onConfirming)
+                            .transition(.opacity)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .animation(.easeInOut(duration: 0.25), value: status)
         }
+        .accessibilityIdentifier("keyboardGuide.status")
     }
 }
 
 /// Opening the keyboard is the only way to confirm Full Access, so the
 /// guide offers a box to open it right here.
 private struct KeyboardGuideFullAccessCheck: View {
+    let onConfirming: (Bool) -> Void
     @State private var text = ""
+    @FocusState private var isFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Already turned it on? Tap the box below, hold 🌐 and choose Key Brain to confirm.")
+            Text("Already turned it on? Tap the box below, hold 🌐 and choose KIVO to confirm.")
                 .font(.caption)
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
-            TextField("Tap here, then switch to Key Brain", text: $text)
+            TextField("Tap here, then switch to KIVO", text: $text)
+                .focused($isFocused)
+                .onChange(of: isFocused) { _, focused in onConfirming(focused) }
+                .onDisappear { onConfirming(false) }
+                .accessibilityIdentifier("keyboardGuide.confirmField")
                 .font(.subheadline)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 44)
@@ -123,6 +183,7 @@ struct KeyboardGuideStepsView: View {
                         ZStack {
                             Circle().fill(Theme.accent).frame(width: 28, height: 28)
                             Text(step.id, format: .number).font(.caption.weight(.bold)).foregroundStyle(.white)
+                                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         }
                         VStack(alignment: .leading, spacing: 2) {
                             Label(step.title, systemImage: step.symbol)
@@ -143,7 +204,7 @@ struct KeyboardGuideStepsView: View {
 // MARK: - Why Full Access
 
 /// iOS warns that a keyboard with Full Access "can transmit anything you
-/// type". This says in plain words what Key Brain uses it for and what it
+/// type". This says in plain words what KIVO uses it for and what it
 /// never collects, right before the user decides.
 struct KeyboardGuideFullAccessView: View {
     let uses: [KeyboardGuideStep]
@@ -154,7 +215,7 @@ struct KeyboardGuideFullAccessView: View {
         BrandCard {
             VStack(alignment: .leading, spacing: 14) {
                 SectionPill(text: String(localized: "Why Full Access?", comment: "Keyboard guide card title"), icon: "lock.shield")
-                Text("iOS shows a warning when you turn it on, because a keyboard with Full Access could send what you type. Here's what Key Brain actually does with it.")
+                Text("iOS shows a warning when you turn it on, because a keyboard with Full Access could send what you type. Here's what KIVO actually does with it.")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -164,7 +225,7 @@ struct KeyboardGuideFullAccessView: View {
                 KeyboardGuideFactList(title: String(localized: "Never collected", comment: "Full Access explainer heading"),
                                       facts: neverCollected, tint: Theme.success)
 
-                Text("Without Full Access you can still type with Key Brain. Only the AI tools stop working.")
+                Text("Without Full Access you can still type with KIVO. Only the AI tools stop working.")
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -214,23 +275,45 @@ private struct KeyboardGuideFactList: View {
     }
 }
 
-// MARK: - Open Settings button
+// MARK: - Main button
 
-struct OpenSettingsButton: View {
-    let action: () -> Void
+/// Open Settings until this guide is done, then on to the next one or out.
+struct KeyboardGuideControls: View {
+    let guide: KeyboardGuide
+    let status: KeyboardSetupStatusState
+    let isFirstLaunch: Bool
+    let onOpenSettings: () -> Void
+    let onNext: () -> Void
+    let onFinish: () -> Void
 
-    var body: some View {
-        BrandButton(title: String(localized: "Open Settings"), systemImage: "arrow.up.right", kind: .accent, action: action)
+    private var isAdded: Bool {
+        if case .data(let status) = status { return status.isAdded }
+        return false
     }
-}
-
-// MARK: - Continue (first launch)
-
-struct KeyboardGuideContinueButton: View {
-    let action: () -> Void
+    private var hasFullAccess: Bool {
+        if case .data(let status) = status { return status.hasFullAccess }
+        return false
+    }
 
     var body: some View {
-        BrandButton(title: String(localized: "Continue to Key Brain"), systemImage: "arrow.right", kind: .secondary, action: action)
+        Group {
+            if guide == .addKeyboard && isAdded {
+                BrandButton(title: String(localized: "Next: allow Full Access", comment: "Keyboard setup button: go to the second guide"),
+                            systemImage: "arrow.right", kind: .accent, action: onNext)
+                    .accessibilityIdentifier("keyboardGuide.next")
+            } else if guide == .fullAccess && hasFullAccess {
+                BrandButton(title: isFirstLaunch ? String(localized: "Continue to KIVO") : String(localized: "Done"),
+                            systemImage: isFirstLaunch ? "arrow.right" : "checkmark", kind: .accent, action: onFinish)
+                    .accessibilityIdentifier("keyboardGuide.finish")
+            } else {
+                BrandButton(title: String(localized: "Open Settings"), systemImage: "arrow.up.right", kind: .accent, action: onOpenSettings)
+                    .accessibilityIdentifier("keyboardGuide.openSettings")
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .background(.ultraThinMaterial)
     }
 }
 

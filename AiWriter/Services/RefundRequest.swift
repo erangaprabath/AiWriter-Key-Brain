@@ -3,7 +3,7 @@
 //  AiWriter — Services
 //
 //  "Request a refund" (complaints.md #1: "refund refused", "charged after
-//  cancelling"). Apple's own refund sheet for the latest Key Brain purchase;
+//  cancelling"). Apple's own refund sheet for the latest KIVO purchase;
 //  with no purchase on this Apple Account (or if the sheet can't open),
 //  Apple's reportaproblem.apple.com page instead.
 //
@@ -27,7 +27,7 @@ enum RefundRequest {
         }
     }
 
-    /// The newest verified subscription or purchase this Apple Account has for Key Brain.
+    /// The newest verified subscription or purchase this Apple Account has for KIVO.
     private static func latestPurchase() async -> StoreKit.Transaction? {
         var latest: StoreKit.Transaction?
         for await result in StoreKit.Transaction.currentEntitlements {

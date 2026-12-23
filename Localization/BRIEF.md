@@ -1,7 +1,7 @@
-# Key Brain: UI translation brief
+# KIVO: UI translation brief
 
-Key Brain is an iPhone AI keyboard and app. People type their own language in
-English letters (Singlish, Tanglish, Hinglish, Roman Urdu…) and Key Brain turns
+KIVO is an iPhone AI keyboard and app. People type their own language in
+English letters (Singlish, Tanglish, Hinglish, Roman Urdu…) and KIVO turns
 it into clear, natural English. It also fixes grammar, rewrites, changes tone
 (formal, friendly…), suggests replies to messages, and "humanizes" AI-written
 text. Many users are not confident in English, so the interface must be
@@ -36,7 +36,7 @@ Make these warm and inviting.
    first name.
 2. Keep line breaks (`\n`), emoji, and symbols such as `·`, `…`, `→`, `“ ”`,
    `/` where they make sense.
-3. **Never translate** these names: Key Brain, Key Brain AI, Key Brain Pro,
+3. **Never translate** these names: KIVO, KIVO AI, KIVO Pro,
    Pro, PRO, Own Key (a plan name), Gemini, Google, Google Gemini, ChatGPT,
    OpenAI, Google AI Studio, OpenAI Platform, App Store, iPhone, Keychain (you
    may add the iOS word in brackets), API (in "API key", translate "key"),

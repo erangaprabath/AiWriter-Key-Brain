@@ -15,20 +15,13 @@ struct SettingsView: View {
     @ObservedObject private var consent = AIConsentCenter.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var showIntro = false
     @State private var showPaywall = false
-    @State private var showKeyboardGuide = false
-    @State private var showAppearance = false
     @State private var showConsent = false
     @State private var showOwnKey = false
     @State private var showLanguage = false
-    @State private var showQuickTools = false
-    @State private var showPasteHelp = false
-    @State private var confirmsClearLearned = false
-    @State private var showTranslateLanguages = false
-    @State private var showKeyboardLanguages = false
     @State private var showSupportMail = false
     @State private var showSupportCopied = false
     @State private var showEmailCopied = false
@@ -36,71 +29,18 @@ struct SettingsView: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
+            // In the tab bar: the same big title as Keyboard.
+            FixedHeaderScrollView(title: showsDone ? nil : String(localized: "Settings")) {
                 VStack(alignment: .leading, spacing: 28) {
-                    // In the tab bar: the same big title as Write, Tools and Humanize.
-                    if !showsDone {
-                        PageHeader(title: String(localized: "Settings"),
-                                   subtitle: String(localized: "Your keyboard, language, privacy and AI keys.",
-                                                    comment: "Subtitle under the Settings title"))
-                            .padding(.bottom, -8)
-                    }
+                    ProfileView()
+
                     if !TestBuild.isActive {
                         PaywallEntryCard(isPro: subscriptions.isPro, isOwnKey: subscriptions.hasOwnKeyPlan,
                                          trialEnds: subscriptions.trialEndDate) { showPaywall = true }
                     }
 
-                    SettingsGroup(title: String(localized: "Keyboard", comment: "Settings section title"),
-                                  footnote: String(localized: "Tip: tap the violet sparkle tab on the keyboard for AI tools. Hold the globe key to switch keyboards.")) {
-                        SettingsKeyboardSectionView(
-                            state: viewModel.viewState.keyboard,
-                            onOpenGuide: { showKeyboardGuide = true },
-                            onOpenSystemSettings: viewModel.openSystemSettings,
-                            onOpenAppearance: { showAppearance = true },
-                            onOpenQuickTools: { showQuickTools = true },
-                            onPasteHelp: { showPasteHelp = true },
-                            onTranslateLanguage: { showTranslateLanguages = true },
-                            onKeyboardLanguages: { showKeyboardLanguages = true }
-                        )
-                        .sheet(isPresented: $showTranslateLanguages) {
-                            TranslateLanguagePicker(selected: viewModel.translateLanguage) { language in
-                                viewModel.chooseTranslateLanguage(language)
-                                showTranslateLanguages = false
-                            }
-                        }
-                        // iOS asks "Allow Paste?" each time the keyboard reads a copied
-                        // message (Reply, Simplify). Only the user can turn that off.
-                        .alert(String(localized: "Paste without asking", comment: "Settings row: stop iOS's Allow Paste question for Key Brain"),
-                               isPresented: $showPasteHelp) {
-                            Button(String(localized: "Open iOS Settings")) { viewModel.openSystemSettings() }
-                            Button(String(localized: "Not now"), role: .cancel) {}
-                        } message: {
-                            Text("iOS asks before Key Brain reads a message you copied. To stop asking, open iOS Settings, tap Paste from Other Apps and choose Allow.",
-                                 comment: "Paste from Other Apps and Allow are the names of the iOS setting and option for this app")
-                        }
-                    }
-
-                    SettingsGroup(title: String(localized: "Typing", comment: "Settings section title: the keyboard's on/off switches")) {
-                        SettingsTypingSectionView(
-                            state: viewModel.viewState.keyboard,
-                            onConvertsOnReturn: viewModel.setConvertsOnReturn,
-                            onPredictsNextWord: viewModel.setPredictsNextWord,
-                            onAutocorrects: viewModel.setAutocorrects,
-                            onKeyTaps: viewModel.setKeyTaps,
-                            onSwipeTyping: viewModel.setSwipeTyping,
-                            onClearLearned: { confirmsClearLearned = true }
-                        )
-                        .confirmationDialog(String(localized: "Clear learned words?"),
-                                            isPresented: $confirmsClearLearned, titleVisibility: .visible) {
-                            Button(String(localized: "Clear learned words", comment: "Settings row: erase the words the keyboard learned from typing"),
-                                   role: .destructive) { viewModel.clearLearnedWords() }
-                        } message: {
-                            Text("The keyboard forgets the words it learned from your typing. They're only on this iPhone.")
-                        }
-                    }
-
                     SettingsGroup(title: String(localized: "Language", comment: "Settings section title"),
-                                  footnote: String(localized: "Use Key Brain in any language, even if your iPhone is set to another. The keyboard switches too. English spelling is used for AI results and the keyboard's suggestions.")) {
+                                  footnote: String(localized: "Use KIVO in any language, even if your iPhone is set to another. The keyboard switches too. English spelling is used for AI results and the keyboard's suggestions.")) {
                         SettingsLanguageSectionView(state: viewModel.viewState.language,
                                                     onOpen: { showLanguage = true },
                                                     onChooseSpelling: viewModel.chooseEnglishSpelling)
@@ -140,13 +80,16 @@ struct SettingsView: View {
                     SettingsGroup(title: String(localized: "About", comment: "Settings section title"),
                                   footnote: String(localized: "Contact support adds your app version, plan, keyboard setup and last error to the email, so we can help faster. Never your text or keys. Press and hold the address to copy it.",
                                                    comment: "Settings footnote under About")) {
-                        SettingsRow(icon: "envelope", title: String(localized: "Contact support", comment: "Settings row: email Key Brain support"),
+                        SettingsRow(icon: "envelope", title: String(localized: "Contact support", comment: "Settings row: email KIVO support"),
                                     trailing: .chevron, action: contactSupport)
                             .accessibilityIdentifier("settings.contactSupport")
                         SettingsDivider()
                         SettingsRow(icon: "at", title: AppLinks.supportEmail, trailing: .external) {
                             SupportEmail.open(subject: SupportReport.subject, with: openURL) { showEmailCopied = true }
                         }
+                        // On one line: wrapped, it gets a hyphen that isn't in the address.
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.6)
                         .contextMenu {
                             Button(String(localized: "Copy email address"), systemImage: "doc.on.doc") {
                                 UIPasteboard.general.string = AppLinks.supportEmail
@@ -176,11 +119,10 @@ struct SettingsView: View {
                         .padding(.leading, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, showsDone ? 20 : 8)
+                .padding(.top, showsDone ? 20 : 0)
                 .padding(.bottom, 20)
             }
-            .statusBarScrim()
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(GlassBackdrop())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar(showsDone ? .visible : .hidden, for: .navigationBar)
@@ -192,9 +134,6 @@ struct SettingsView: View {
                 }
             }
             .task { await viewModel.load() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { viewModel.loadKeyboard() }
-            }
             .fullScreenCover(isPresented: $showIntro) {
                 OnboardingView { showIntro = false }
             }
@@ -217,21 +156,6 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showConsent) {
                 AIConsentView(context: .settings)
-            }
-            .sheet(isPresented: $showKeyboardGuide, onDismiss: viewModel.loadKeyboard) {
-                KeyboardGuideView()
-            }
-            .navigationDestination(isPresented: $showAppearance) {
-                KeyboardAppearanceView()
-                    .onDisappear(perform: viewModel.loadKeyboard)
-            }
-            .navigationDestination(isPresented: $showKeyboardLanguages) {
-                KeyboardLanguagesView()
-                    .onDisappear(perform: viewModel.loadKeyboard)
-            }
-            .navigationDestination(isPresented: $showQuickTools) {
-                QuickToolsView()
-                    .onDisappear(perform: viewModel.loadKeyboard)
             }
             .navigationDestination(isPresented: $showPaymentReminders) {
                 PaymentRemindersView()

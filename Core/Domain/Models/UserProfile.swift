@@ -2,7 +2,7 @@
 //  UserProfile.swift
 //  AiWriter — Core/Domain/Models
 //
-//  What people tell Key Brain about themselves in onboarding. It stays on
+//  What people tell KIVO about themselves in onboarding. It stays on
 //  this iPhone (App Group) so the app and the keyboard can tailor themselves:
 //  the name in greetings, the "To English" sample in their own language, and
 //  their favourite tone first on the keyboard.
@@ -21,12 +21,28 @@ struct UserProfile: Codable, Equatable {
     /// The language copied messages are translated into (a Language code);
     /// nil until they choose (then `translateLanguage` guesses).
     var translateTo: String? = nil
-    /// What they want Key Brain for, from onboarding's first question; nil
+    /// What they want KIVO for, from onboarding's first question; nil
     /// for people who set up before it existed (then nothing changes for them).
     /// Optional so profiles saved without it still load.
     var helpWith: [HelpGoal]? = nil
+    /// What gets in their way when they write, in the order they picked it
+    /// (onboarding's first question; `helpWith` follows from it). Optional so
+    /// profiles saved without it still load.
+    var problems: [WritingProblem]? = nil
 
     var helpGoals: [HelpGoal] { helpWith ?? [] }
+
+    /// Picks or unpicks a problem, and what they want help with follows.
+    mutating func toggleProblem(_ problem: WritingProblem) {
+        var picked = problems ?? []
+        if let index = picked.firstIndex(of: problem) {
+            picked.remove(at: index)
+        } else {
+            picked.append(problem)
+        }
+        problems = picked
+        helpWith = HelpGoal.allCases.filter(picked.map(\.goal).contains)
+    }
 
     /// Their pick, else the language they type in, else the iPhone's own
     /// (first non-English) language, else English. Not the app's display
@@ -53,10 +69,12 @@ struct UserProfile: Codable, Equatable {
 
     static let maxQuickTools = 3
 
-    /// Everything that can go on the strip: the rewrite tools, Reply, then the tones.
+    /// Everything that can go on the strip: the rewrite tools, Reply, the
+    /// writing tools (a whole message for a situation), then the tones.
     static let quickToolChoices: [QuickTool] =
         [RefineMode.transliterate, .grammar, .improve, .rephrase, .summarize, .makeLonger, .humanize].map(QuickTool.mode)
         + [.reply, .simplifyMessage, .translateMessage]
+        + WritingSituation.allCases.map(QuickTool.write)
         + [RefineMode.friendly, .formal, .confident, .casual, .positive, .relaxed, .direct, .worried,
            .flirty, .romantic, .pickupLine].map(QuickTool.mode)
 
@@ -68,7 +86,7 @@ struct UserProfile: Codable, Equatable {
         if let quickTools, !quickTools.isEmpty { return Array(quickTools.prefix(Self.maxQuickTools)) }
         if !helpGoals.isEmpty {
             var tools: [QuickTool] = []
-            for tool in HelpGoal.allCases.filter(helpGoals.contains).map(\.quickTool) + [.mode(tone), .mode(.grammar), .mode(.improve)]
+            for tool in HelpGoal.allCases.filter(helpGoals.contains).map({ $0 == .tone ? .mode(tone) : $0.quickTool }) + [.mode(tone), .mode(.grammar), .mode(.improve)]
             where !tools.contains(tool) && tools.count < Self.maxQuickTools {
                 tools.append(tool)
             }
@@ -113,6 +131,11 @@ enum QuickTool: Hashable, Codable, Identifiable {
     case simplifyMessage
     /// The copied message in their language (not .mode(.translate)).
     case translateMessage
+    /// Writes the whole message for a situation from the short idea typed.
+    case write(WritingSituation)
+
+    /// Saved as "write.apology", so no situation can clash with a tool.
+    private static let writePrefix = "write."
 
     var id: String { rawValue }
 
@@ -122,6 +145,7 @@ enum QuickTool: Hashable, Codable, Identifiable {
         case .reply: return "reply"
         case .simplifyMessage: return "simplifyMessage"
         case .translateMessage: return "translateMessage"
+        case .write(let situation): return Self.writePrefix + situation.rawValue
         }
     }
 
@@ -129,6 +153,8 @@ enum QuickTool: Hashable, Codable, Identifiable {
         if rawValue == "reply" { self = .reply }
         else if rawValue == "simplifyMessage" { self = .simplifyMessage }
         else if rawValue == "translateMessage" { self = .translateMessage }
+        else if rawValue.hasPrefix(Self.writePrefix),
+                let situation = WritingSituation(rawValue: String(rawValue.dropFirst(Self.writePrefix.count))) { self = .write(situation) }
         else if let mode = RefineMode(rawValue: rawValue) { self = .mode(mode) }
         else { return nil }
     }
@@ -152,12 +178,14 @@ enum QuickTool: Hashable, Codable, Identifiable {
         case .reply: return String(localized: "Reply", comment: "Keyboard panel tab: reply suggestions")
         case .simplifyMessage: return RefineMode.simplify.title
         case .translateMessage: return RefineMode.translate.title
+        case .write(let situation): return situation.title
         }
     }
 
     var shortTitle: String {
         switch self {
         case .mode(let mode): return mode.shortTitle
+        case .write(let situation): return situation.shortTitle
         case .reply, .simplifyMessage, .translateMessage: return title
         }
     }
@@ -166,14 +194,62 @@ enum QuickTool: Hashable, Codable, Identifiable {
         if case .mode(let mode) = self { return mode.kind == .tone }
         return false
     }
+
+    var isWriting: Bool {
+        if case .write = self { return true }
+        return false
+    }
+}
+
+// MARK: - What gets in their way
+
+/// "Which of these sound like you?" Only problems a survey or study found in
+/// a large share of people (see `WritingFact`).
+enum WritingProblem: String, Codable, CaseIterable, Identifiable {
+    case grammarWorry, rereading, soundsRude, ownLanguage, otherApps
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .grammarWorry: return String(localized: "I worry about my grammar", comment: "Onboarding: a writing problem people recognize")
+        case .rereading: return String(localized: "I read it again and again before I send it", comment: "Onboarding: a writing problem people recognize")
+        case .soundsRude: return String(localized: "I worry it sounds rude", comment: "Onboarding: a writing problem people recognize")
+        case .ownLanguage: return String(localized: "I say it better in my own language", comment: "Onboarding: a writing problem people recognize")
+        case .otherApps: return String(localized: "I paste it into another app to fix it first", comment: "Onboarding: a writing problem people recognize")
+        }
+    }
+
+    /// SF Symbol beside the choice.
+    var icon: String {
+        switch self {
+        case .grammarWorry: return "pencil.line"
+        case .rereading: return "arrow.triangle.2.circlepath"
+        case .soundsRude: return "exclamationmark.bubble"
+        case .ownLanguage: return "character.bubble"
+        case .otherApps: return "doc.on.clipboard"
+        }
+    }
+
+    /// What KIVO does about it.
+    var goal: HelpGoal {
+        switch self {
+        case .grammarWorry: return .grammar
+        case .rereading, .otherApps: return .natural
+        case .soundsRude: return .tone
+        case .ownLanguage: return .toEnglish
+        }
+    }
 }
 
 // MARK: - What they want help with
 
-/// Onboarding's first real question. It decides which steps follow, which
-/// demo they try, and which tools start on the keyboard's quick strip.
+/// What KIVO should do for them, from the problems they picked. It
+/// decides which steps follow, which demo they try, and which tools start on
+/// the keyboard's quick strip. (Read messages and Reply were picked directly
+/// in earlier versions.)
 enum HelpGoal: String, Codable, CaseIterable, Identifiable {
-    case grammar, natural, toEnglish, readMessages, replies
+    case grammar, natural, tone, toEnglish, readMessages, replies
 
     var id: String { rawValue }
 
@@ -181,32 +257,19 @@ enum HelpGoal: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .grammar: return String(localized: "Fix my grammar", comment: "Onboarding: what people want help with")
         case .natural: return String(localized: "Sound more natural", comment: "Onboarding: what people want help with")
+        case .tone: return String(localized: "Get my tone right", comment: "Onboarding: what people want help with")
         case .toEnglish: return String(localized: "Type in my language, get English", comment: "Onboarding: what people want help with")
         case .readMessages: return String(localized: "Understand messages I get", comment: "Onboarding: what people want help with")
         case .replies: return String(localized: "Reply faster", comment: "Onboarding: what people want help with")
         }
     }
 
-    var detail: String {
-        switch self {
-        case .grammar: return String(localized: "Spelling, grammar and punctuation, fixed in one tap",
-                                     comment: "Onboarding: detail under Fix my grammar")
-        case .natural: return String(localized: "Clearer, friendlier or more professional",
-                                     comment: "Onboarding: detail under Sound more natural")
-        case .toEnglish: return String(localized: "Singlish, Hinglish, Arabizi and more",
-                                       comment: "Onboarding: detail under Type in my language; the names stay as they are")
-        case .readMessages: return String(localized: "Translate or simplify a message you copy",
-                                          comment: "Onboarding: detail under Understand messages I get")
-        case .replies: return String(localized: "Reply ideas for a message you copy",
-                                     comment: "Onboarding: detail under Reply faster")
-        }
-    }
-
-    /// Key Brain's icon for it (nil: Reply, which has none).
+    /// KIVO's icon for it (nil: Reply, which has none).
     var tool: RefineMode? {
         switch self {
         case .grammar: return .grammar
         case .natural: return .improve
+        case .tone: return .friendly
         case .toEnglish: return .transliterate
         case .readMessages: return .translate
         case .replies: return nil
@@ -218,6 +281,7 @@ enum HelpGoal: String, Codable, CaseIterable, Identifiable {
         switch self {
         case .grammar: return .mode(.grammar)
         case .natural: return .mode(.improve)
+        case .tone: return .mode(.friendly)
         case .toEnglish: return .mode(.transliterate)
         case .readMessages: return .translateMessage
         case .replies: return .reply
@@ -284,11 +348,11 @@ enum TypingLanguage: String, Codable, CaseIterable, Identifiable {
     /// The language's name in the interface language, e.g. "Sinhala".
     var languageName: String { AppLanguage.localizedName(languageCode) }
 
-    /// A typical message typed this way, and Key Brain's English for it.
+    /// A typical message typed this way, and KIVO's English for it.
     /// Sample input and output, so neither is translated.
     var sample: (typed: String, english: String) {
         switch self {
-        case .sinhala: return ("mata heta office enna bæ, meeting eka online karamu",
+        case .sinhala: return ("mata heta office enna ba, meeting eka online karamu",
                                "I can't come to the office tomorrow, so let's have the meeting online.")
         case .tamil: return ("naan konjam late-aa varuven, wait pannunga",
                              "I'll be a little late, please wait for me.")
@@ -324,15 +388,16 @@ enum WritingGoal: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var emoji: String {
+    /// SF Symbol beside the choice.
+    var icon: String {
         switch self {
-        case .work: return "💼"
-        case .email: return "✉️"
-        case .friends: return "💬"
-        case .social: return "📱"
-        case .study: return "🎓"
-        case .customers: return "🛍️"
-        case .jobs: return "📄"
+        case .work: return "briefcase"
+        case .email: return "envelope"
+        case .friends: return "bubble.left.and.bubble.right"
+        case .social: return "iphone"
+        case .study: return "graduationcap"
+        case .customers: return "bag"
+        case .jobs: return "doc.text"
         }
     }
 

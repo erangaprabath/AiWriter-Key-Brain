@@ -2,7 +2,7 @@
 //  AIConsentViewModel.swift
 //  AiWriter — Features/AIConsent
 //
-//  "Allow AI processing?" — explains, each on its own card, what Key Brain AI,
+//  "Allow AI processing?" — explains, each on its own card, what KIVO AI,
 //  Google Gemini and OpenAI ChatGPT do with the user's text, then what is
 //  sent and when, and records the user's choice before anything is sent
 //  (App Review 5.1.1(i) / 5.1.2(i)).
@@ -20,7 +20,7 @@ import Combine
 /// card: what it does, where the text goes, what happens to it.
 struct AIConsentService: Identifiable {
     enum Badge {
-        /// Key Brain's own mark.
+        /// KIVO's own mark.
         case brand
         /// The service's own logo (an asset in the app's catalog), drawn in
         /// its colors on a soft background.
@@ -55,21 +55,21 @@ struct AIConsentService: Identifiable {
 
     static var keyBrain: AIConsentService {
         AIConsentService(
-            id: "keybrain", name: "Key Brain AI",
-            summary: String(localized: "Key Brain's own AI service", comment: "AI consent screen: what Key Brain AI is"),
+            id: "keybrain", name: "KIVO AI",
+            summary: String(localized: "KIVO's own AI service", comment: "AI consent screen: what KIVO AI is"),
             badge: .brand,
             facts: [
                 Fact(id: "does", label: doesLabel,
                      text: String(localized: "Rewrites, translates and writes replies when you haven't chosen your own AI key.",
-                                  comment: "AI consent screen, Key Brain AI card: what it does")),
+                                  comment: "AI consent screen, KIVO AI card: what it does")),
                 Fact(id: "goes", label: goesLabel,
-                     text: String(localized: "To Key Brain's server, which passes it to OpenAI's GPT models to create your result.",
-                                  comment: "AI consent screen, Key Brain AI card: where the text goes")),
+                     text: String(localized: "To KIVO's server, which passes it to OpenAI's GPT models to create your result.",
+                                  comment: "AI consent screen, KIVO AI card: where the text goes")),
                 Fact(id: "happens", label: happensLabel,
-                     text: String(localized: "Key Brain doesn't store your text, and it's never used to train AI models.",
-                                  comment: "AI consent screen, Key Brain AI card: what happens to the text")),
+                     text: String(localized: "KIVO doesn't store your text, and it's never used to train AI models.",
+                                  comment: "AI consent screen, KIVO AI card: what happens to the text")),
             ],
-            policyTitle: String(localized: "Key Brain Privacy Policy", comment: "AI consent screen: link to Key Brain's privacy policy"),
+            policyTitle: String(localized: "KIVO Privacy Policy", comment: "AI consent screen: link to KIVO's privacy policy"),
             policyURL: AppLinks.privacyPolicy
         )
     }
@@ -102,10 +102,10 @@ struct AIConsentService: Identifiable {
             badge: .logo(asset: "logo.openai", colors: [0x000000], background: 0xF2F2F2),
             facts: [
                 Fact(id: "does", label: doesLabel,
-                     text: String(localized: "Runs Key Brain AI, and your own ChatGPT key if you add one.",
+                     text: String(localized: "Runs KIVO AI, and your own ChatGPT key if you add one.",
                                   comment: "AI consent screen, OpenAI ChatGPT card: what it does")),
                 Fact(id: "goes", label: goesLabel,
-                     text: String(localized: "To OpenAI: through Key Brain's server for Key Brain AI, or straight from your iPhone with your own key.",
+                     text: String(localized: "To OpenAI: through KIVO's server for KIVO AI, or straight from your iPhone with your own key.",
                                   comment: "AI consent screen, OpenAI ChatGPT card: where the text goes")),
                 Fact(id: "happens", label: happensLabel,
                      text: String(localized: "OpenAI doesn't use it to train its models and may keep it for up to 30 days only to check for abuse.",
@@ -139,7 +139,7 @@ struct AIConsentPoint: Identifiable {
         AIConsentPoint(
             id: "backup", icon: "arrow.triangle.2.circlepath",
             title: String(localized: "If one is busy", comment: "AI consent screen heading: what happens when an AI service is down"),
-            detail: String(localized: "If the service for your own key is busy, Key Brain may try your other key or Key Brain AI, so your tool still works.",
+            detail: String(localized: "If the service for your own key is busy, KIVO may try your other key or KIVO AI, so your tool still works.",
                            comment: "AI consent screen: the backup when the user's own Gemini/ChatGPT key's service is down")
         ),
         AIConsentPoint(

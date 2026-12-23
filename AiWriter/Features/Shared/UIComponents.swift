@@ -59,8 +59,8 @@ struct SoftCard<Content: View>: View {
         content
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
             .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
     }
 }
@@ -74,10 +74,7 @@ struct PageHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.largeTitle.weight(.bold))
-                .foregroundStyle(Theme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            EmphasizedTitle(title)
             if let subtitle {
                 Text(subtitle)
                     .font(.subheadline)
@@ -91,6 +88,10 @@ struct PageHeader: View {
 
 /// Section title with an optional caption on the right.
 struct SectionHeader: View {
+    static var needsOwnKey: String {
+        String(localized: "Needs your own AI key", comment: "Tool card: only works with the user's own Gemini or ChatGPT key")
+    }
+
     let title: String
     var caption: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -110,6 +111,7 @@ struct SectionHeader: View {
                 Text(caption)
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
+                    .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
             }
         }
     }
@@ -121,30 +123,85 @@ struct SectionHeader: View {
 /// pinned header, so text never collides with the clock.
 struct StatusBarScrim: ViewModifier {
     func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
+        // A mask instead of a color: the soft backdrop stays visible.
+        content.mask {
             GeometryReader { geo in
                 let top = geo.safeAreaInsets.top
-                let fade: CGFloat = 16
-                // Solid behind the status bar, then a short fade below it.
-                LinearGradient(
-                    stops: [
-                        .init(color: Theme.canvas, location: 0),
-                        .init(color: Theme.canvas, location: top / (top + fade)),
-                        .init(color: Theme.canvas.opacity(0), location: 1)
-                    ],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .frame(height: top + fade)
-                .ignoresSafeArea(edges: .top)
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 10)
+                        .padding(.top, max(top - 6, 0))
+                    Color.black
+                }
+                .ignoresSafeArea()
             }
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
         }
     }
 }
 
 extension View {
     func statusBarScrim() -> some View { modifier(StatusBarScrim()) }
+}
+
+/// The tools fade out just under the editor instead of being cut off by it.
+struct PinnedScrollFade: ViewModifier {
+    static let height: CGFloat = 14
+    let isPinned: Bool
+
+    func body(content: Content) -> some View {
+        if isPinned {
+            content.mask {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Self.height)
+                    Color.black
+                }
+                .ignoresSafeArea(edges: [.horizontal, .bottom])
+            }
+        } else {
+            content.statusBarScrim()
+        }
+    }
+}
+
+/// A tab's screen: the big title stays in place and the content scrolls under
+/// it. On a short screen (landscape) or at accessibility text sizes there's no
+/// room for that, so the title scrolls along. No title: only the content.
+struct FixedHeaderScrollView<Content: View>: View {
+    var title: String? = nil
+    @ViewBuilder var content: Content
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
+    private var isPinned: Bool {
+        title != nil && verticalSizeClass != .compact && !typeSize.isAccessibilitySize
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if isPinned { header.padding(.bottom, 2) }
+            ScrollView {
+                VStack(spacing: 0) {
+                    if !isPinned { header.padding(.bottom, 18) }
+                    content
+                }
+            }
+            // An inset, not padding: a sticky row stops below the fade too.
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Color.clear.frame(height: isPinned ? PinnedScrollFade.height : 0)
+            }
+            .modifier(PinnedScrollFade(isPinned: isPinned))
+        }
+    }
+
+    @ViewBuilder private var header: some View {
+        if let title {
+            PageHeader(title: title)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+        }
+    }
 }
 
 // MARK: - Icon button (44pt target)
@@ -160,8 +217,8 @@ struct IconCircleButton: View {
                 .font(.headline)
                 .foregroundStyle(Theme.textPrimary)
                 .frame(width: 44, height: 44)
-                .background(Theme.card, in: Circle())
-                .overlay(Circle().stroke(Theme.cardStroke, lineWidth: 1))
+                .background(Glass.fill, in: Circle())
+                .overlay(Circle().stroke(Glass.stroke, lineWidth: 1))
         }
         .buttonStyle(PressScaleStyle())
         .accessibilityLabel(accessibilityLabel)
@@ -322,7 +379,7 @@ struct ComposerCard: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
         }
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .stroke(isFocused.wrappedValue ? Theme.accent.opacity(0.5) : Theme.cardStroke,
@@ -390,7 +447,7 @@ struct AttachmentChip: View {
             Image(systemName: attachment.symbol)
                 .foregroundStyle(Theme.accent)
                 .frame(width: 32, height: 32)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Glass.fill, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(attachment.name).font(.footnote.weight(.semibold))
                     .foregroundStyle(Theme.textPrimary).lineLimit(1)
@@ -440,7 +497,7 @@ struct ActionTile: View {
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)
@@ -487,7 +544,7 @@ struct ToolTile: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(14)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)
@@ -523,7 +580,7 @@ struct ToneChip: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(Theme.card, in: Capsule())
+            .background(Glass.fill, in: Capsule())
             .overlay(Capsule().stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)
         }
@@ -552,8 +609,8 @@ struct LanguageChip: View {
             }
             .padding(.horizontal, 14)
             .frame(height: 44)
-            .background(Theme.card, in: Capsule())
-            .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+            .background(Glass.fill, in: Capsule())
+            .overlay(Capsule().stroke(Glass.stroke, lineWidth: 1))
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PressScaleStyle())

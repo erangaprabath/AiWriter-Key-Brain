@@ -3,8 +3,8 @@
 //  AiWriter — Core/Domain/Models
 //
 //  "Bring your own key": the user connects their own AI account (Google
-//  Gemini, ChatGPT or both) and Key Brain's AI tools run on it instead of on
-//  Key Brain's AI service.
+//  Gemini, ChatGPT or both) and KIVO's AI tools run on it instead of on
+//  KIVO's AI service.
 //
 
 import Foundation
@@ -164,7 +164,7 @@ nonisolated enum AIProvider: String, CaseIterable, Identifiable, Sendable {
     }
 }
 
-/// What AI tools run on: Key Brain's own AI service, or one of the user's keys.
+/// What AI tools run on: KIVO's own AI service, or one of the user's keys.
 /// Only one at a time; the user switches between them in Settings.
 nonisolated enum AIEngine: Equatable, Hashable, Sendable {
     case keyBrain
@@ -224,7 +224,7 @@ nonisolated enum OwnKeyError: LocalizedError, Equatable, Sendable {
     case emptyReply(AIProvider)
     /// "Use my key" is on but the key is no longer saved.
     case missingKey
-    /// Own Key plan: Key Brain AI isn't included and no own key is saved.
+    /// Own Key plan: KIVO AI isn't included and no own key is saved.
     case keyBrainAINotIncluded
     /// The Keychain refused to save, read or remove the key.
     case storage(status: Int32)
@@ -246,13 +246,13 @@ nonisolated enum OwnKeyError: LocalizedError, Equatable, Sendable {
             return String(localized: "Your \(provider.company) account is out of API credit. Add credit in \(provider.keyPageName).",
                           comment: "First %@ is Google or OpenAI; second %@ is Google AI Studio or OpenAI Platform")
         case .modelUnavailable(let provider, let model):
-            return String(localized: "Your \(provider.shortName) key can't use \(model). Pick another model in Key Brain's Settings.",
+            return String(localized: "Your \(provider.shortName) key can't use \(model). Pick another model in KIVO's Settings.",
                           comment: "First %@ is Gemini or ChatGPT; second %@ is an AI model id such as gemini-flash-latest")
         case .network(let provider):
             return String(localized: "Couldn't reach \(provider.company). Check your connection and try again.",
                           comment: "%@ is the AI company: Google or OpenAI")
         case .timedOut(let provider):
-            return String(localized: "\(provider.company) took too long to answer. Try again, or pick a faster model in Key Brain's Settings.",
+            return String(localized: "\(provider.company) took too long to answer. Try again, or pick a faster model in KIVO's Settings.",
                           comment: "%@ is the AI company: Google or OpenAI")
         case .unexpected(let provider, let status):
             return String(localized: "\(provider.company) gave an unexpected answer (\(status)). Try again in a moment.",
@@ -261,9 +261,9 @@ nonisolated enum OwnKeyError: LocalizedError, Equatable, Sendable {
             return String(localized: "\(provider.shortName) didn't return any text. Try again, or reword your text.",
                           comment: "%@ is Gemini or ChatGPT")
         case .missingKey:
-            return String(localized: "Your own AI key is missing. Add it again in Key Brain's Settings.")
+            return String(localized: "Your own AI key is missing. Add it again in KIVO's Settings.")
         case .keyBrainAINotIncluded:
-            return String(localized: "Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in Key Brain's Settings, or upgrade to Pro to use Key Brain AI.")
+            return String(localized: "Your Own Key plan runs on your own Gemini or ChatGPT key. Add one in KIVO's Settings, or upgrade to Pro to use KIVO AI.")
         case .storage(let status):
             return String(localized: "The key couldn't be saved on this device (\(Int(status))). Try again.",
                           comment: "The number is a Keychain error code")

@@ -3,10 +3,10 @@
 //  AiWriter — Features/OwnKey
 //
 //  "Use your own AI key": the user connects Google Gemini, ChatGPT or both,
-//  picks a model for each, and chooses what AI tools run on: Key Brain AI,
+//  picks a model for each, and chooses what AI tools run on: KIVO AI,
 //  Gemini or ChatGPT — one at a time, switchable anytime. A pasted key is
 //  checked with its provider, then saved in the Keychain. While one of the
-//  user's keys is chosen, Key Brain's own AI service isn't used (see
+//  user's keys is chosen, KIVO's own AI service isn't used (see
 //  RoutingRefineService).
 //
 //  Not built yet (see FeatureFlags.ownAPIKey): the Own Key plan isn't a real
@@ -111,15 +111,15 @@ struct OwnKeyStep: Identifiable {
                        detail: String(localized: "The first time, Google asks you to agree to its terms. Tick the box and continue.")),
             OwnKeyStep(id: 3, title: String(localized: "Tap Create API key",
                                             comment: "Create API key is the button name on Google AI Studio; keep it in English if the site is in English"),
-                       detail: String(localized: "If it asks for a project, pick the one it suggests or tap Create project.",
+                       detail: String(localized: "If a key is already listed, you can use that one. If not, name your key and pick a project. No project yet? Open the list and tap Create project.",
                                       comment: "Create project is a button name on Google AI Studio")),
             OwnKeyStep(id: 4, title: String(localized: "Copy your key",
                                             comment: "Getting a free Gemini key, step 4"),
-                       detail: String(localized: "Tap Copy next to the new key. It starts with AIza.",
-                                      comment: "AIza is how every Gemini key begins; keep it exactly")),
-            OwnKeyStep(id: 5, title: String(localized: "Paste it in Key Brain",
+                       detail: String(localized: "Tap the copy icon, two small squares, next to the key. Then close the page with the button in the top corner.",
+                                      comment: "Copy is a button on Google AI Studio; the page is open inside KIVO")),
+            OwnKeyStep(id: 5, title: String(localized: "Paste it in KIVO",
                                             comment: "Getting a free Gemini key, step 5"),
-                       detail: String(localized: "Come back here and paste it. Key Brain checks it right away."))
+                       detail: String(localized: "Come back here and paste it. KIVO checks it right away."))
         ]
     }
 
@@ -137,7 +137,7 @@ struct OwnKeyStep: Identifiable {
                            detail: String(localized: "Tap Create new secret key and copy it.",
                                           comment: "Create new secret key is the button name on the OpenAI Platform website")),
                 OwnKeyStep(id: 3, title: String(localized: "Paste it here"),
-                           detail: String(localized: "Come back to Key Brain and tap Paste.",
+                           detail: String(localized: "Come back to KIVO and tap Paste.",
                                           comment: "Paste is the system Paste button on this screen"))
             ]
         }
@@ -154,9 +154,9 @@ struct OwnKeyNote: Identifiable {
         let billing: String
         switch provider {
         case .gemini:
-            billing = String(localized: "Key Brain adds no AI charges. Google may charge your account, depending on your Gemini API plan.")
+            billing = String(localized: "KIVO adds no AI charges. Google may charge your account, depending on your Gemini API plan.")
         case .openAI:
-            billing = String(localized: "Key Brain adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.")
+            billing = String(localized: "KIVO adds no AI charges. OpenAI charges your API account for what you use. A ChatGPT Plus subscription doesn't cover it.")
         }
         return [
             OwnKeyNote(
@@ -175,7 +175,7 @@ struct OwnKeyNote: Identifiable {
                 id: "terms", icon: "doc.text",
                 title: String(localized: "\(provider.company)'s terms apply",
                               comment: "Argument is the AI company: Google or OpenAI"),
-                detail: String(localized: "While this key is in use, text you rewrite goes straight to \(provider.company) under your own account's terms. It doesn't pass through Key Brain's AI service.",
+                detail: String(localized: "While this key is in use, text you rewrite goes straight to \(provider.company) under your own account's terms. It doesn't pass through KIVO's AI service.",
                                comment: "Argument is the AI company: Google or OpenAI")
             )
         ]
@@ -375,7 +375,7 @@ final class OwnKeyViewModel: ObservableObject {
                 savedAt: saved?.savedAt,
                 model: OwnKeyRouting.model(for: provider, settings: settings),
                 isInUse: provider == active,
-                activeName: active?.shortName ?? "Key Brain AI"
+                activeName: active?.shortName ?? "KIVO AI"
             ))
         } catch {
             viewState.connection = .failure(error)
@@ -500,11 +500,11 @@ final class OwnKeyViewModel: ObservableObject {
 
     // MARK: - What AI tools use
 
-    /// Switches AI tools to Key Brain AI, Gemini or ChatGPT. A provider can be
+    /// Switches AI tools to KIVO AI, Gemini or ChatGPT. A provider can be
     /// chosen only once its key is saved.
     func selectEngine(_ engine: AIEngine) {
         if let provider = engine.provider, !hasKey(provider) { return }
-        // Own Key plan: Key Brain AI isn't included.
+        // Own Key plan: KIVO AI isn't included.
         if engine == .keyBrain && !OwnKeyRouting.keyBrainAIAllowed(settings: settings) { return }
         settings.aiEngine = engine
         viewState.save = .data(.idle)
@@ -668,9 +668,9 @@ final class OwnKeyViewModel: ObservableObject {
     private func makeEngines(active: AIProvider?) -> OwnKeyEngines {
         let keyBrainAllowed = OwnKeyRouting.keyBrainAIAllowed(settings: settings)
         var options = [OwnKeyEngineOption(
-            engine: .keyBrain, title: "Key Brain AI",
+            engine: .keyBrain, title: "KIVO AI",
             detail: keyBrainAllowed
-                ? String(localized: "Included with Key Brain")
+                ? String(localized: "Included with KIVO")
                 : String(localized: "Pro only · not in your Own Key plan"),
             isAvailable: keyBrainAllowed, isSelected: active == nil && keyBrainAllowed
         )]

@@ -37,7 +37,7 @@ struct KeyboardAppearanceSectionView: View {
 private struct KeyboardAppearanceLoadingView: View {
     var body: some View {
         RoundedRectangle(cornerRadius: 24, style: .continuous)
-            .fill(Theme.card)
+            .fill(Glass.fill)
             .frame(height: 340)
             .overlay(ProgressView())
     }
@@ -118,7 +118,7 @@ struct KeyboardLivePreview: View {
                 .padding(.vertical, 9)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(Theme.canvas, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
 
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.title)
@@ -126,13 +126,13 @@ struct KeyboardLivePreview: View {
                     .accessibilityHidden(true)
             }
             .padding(12)
-            .background(Theme.card)
+            .background(Glass.fill)
 
             KeyboardView(viewModel: keyboard)
                 .frame(height: 264)
         }
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         .shadow(color: Theme.shadowLifted, radius: 20, x: 0, y: 10)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Keyboard preview")
@@ -170,7 +170,7 @@ struct KeyboardStylePicker: View {
                     }
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(isSelected ? Theme.softViolet : Theme.card,
+                    .background(isSelected ? Theme.softViolet : Glass.fill,
                                 in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -209,8 +209,8 @@ struct KeyboardStyleToggle: View {
             }
         }
         .padding(3)
-        .background(Theme.card, in: Capsule())
-        .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: Capsule())
+        .overlay(Capsule().stroke(Glass.stroke, lineWidth: 1))
         .sensoryFeedback(.selection, trigger: selected)
     }
 }
@@ -274,7 +274,7 @@ struct KeyboardThemeSwatch: View {
                 }
                 .padding(7)
             }
-            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 
     private func key(_ color: Color) -> some View {

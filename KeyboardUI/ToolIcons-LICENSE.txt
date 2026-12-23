@@ -1,4 +1,4 @@
-Key Brain's tool icons are Phosphor Icons (duotone), https://phosphoricons.com
+KIVO's tool icons are Phosphor Icons (duotone), https://phosphoricons.com
 
 MIT License
 

@@ -39,7 +39,7 @@ struct PaywallPlan: Identifiable {
     /// Raw price, for comparing plans.
     let amount: Decimal
     let kind: PackageType
-    /// The $0.99 Own Key plan: the user's own Gemini/ChatGPT key, no Key Brain AI.
+    /// The $0.99 Own Key plan: the user's own Gemini/ChatGPT key, no KIVO AI.
     var isOwnKey: Bool = false
     /// When the free trial would end if started now (nil = no trial).
     var trialEnds: Date? = nil
@@ -129,11 +129,9 @@ struct PaywallViewState {
     var isRequired: Bool = false
     let features: [PaywallFeature] = PaywallFeature.all
 
-    /// True when at least one plan still offers this user a free trial.
-    var offersTrial: Bool {
-        guard case .data(let plans) = plans else { return false }
-        return plans.contains { $0.trialText != nil }
-    }
+    /// True when the selected plan has a free trial for this user, so the title
+    /// never promises one on a plan without it.
+    var offersTrial: Bool { selectedPlan?.trialText != nil }
 
     private var history: PaywallStatus.History {
         if case .data(let status) = status { return status.history }
@@ -152,16 +150,17 @@ struct PaywallViewState {
         case .trialEnded:        return String(localized: "Your free trial has ended")
         case .subscriptionEnded: return String(localized: "Your subscription has ended")
         case .new:
-            return offersTrial ? String(localized: "Start your free trial") : String(localized: "Unlock Key Brain Pro")
+            if selectedPlan?.isOwnKey == true, !offersTrial { return String(localized: "Use your own AI key") }
+            return offersTrial ? String(localized: "Start your free trial") : String(localized: "Unlock KIVO Pro")
         }
     }
 
     var subheadline: String {
-        if isPro { return String(localized: "Thanks for supporting Key Brain. Every tool is unlocked.") }
-        if isOwnKey { return String(localized: "Add Key Brain AI: no API key or AI bills needed.") }
+        if isPro { return String(localized: "Thanks for supporting KIVO. Every tool is unlocked.") }
+        if isOwnKey { return String(localized: "Add KIVO AI: no API key or AI bills needed.") }
         switch history {
         case .trialEnded, .subscriptionEnded:
-            return String(localized: "Subscribe to keep writing with Key Brain.")
+            return String(localized: "Subscribe to keep writing with KIVO.")
         case .new:
             return offersTrial ? String(localized: "Every AI tool, in every app. Cancel anytime.")
                                : String(localized: "Write clearly and confidently in every app.")
@@ -197,7 +196,18 @@ final class PaywallViewModel: ObservableObject {
         viewState.isRequired = isRequired
     }
 
+    #if DEBUG
+    private static let usesPreviewPlans = ProcessInfo.processInfo.environment["KB_PREVIEW_PLANS"] != nil
+    #endif
+
     func load() async {
+        #if DEBUG
+        if Self.usesPreviewPlans {
+            viewState.status = .data(PaywallStatus(isPro: false, renewalText: nil))
+            setPlans(Self.previewPlans)
+            return
+        }
+        #endif
         guard RevenueCatConfig.isConfigured else {
             #if DEBUG
             viewState.status = .data(PaywallStatus(isPro: false, renewalText: nil))
@@ -284,6 +294,13 @@ final class PaywallViewModel: ObservableObject {
     func purchaseSelected() {
         guard !viewState.isPurchasing, let plan = viewState.selectedPlan else { return }
         guard let package = plan.package else {
+            #if DEBUG
+            if Self.usesPreviewPlans {
+                manager.previewPurchase(isOwnKey: plan.isOwnKey)
+                viewState.unlocked = true
+                return
+            }
+            #endif
             viewState.message = PaywallError.previewOnly.localizedDescription
             return
         }
@@ -385,9 +402,9 @@ final class PaywallViewModel: ObservableObject {
     }
 
     /// The Own Key plan is promoted: the cheapest way in, and a Gemini key is
-    /// free from Google. "Key Brain AI not included" stays so nobody is surprised.
+    /// free from Google. "KIVO AI not included" stays so nobody is surprised.
     static let ownKeyBadge = String(localized: "Lowest price", comment: "Badge on the Own Key plan")
-    static let ownKeyDetail = String(localized: "Every tool on your own Gemini or ChatGPT key. Key Brain AI not included.",
+    static let ownKeyDetail = String(localized: "Every tool on your own Gemini or ChatGPT key. KIVO AI not included.",
                                      comment: "Own Key plan description on the paywall")
 
     private static func plan(from package: Package, trialEligible: Bool) -> PaywallPlan {
@@ -487,8 +504,7 @@ final class PaywallViewModel: ObservableObject {
                     package: nil, amount: 7.99, kind: .monthly),
         PaywallPlan(id: "preview_own_key", title: "Own Key", price: "$0.99", period: "/month",
                     detail: ownKeyDetail,
-                    trialText: "1-week free trial", badge: ownKeyBadge, package: nil, amount: 0.99, kind: .custom, isOwnKey: true,
-                    trialEnds: PaywallDates.end(after: 1, .weekOfYear))
+                    trialText: nil, badge: ownKeyBadge, package: nil, amount: 0.99, kind: .custom, isOwnKey: true)
     ]
     #endif
 }

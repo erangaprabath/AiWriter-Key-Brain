@@ -12,7 +12,7 @@ struct KeyboardLanguagesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Type these languages right on the Key Brain keyboard. The language key beside 123 switches between the ones you turn on.",
+                Text("Type these languages right on the KIVO keyboard. The language key beside 123 switches between the ones you turn on.",
                      comment: "Intro on the Keyboard languages screen; 123 is the key caption")
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
@@ -23,7 +23,7 @@ struct KeyboardLanguagesView: View {
             }
             .padding(20)
         }
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(GlassBackdrop())
         .navigationTitle(Text("Keyboard languages", comment: "Settings screen and row: the languages the keyboard types"))
         .navigationBarTitleDisplayMode(.inline)
         .task { viewModel.load() }

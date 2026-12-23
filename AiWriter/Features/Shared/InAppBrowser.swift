@@ -3,7 +3,7 @@
 //  AiWriter — Features/Shared
 //
 //  Apple's in-app Safari view, so a page (like Google AI Studio's key page)
-//  opens over Key Brain instead of switching to Safari. Its Done button closes
+//  opens over KIVO instead of switching to Safari. Its Done button closes
 //  it and the user is right back where they were.
 //
 //  Presented with UIKit from the screen that asks for it, not as a SwiftUI

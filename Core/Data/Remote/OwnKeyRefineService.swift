@@ -5,7 +5,7 @@
 //  Runs an AI tool on the user's own key: the text goes straight from the
 //  device to Google (Gemini generateContent) or OpenAI (Responses API),
 //  whichever the user chose, with the model they picked for it.
-//  Key Brain's own AI service is never called from here. If the provider
+//  KIVO's own AI service is never called from here. If the provider
 //  is busy (503 overloaded…), another model or the user's other key is tried.
 //
 
@@ -142,6 +142,10 @@ struct OwnKeyRefineService: AIRefineService {
     /// Texters don't end a message with a full stop. When the writer didn't,
     /// a one-line casual result doesn't either ("can't make it tmrw bro.").
     static func matchingEnding(_ result: String, input: String, mode: RefineMode) -> String {
+        // A question the writer marked with "?" stays marked.
+        if mode == .transliterate, input.hasSuffix("?"), let last = result.last, last.isLetter || last.isNumber {
+            return result + "?"
+        }
         guard RefinePrompts.usesChatStyle(mode), !input.hasSuffix("."), !result.contains("\n"),
               result.hasSuffix("."), !result.hasSuffix(".."), result.count <= 160 else { return result }
         return String(result.dropLast())
@@ -205,8 +209,8 @@ struct OwnKeyRefineService: AIRefineService {
     /// 1. it tries another recommended model on the same key (Google's
     ///    overload and free-tier limits are per model);
     /// 2. then the user's other saved key, if they added one (Gemini ⇄ ChatGPT).
-    /// Key Brain AI isn't called here: if everything fails, the first error is
-    /// thrown and RoutingRefineService tries Key Brain AI as the last step.
+    /// KIVO AI isn't called here: if everything fails, the first error is
+    /// thrown and RoutingRefineService tries KIVO AI as the last step.
     private func run(_ provider: AIProvider, text: String, instructions: String) async throws -> String {
         let model = OwnKeyRouting.model(for: provider, settings: settings)
         do {

@@ -103,7 +103,7 @@ struct OwnKeyView: View {
         }
         }
         .scrollDismissesKeyboard(.interactively)
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(GlassBackdrop())
         .navigationTitle("Your own AI key")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.easeOut(duration: 0.25), value: viewModel.viewState.offersPasteFromKeyPage)

@@ -2,7 +2,7 @@
 //  KeyboardInputLanguage.swift
 //  AiWriter — Core/Domain/Models
 //
-//  Languages the Key Brain keyboard types itself, so people don't switch to
+//  Languages the KIVO keyboard types itself, so people don't switch to
 //  another keyboard for them. English is always there; Sinhala, Tamil,
 //  Hindi, Marathi, Nepali and French are turned on in Settings, and then a
 //  key beside 123 cycles through them. Hindi, Marathi and Nepali share the

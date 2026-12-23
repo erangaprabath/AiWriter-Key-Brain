@@ -7,11 +7,7 @@ import SwiftUI
 
 struct AIConsentBackgroundView: View {
     var body: some View {
-        ZStack(alignment: .top) {
-            Theme.canvas
-            Theme.canvasGlow
-        }
-        .ignoresSafeArea()
+        GlassBackdrop()
     }
 }
 
@@ -31,13 +27,11 @@ struct AIConsentHeaderView: View {
             .accessibilityHidden(true)
 
             VStack(spacing: 8) {
-                Text("Allow AI processing?")
-                    .font(.title.weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
+                EmphasizedTitle(String(localized: "Allow AI processing?"), size: 28, style: .title)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                Text("To rewrite, translate and reply, Key Brain AI sends your text to OpenAI's GPT models. With your own Gemini key, it goes to Google instead.",
-                     comment: "AI consent screen subtitle. Key Brain AI is the app's built-in AI; GPT is OpenAI's models; Gemini is Google's")
+                Text("To rewrite, translate and reply, KIVO AI sends your text to OpenAI's GPT models. With your own Gemini key, it goes to Google instead.",
+                     comment: "AI consent screen subtitle. KIVO AI is the app's built-in AI; GPT is OpenAI's models; Gemini is Google's")
                     .font(.body)
                     .foregroundStyle(Theme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -114,8 +108,8 @@ struct AIConsentServiceCard: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
     }
 }
@@ -172,8 +166,8 @@ struct AIConsentPointsView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
     }
 }
@@ -201,7 +195,7 @@ struct AIConsentActionsView: View {
         VStack(spacing: 6) {
             // What the button agrees to, right above it.
             if asksAgreement {
-                Text("By tapping I agree, you allow Key Brain AI, Google Gemini and OpenAI ChatGPT to process your text as described above.",
+                Text("By tapping I agree, you allow KIVO AI, Google Gemini and OpenAI ChatGPT to process your text as described above.",
                      comment: "AI consent screen, above the I agree button. 'I agree' is that button's title; the others are AI service names")
                     .font(.caption)
                     .foregroundStyle(Theme.textSecondary)
@@ -223,11 +217,15 @@ struct AIConsentActionsView: View {
         // Solid behind the buttons and the note (so scrolled text never shows
         // through), fading in just above them.
         .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Theme.canvas.opacity(0), Theme.canvas], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Theme.canvas
-            }
+            Rectangle()
+                .fill(.regularMaterial)
+                .mask {
+                    VStack(spacing: 0) {
+                        LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 24)
+                        Color.black
+                    }
+                }
             .padding(.top, -24)
             .ignoresSafeArea()
         }

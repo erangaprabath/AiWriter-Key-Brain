@@ -9,7 +9,7 @@
 //
 //  It's applied in three places:
 //  - the instructions sent with the user's own AI key (RefinePrompts),
-//  - every AI result, through `SpellingConverter` (Key Brain AI's server
+//  - every AI result, through `SpellingConverter` (KIVO AI's server
 //    keeps its own instructions, so the app fixes the spelling afterwards),
 //  - the keyboard's word suggestions and "Fix" hint (WordSuggestions).
 //

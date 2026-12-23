@@ -26,7 +26,7 @@ enum RevenueCatConfig {
     static let proEntitlement = "keybrainpro"
 
     /// Entitlement for the $0.99 Own Key plan (own Gemini/ChatGPT key only,
-    /// no Key Brain AI). Create it in RevenueCat with exactly this identifier.
+    /// no KIVO AI). Create it in RevenueCat with exactly this identifier.
     static let ownKeyEntitlement = "keybrainownkey"
 
     /// The Own Key plan's package in the current offering (custom identifier).
@@ -48,9 +48,9 @@ enum RevenueCatConfig {
 /// What the user has paid for.
 enum AccessPlan: Equatable {
     case none
-    /// $0.99: the app with the user's own Gemini/ChatGPT key; no Key Brain AI.
+    /// $0.99: the app with the user's own Gemini/ChatGPT key; no KIVO AI.
     case ownKey
-    /// Everything, including Key Brain AI (own keys too).
+    /// Everything, including KIVO AI (own keys too).
     case pro
 }
 
@@ -61,7 +61,7 @@ final class SubscriptionManager: ObservableObject {
 
     @Published private(set) var plan: AccessPlan = {
         let settings = AppSettingsStore.shared
-        // Tester builds (Diawi) get everything; see TestBuild.
+        // Builds made with everything unlocked; see TestBuild.
         if TestBuild.isActive || settings.isPro { return .pro }
         return settings.hasOwnKeyPlan ? .ownKey : .none
     }()
@@ -71,6 +71,9 @@ final class SubscriptionManager: ObservableObject {
 
     var isPro: Bool { plan == .pro }
     var hasOwnKeyPlan: Bool { plan == .ownKey }
+
+    /// On the Own Key plan without a key: AI tools can't run yet.
+    var needsOwnKey: Bool { hasOwnKeyPlan && OwnKeyRouting.activeProvider() == nil }
 
     /// Access to the app: Pro or the Own Key plan (trial included). When
     /// RevenueCat isn't configured (early development) nothing is locked.
@@ -120,6 +123,16 @@ final class SubscriptionManager: ObservableObject {
     func isEligibleForIntroOffer(_ product: StoreProduct) async -> Bool {
         await Purchases.shared.checkTrialOrIntroDiscountEligibility(product: product) == .eligible
     }
+
+    #if DEBUG
+    /// KB_PREVIEW_PLANS=1: buying a preview plan "works", to walk through the
+    /// screens after it without the App Store.
+    func previewPurchase(isOwnKey: Bool) {
+        plan = isOwnKey ? .ownKey : .pro
+        AppSettingsStore.shared.isPro = plan == .pro
+        AppSettingsStore.shared.hasOwnKeyPlan = plan == .ownKey
+    }
+    #endif
 
     func restore() async throws -> CustomerInfo {
         let info = try await Purchases.shared.restorePurchases()

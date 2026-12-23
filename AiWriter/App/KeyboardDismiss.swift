@@ -17,9 +17,10 @@ extension UIApplication {
 /// A tappable canvas background that dismisses the keyboard. Place content on
 /// top (with a transparent background) so taps on empty areas fall through.
 struct KeyboardDismissBackground: View {
+    var isAnimated = false
+
     var body: some View {
-        Theme.canvas
-            .ignoresSafeArea()
+        GlassBackdrop(isAnimated: isAnimated)
             .contentShape(Rectangle())
             .onTapGesture { UIApplication.shared.endEditing() }
     }

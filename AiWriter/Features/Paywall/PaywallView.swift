@@ -12,13 +12,17 @@ struct PaywallView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     
     private let isRequired: Bool
+    /// Right after the first-launch intro: offers the free rewrites as well.
+    private let isIntro: Bool
     /// Called once access is granted (purchase or restore). Without it the
     /// paywall is a sheet and simply dismisses.
     private let onUnlocked: (() -> Void)?
     
     /// - Parameter isRequired: blocks the app — no close button, can't be swiped away.
-    init(isRequired: Bool = false, onUnlocked: (() -> Void)? = nil) {
+    /// - Parameter isIntro: `onUnlocked` is also called when they close it.
+    init(isRequired: Bool = false, isIntro: Bool = false, onUnlocked: (() -> Void)? = nil) {
         self.isRequired = isRequired
+        self.isIntro = isIntro
         self.onUnlocked = onUnlocked
         _viewModel = StateObject(wrappedValue: PaywallViewModel(isRequired: isRequired))
     }
@@ -50,6 +54,10 @@ struct PaywallView: View {
 
                         if let plan = viewModel.viewState.selectedPlan, plan.trialEnds != nil {
                             PaywallTrialTimelineView(plan: plan)
+                        }
+
+                        if viewModel.viewState.selectedPlan?.isOwnKey == true {
+                            PaywallOwnKeyStepsView(needsPaidKey: GeminiKeyRules.needsPaidKey)
                         }
                     }
 
@@ -85,6 +93,7 @@ struct PaywallView: View {
                     onPurchase: viewModel.purchaseSelected,
                     onRestore: viewModel.restore,
                     onDone: close,
+                    onTryFree: tryFree,
                     showsDetails: !typeSize.isAccessibilitySize
                 )
             }
@@ -117,6 +126,12 @@ struct PaywallView: View {
         .preferredColorScheme(.light)
     }
     
+    /// The first-launch paywall's way on without a plan, while free rewrites are left.
+    private var tryFree: (() -> Void)? {
+        guard isIntro, FirstWinGate.shared.hasFreeRunLeft else { return nil }
+        return { close() }
+    }
+
     /// Leaves the paywall: back home after unlocking, or just closes the sheet.
     private func close() {
         if let onUnlocked { onUnlocked() } else { dismiss() }

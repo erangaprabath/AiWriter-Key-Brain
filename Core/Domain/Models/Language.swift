@@ -106,7 +106,7 @@ struct Language: Identifiable, Hashable, Sendable {
         Locale(identifier: code).localizedString(forLanguageCode: code).map { $0.prefix(1).uppercased() + $0.dropFirst() }
     }
 
-    /// Translate-into choices, the languages Key Brain's people type most first.
+    /// Translate-into choices, the languages KIVO's people type most first.
     static var translateChoices: [Language] {
         let first = ["si", "ta", "hi", "ur", "bn", "ml", "ne", "ar", "ja", "es", "fr", "en"]
         let top = first.compactMap(with(code:))

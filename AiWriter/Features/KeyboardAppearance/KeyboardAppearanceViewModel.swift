@@ -63,7 +63,7 @@ final class KeyboardAppearanceViewModel: ObservableObject {
         previewKeyboard.reloadSettings()
     }
 
-    /// The iPhone's own light/dark setting. (Key Brain itself always draws
+    /// The iPhone's own light/dark setting. (KIVO itself always draws
     /// light, but the screen reports the system setting.)
     private static func iPhoneUsesDarkMode() -> Bool {
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first

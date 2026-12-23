@@ -3,7 +3,7 @@
 //  AiWriter — Core/Data/Config
 //
 //  Settings that can change without an App Store update. They live in a JSON
-//  file on the Key Brain website (Website/config/app.json, served at
+//  file on the KIVO website (Website/config/app.json, served at
 //  https://key-brain.vercel.app/config/app.json). To move the AI server, edit
 //  that file and redeploy the website; apps and keyboards pick it up.
 //
@@ -43,17 +43,17 @@ nonisolated struct RemoteConfig: Codable, Equatable, Sendable {
 
     /// Switches for server features. Optional, so older files still load.
     nonisolated struct Features: Codable, Equatable, Sendable {
-        /// Key Brain's server answers the "Reply" type (reply suggestions).
+        /// KIVO's server answers the "Reply" type (reply suggestions).
         /// Turn on once the server supports it; until then reply suggestions
         /// need the user's own Gemini or ChatGPT key.
         let serverReplies: Bool?
-        /// Key Brain's server answers the "Simplify" type. Until then Simplify
+        /// KIVO's server answers the "Simplify" type. Until then Simplify
         /// uses its "Summarize" type, the closest it has (a plain, short version).
         let serverSimplify: Bool?
-        /// Key Brain's server answers the "Translate" type (with
+        /// KIVO's server answers the "Translate" type (with
         /// `target_language`). Until then translating needs the user's own key.
         let serverTranslate: Bool?
-        /// Key Brain's server answers the "Compose" type (with `situation`).
+        /// KIVO's server answers the "Compose" type (with `situation`).
         /// Until then "Write for a situation" needs the user's own key.
         let serverCompose: Bool?
     }
@@ -61,7 +61,7 @@ nonisolated struct RemoteConfig: Codable, Equatable, Sendable {
     /// The AI instructions used with the user's own Gemini or ChatGPT key,
     /// so they can be tuned without an App Store update. Optional, and so is
     /// every field: whatever is missing uses the text built into the app
-    /// (RefinePrompts). Key Brain's own AI keeps its instructions on its server.
+    /// (RefinePrompts). KIVO's own AI keeps its instructions on its server.
     nonisolated struct Prompts: Codable, Equatable, Sendable {
         /// Sound like a person, not an AI (every tool but Fix grammar).
         let humanStyle: String?
@@ -77,6 +77,9 @@ nonisolated struct RemoteConfig: Codable, Equatable, Sendable {
         /// Placeholders: {hint} (transliterate: how the writer usually types),
         /// {language} (translate), {situation} (compose).
         let tasks: [String: String]?
+        /// To English's full instructions (replaces tasks.transliterate and
+        /// the style texts for it). Placeholders: {hint}, {words}, {spelling}.
+        let toEnglish: String?
         /// Added at the end of every instruction, reply suggestions too.
         let extraRules: String?
     }

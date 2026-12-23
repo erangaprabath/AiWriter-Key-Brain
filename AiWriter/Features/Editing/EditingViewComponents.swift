@@ -55,12 +55,13 @@ struct EditingTonesSection: View {
 /// The keyboard's 12 situations: the text in the box is the idea.
 struct EditingSituationsSection: View {
     let running: WritingSituation?
+    var needsOwnKey = false
     let onSelect: (WritingSituation) -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: String(localized: "Write for a situation", comment: "Tools tab section: write a whole message for a situation"),
-                          caption: String(localized: "Type a few words, then pick one"))
+                          caption: needsOwnKey ? SectionHeader.needsOwnKey : String(localized: "Type a few words, then pick one"))
             FlowLayout(spacing: 8) {
                 ForEach(WritingSituation.allCases) { situation in
                     EditingSituationChip(situation: situation, isRunning: running == situation) { onSelect(situation) }
@@ -93,7 +94,7 @@ private struct EditingSituationChip: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .background(Theme.card, in: Capsule())
+            .background(Glass.fill, in: Capsule())
             .overlay(Capsule().stroke(isRunning ? Theme.accent : Theme.cardStroke, lineWidth: isRunning ? 1.5 : 1))
             .opacity(isEnabled ? 1 : 0.45)
         }
@@ -107,6 +108,7 @@ private struct EditingSituationChip: View {
 struct EditingRepliesSection: View {
     let state: EditingRepliesState
     let hasText: Bool
+    var needsOwnKey = false
     let onSuggest: () -> Void
     let onUse: (String) -> Void
     let onCopy: (String) -> Void
@@ -115,7 +117,7 @@ struct EditingRepliesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionHeader(title: String(localized: "Reply to a message"),
-                          caption: String(localized: "Paste a message you got, then get 3 ready replies"))
+                          caption: needsOwnKey ? SectionHeader.needsOwnKey : String(localized: "Paste a message you got, then get 3 ready replies"))
             switch state {
             case .loading:
                 EditingRepliesLoadingView()
@@ -149,8 +151,7 @@ private struct EditingSuggestRepliesButton: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(LinearGradient(colors: [Color(hex: 0x17122B), Color(hex: 0x3A2A8C)],
-                                       startPoint: .leading, endPoint: .trailing), in: Capsule())
+            .background(Theme.ink, in: Capsule())
             .opacity(isEnabled ? 1 : 0.45)
         }
         .buttonStyle(PressScaleStyle())
@@ -164,8 +165,8 @@ private struct EditingRepliesLoadingView: View {
             Text("Writing replies…").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.textSecondary)
         }
         .frame(maxWidth: .infinity, minHeight: 52)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -198,8 +199,8 @@ private struct EditingRepliesListView: View {
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+                .background(Glass.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
             }
             Button(action: onClear) {
                 Label("Close replies", systemImage: "xmark").font(.subheadline.weight(.semibold))
@@ -227,7 +228,7 @@ private struct EditingRepliesFailureView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }

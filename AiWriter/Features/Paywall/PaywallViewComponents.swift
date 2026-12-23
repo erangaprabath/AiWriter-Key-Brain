@@ -10,11 +10,7 @@ import RevenueCat
 
 struct PaywallBackgroundView: View {
     var body: some View {
-        ZStack(alignment: .top) {
-            Theme.canvas
-            Theme.canvasGlow.frame(height: 520)
-        }
-        .ignoresSafeArea()
+        GlassBackdrop()
     }
 }
 
@@ -30,8 +26,8 @@ struct PaywallCloseButton: View {
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .foregroundStyle(Theme.textSecondary)
                 .frame(width: min(circle, 48), height: min(circle, 48))
-                .background(Theme.card, in: Circle())
-                .overlay(Circle().stroke(Theme.cardStroke, lineWidth: 1))
+                .background(Glass.fill, in: Circle())
+                .overlay(Circle().stroke(Glass.stroke, lineWidth: 1))
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -58,11 +54,9 @@ struct PaywallHeroView: View {
                 .accessibilityHidden(true)
 
             VStack(spacing: 4) {
-                Text(title)
-                    .font(.title2.weight(.bold))
-                    .foregroundStyle(Theme.textPrimary)
+                EmphasizedTitle(title, size: 28, style: .title)
                     .multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(subtitle)
                     .font(.subheadline)
                     .foregroundStyle(Theme.textSecondary)
@@ -82,7 +76,7 @@ struct PaywallFeaturesView: View {
 
     var body: some View {
         // Two benefits per row keeps every plan above the fold; one per row at
-        // accessibility text sizes so the benefit names aren't cut off.
+        // accessibility text sizes. Longer languages wrap.
         let count = typeSize.isAccessibilitySize ? 1 : 2
         VStack(alignment: .leading, spacing: 10) {
         Text("What you get", comment: "Paywall: heading over the list of benefits")
@@ -100,11 +94,15 @@ struct PaywallFeaturesView: View {
                             .frame(width: 26, height: 26)
                             .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     }
-                    Text(feature.title)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(Theme.textPrimary)
-                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.85)
+                    // One line if it fits, a little smaller if it nearly does,
+                    // otherwise wrapped: never cut off.
+                    ViewThatFits(in: .horizontal) {
+                        Text(feature.title).font(.footnote.weight(.semibold)).lineLimit(1)
+                        Text(feature.title).font(.caption2.weight(.semibold)).lineLimit(1)
+                        Text(feature.title).font(.footnote.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundStyle(Theme.textPrimary)
                     Spacer(minLength: 0)
                 }
                 .accessibilityElement(children: .combine)
@@ -113,8 +111,8 @@ struct PaywallFeaturesView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
     }
 }
@@ -173,8 +171,8 @@ private struct PaywallStatusDataView: View {
                 .frame(minHeight: 44)
             }
             .padding(16)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         } else if status.isPro {
             HStack(spacing: 14) {
                 Image(systemName: "crown.fill")
@@ -183,7 +181,7 @@ private struct PaywallStatusDataView: View {
                     .frame(width: 44, height: 44)
                     .background(Theme.proGradient, in: Circle())
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Key Brain Pro").font(.headline).foregroundStyle(Theme.textPrimary)
+                    Text("KIVO Pro").font(.headline).foregroundStyle(Theme.textPrimary)
                     Text(status.renewalText ?? String(localized: "Active", comment: "Subscription status"))
                         .font(.footnote).foregroundStyle(Theme.textSecondary)
                 }
@@ -196,7 +194,7 @@ private struct PaywallStatusDataView: View {
                 .frame(minHeight: 44)
             }
             .padding(16)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.accent.opacity(0.3), lineWidth: 1.5))
         }
     }
@@ -239,9 +237,9 @@ private struct PaywallPlansLoadingView: View {
         VStack(spacing: 12) {
             ForEach(0..<2, id: \.self) { _ in
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(Theme.card)
+                    .fill(Glass.fill)
                     .frame(height: 76)
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
                     .overlay(ProgressView().controlSize(.small))
             }
         }
@@ -269,8 +267,15 @@ private struct PaywallPlansDataView: View {
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(Theme.textPrimary)
                         .accessibilityAddTraits(.isHeader)
-                    Text("Gemini keys are free from Google. Use yours and pay less for every tool.",
-                         comment: "Paywall line over the Own Key plan")
+                    Group {
+                        if GeminiKeyRules.needsPaidKey {
+                            Text("Use your own Gemini or ChatGPT key and pay less for every tool.",
+                                 comment: "Paywall line over the Own Key plan, in Europe and the UK")
+                        } else {
+                            Text("Gemini keys are free from Google. Use yours and pay less for every tool.",
+                                 comment: "Paywall line over the Own Key plan")
+                        }
+                    }
                         .font(.caption)
                         .foregroundStyle(Theme.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -305,30 +310,31 @@ private struct PaywallPlanCard: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle()
-                        .stroke(isSelected ? Theme.accent : Theme.cardStroke, lineWidth: 2)
+                        .stroke(isSelected ? .white : Color(hex: 0xBDB7CF), lineWidth: 2)
                         .frame(width: 24, height: 24)
                     if isSelected {
-                        Circle().fill(Theme.accent).frame(width: 24, height: 24)
+                        Circle().fill(.white).frame(width: 24, height: 24)
                         Image(systemName: "checkmark")
                             .font(.caption2.weight(.heavy))
-                            .foregroundStyle(.white)
+                            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+                            .foregroundStyle(Theme.ink)
                     }
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(plan.title)
                         .font(.headline)
-                        .foregroundStyle(Theme.textPrimary)
+                        .foregroundStyle(isSelected ? .white : Theme.textPrimary)
                     if !plan.detail.isEmpty {
                         Text(plan.detail)
                             .font(.footnote)
-                            .foregroundStyle(Theme.textSecondary)
+                            .foregroundStyle(isSelected ? Theme.onDarkSecondary : Theme.textSecondary)
                     }
                     // Just the length: the dates are in the timeline under the plans.
                     if let trial = plan.trialText {
                         Text(trial)
                             .font(.footnote.weight(.semibold))
-                            .foregroundStyle(Theme.success)
+                            .foregroundStyle(isSelected ? Color(hex: 0x7EE2A8) : Theme.success)
                     }
                     // At accessibility sizes the price goes under the plan name.
                     if typeSize.isAccessibilitySize { price(alignment: .leading) }
@@ -344,11 +350,11 @@ private struct PaywallPlanCard: View {
             .padding(.top, typeSize.isAccessibilitySize && plan.badge != nil ? 28 : 0)
             .background(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(isSelected ? Theme.softViolet.opacity(0.6) : Theme.card)
+                    .fill(isSelected ? Theme.ink : Glass.fill)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .stroke(isSelected ? Theme.accent : Theme.cardStroke, lineWidth: isSelected ? 2 : 1)
+                    .stroke(isSelected ? Theme.ink : Glass.stroke, lineWidth: 1)
             )
             .overlay(alignment: .topTrailing) {
                 if let badge = plan.badge {
@@ -372,10 +378,10 @@ private struct PaywallPlanCard: View {
             Text(plan.price)
                 .font(.headline)
                 .monospacedDigit()
-                .foregroundStyle(Theme.textPrimary)
+                .foregroundStyle(isSelected ? .white : Theme.textPrimary)
             Text(plan.period)
                 .font(.caption)
-                .foregroundStyle(Theme.textSecondary)
+                .foregroundStyle(isSelected ? Theme.onDarkSecondary : Theme.textSecondary)
         }
     }
 }
@@ -400,8 +406,8 @@ private struct PaywallPlansFailureView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(20)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -452,6 +458,9 @@ struct PaywallTrialTimelineView: View {
                             Text(step.when).font(.footnote.weight(.semibold)).foregroundStyle(Theme.textPrimary)
                             Text(step.what).font(.footnote).foregroundStyle(Theme.textSecondary)
                         }
+                        // One word per column ("Aujourd'hui"): shrink it a little, never split it.
+                        .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
                     }
                     .frame(maxWidth: typeSize.isAccessibilitySize ? nil : .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
@@ -467,9 +476,51 @@ struct PaywallTrialTimelineView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
         .accessibilityIdentifier("paywall.trialTimeline")
+    }
+}
+
+// MARK: - Own Key: what happens after buying
+
+/// Shown while the Own Key plan is selected, so nobody is surprised that a key
+/// comes next.
+struct PaywallOwnKeyStepsView: View {
+    let needsPaidKey: Bool
+
+    private var steps: [String] {
+        [String(localized: "Start the Own Key plan", comment: "Paywall, Own Key steps, 1"),
+         needsPaidKey
+            ? String(localized: "Create a Gemini key at Google. We show you how.", comment: "Paywall, Own Key steps, 2 (Europe and the UK)")
+            : String(localized: "Create a free Gemini key at Google. We show you how.", comment: "Paywall, Own Key steps, 2"),
+         String(localized: "Paste it in KIVO and start writing", comment: "Paywall, Own Key steps, 3")]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("How it works", comment: "Paywall: heading over the Own Key steps")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(Theme.textSecondary)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(index + 1, format: .number)
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(Theme.accent)
+                    Text(step)
+                        .font(.footnote)
+                        .foregroundStyle(Theme.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
+        .accessibilityIdentifier("paywall.ownKeySteps")
     }
 }
 
@@ -483,6 +534,8 @@ struct PaywallFooterView: View {
     let onPurchase: () -> Void
     let onRestore: () -> Void
     let onDone: () -> Void
+    /// First launch: goes on without a plan, to the free rewrites.
+    var onTryFree: (() -> Void)? = nil
     /// False at accessibility text sizes: the fine print and links then sit at
     /// the end of the scrolling content, so the sticky footer stays small.
     var showsDetails: Bool = true
@@ -502,6 +555,20 @@ struct PaywallFooterView: View {
                     action: onPurchase
                 )
                 .disabled(plan == nil)
+                .accessibilityIdentifier("paywall.buy")
+
+                if let onTryFree {
+                    Button(action: onTryFree) {
+                        Text("Use my free rewrites first", comment: "First-launch paywall: goes on without buying a plan")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Theme.accent)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .disabled(isPurchasing)
+                    .accessibilityIdentifier("paywall.tryFree")
+                }
 
                 if showsDetails { PaywallFinePrint(plan: plan) }
             }
@@ -512,8 +579,11 @@ struct PaywallFooterView: View {
         .padding(.top, 14)
         .padding(.bottom, 6)
         .background(
-            Theme.canvas
-                .shadow(color: Theme.shadowLifted, radius: 16, x: 0, y: -4)
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                // Keeps the links readable when the black plan is behind.
+                .overlay(Color.white.opacity(0.7))
+                .overlay(alignment: .top) { Glass.stroke.frame(height: 1) }
                 .ignoresSafeArea()
         )
     }
@@ -545,8 +615,8 @@ struct PaywallLegalRow: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .frame(minHeight: 32)
-                    .background(Theme.card, in: Capsule())
-                    .overlay(Capsule().stroke(Theme.cardStroke, lineWidth: 1))
+                    .background(Glass.fill, in: Capsule())
+                    .overlay(Capsule().stroke(Glass.stroke, lineWidth: 1))
                     .frame(minHeight: 44)
                 }
                 .disabled(isRestoring)
@@ -634,7 +704,7 @@ struct PaywallEntryCard: View {
                           comment: "Argument is a date, e.g. Dec 5, 2026")
         }
         if isPro { return String(localized: "Manage your subscription") }
-        return isOwnKey ? String(localized: "Own Key plan · add Key Brain AI") : String(localized: "Unlock every tool and tone")
+        return isOwnKey ? String(localized: "Own Key plan · add KIVO AI") : String(localized: "Unlock every tool and tone")
     }
 
     var body: some View {
@@ -650,7 +720,7 @@ struct PaywallEntryCard: View {
                         .accessibilityHidden(true)
                 }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(isPro ? "Key Brain Pro" : (isOwnKey ? "Own Key plan" : "Upgrade to Pro"))
+                    Text(isPro ? "KIVO Pro" : (isOwnKey ? "Own Key plan" : "Upgrade to Pro"))
                         .font(.headline)
                         .foregroundStyle(.white)
                     Text(subtitle)
@@ -663,8 +733,14 @@ struct PaywallEntryCard: View {
                     .foregroundStyle(.white.opacity(0.85))
             }
             .padding(18)
-            .background(Theme.proGradient, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .shadow(color: Theme.accent.opacity(0.3), radius: 18, x: 0, y: 10)
+            .background {
+                ZStack {
+                    Theme.ink
+                    RadialGradient(colors: [Color(hex: 0x6D4AFF, alpha: 0.75), .clear],
+                                   center: .topTrailing, startRadius: 0, endRadius: 260)
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Glass.cardRadius, style: .continuous))
+            }
         }
         .buttonStyle(PressScaleStyle())
     }

@@ -55,6 +55,8 @@ struct KeyboardTypingView: View {
     var onSimplifyCopy: () -> Void = {}
     /// Translate the copied message into their language.
     var onTranslateCopy: () -> Void = {}
+    /// A writing tool on the quick strip.
+    var onCompose: (WritingSituation) -> Void = { _ in }
     /// Reply suggestions can be made; without them the offer is just Simplify.
     var repliesAvailable = true
     /// Spelling mistakes in the sentence just finished (strip offers Fix).
@@ -86,7 +88,7 @@ struct KeyboardTypingView: View {
                     onReplyToCopy: onReplyToCopy,
                     onDismissReplyToCopy: onDismissReplyToCopy,
                     onSimplifyCopy: onSimplifyCopy,
-                    onTranslateCopy: onTranslateCopy,
+                    onTranslateCopy: onTranslateCopy, onCompose: onCompose,
                     repliesAvailable: repliesAvailable,
                     possibleMistakes: possibleMistakes,
                     onFixMistakes: onFixMistakes,
@@ -156,6 +158,8 @@ struct KeyboardQuickStrip: View {
     var onSimplifyCopy: () -> Void = {}
     /// Translate the copied message into their language.
     var onTranslateCopy: () -> Void = {}
+    /// A writing tool on the quick strip.
+    var onCompose: (WritingSituation) -> Void = { _ in }
     /// Reply suggestions can be made; without them the offer is just Simplify.
     var repliesAvailable = true
     /// Spelling mistakes in the sentence just finished (strip offers Fix).
@@ -190,7 +194,7 @@ struct KeyboardQuickStrip: View {
                     KeyboardStripMistakesView(count: possibleMistakes, onFix: onFixMistakes, onDismiss: onDismissMistakes)
                 } else if suggestions.isEmpty && !isTypingWord {
                     KeyboardStripChipsView(onApply: onApply, onReplyTool: onReplyToCopy, onSimplifyTool: onSimplifyCopy,
-                                           onTranslateTool: onTranslateCopy)
+                                           onTranslateTool: onTranslateCopy, onWriteTool: onCompose)
                 } else {
                     // Mid-word: suggestions and the tools share the strip, so the
                     // tools never need a space to come back.
@@ -203,7 +207,7 @@ struct KeyboardQuickStrip: View {
                         KeyboardStripToolIcons(onApply: onApply,
                                                onReply: offersReplyToCopy && repliesAvailable ? onReplyToCopy : nil,
                                                onReplyTool: onReplyToCopy, onSimplifyTool: onSimplifyCopy,
-                                               onTranslateTool: onTranslateCopy)
+                                               onTranslateTool: onTranslateCopy, onWriteTool: onCompose)
                     }
                 }
             case .data(.applied(let applied)):
@@ -303,6 +307,8 @@ private struct KeyboardStripToolIcons: View {
     let onReplyTool: () -> Void
     var onSimplifyTool: () -> Void = {}
     var onTranslateTool: () -> Void = {}
+    /// A writing tool as one of the quick tools.
+    var onWriteTool: (WritingSituation) -> Void = { _ in }
 
     private var tools: [QuickTool] { KeyboardViewModel.quickTools }
 
@@ -345,6 +351,7 @@ private struct KeyboardStripToolIcons: View {
         case .reply: onReplyTool()
         case .simplifyMessage: onSimplifyTool()
         case .translateMessage: onTranslateTool()
+        case .write(let situation): onWriteTool(situation)
         }
     }
 }
@@ -358,6 +365,8 @@ private struct KeyboardStripChipsView: View {
     /// Simplify as one of the quick tools: the copied message in simple words.
     var onSimplifyTool: () -> Void = {}
     var onTranslateTool: () -> Void = {}
+    /// A writing tool as one of the quick tools.
+    var onWriteTool: (WritingSituation) -> Void = { _ in }
 
     var body: some View {
         HStack(spacing: 6) {
@@ -391,6 +400,7 @@ private struct KeyboardStripChipsView: View {
         case .reply: onReplyTool()
         case .simplifyMessage: onSimplifyTool()
         case .translateMessage: onTranslateTool()
+        case .write(let situation): onWriteTool(situation)
         }
     }
 }
@@ -404,7 +414,7 @@ enum KeyboardQuickToolLabel {
                                              comment: "Keyboard button: show the copied message in plain, simple words")
         case .translateMessage: return String(localized: "Translate copied message",
                                               comment: "Keyboard button: show the copied message in the user's language")
-        case .mode: return tool.title
+        case .mode, .write: return tool.title
         }
     }
 }
@@ -677,7 +687,7 @@ private struct KeyboardStripLoadingView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            ProgressView().controlSize(.small).tint(palette.accentIcon)
+            KivoFace(mood: .work, size: 44)
             Text(KeyboardProgressText.make(mode: mode, engineName: engineName))
                 .minimumScaleFactor(0.85)
                 .font(.system(size: 14, weight: .semibold))
@@ -702,9 +712,11 @@ private struct KeyboardStripAppliedView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: applied.note == nil ? "checkmark.circle.fill" : "info.circle.fill")
-                .font(.system(size: 15))
-                .foregroundStyle(applied.note == nil ? palette.success : palette.accent)
+            if applied.note == nil {
+                KivoFace(mood: .done, size: 44)
+            } else {
+                Image(systemName: "info.circle.fill").font(.system(size: 15)).foregroundStyle(palette.accent)
+            }
             if let note = applied.note {
                 Text(note)
                     .font(.system(size: 12, weight: .semibold))
@@ -745,9 +757,7 @@ private struct KeyboardStripFailureView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "exclamationmark.circle.fill")
-                .font(.system(size: 15))
-                .foregroundStyle(palette.danger)
+            KivoFace(mood: .oops, size: 44)
             Text(KeyboardErrorText.make(error))
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(palette.keyText)
@@ -756,7 +766,7 @@ private struct KeyboardStripFailureView: View {
             Spacer(minLength: 4)
             if let onSwitch {
                 Button(action: onSwitch) {
-                    Text("Switch", comment: "Button after an error with the user's own AI key: choose another AI (e.g. Key Brain AI)")
+                    Text("Switch", comment: "Button after an error with the user's own AI key: choose another AI (e.g. KIVO AI)")
                         .font(.system(size: 13, weight: .bold))
                         .foregroundStyle(palette.onAccent)
                         .padding(.horizontal, 12)
@@ -774,7 +784,7 @@ private struct KeyboardStripFailureView: View {
     }
 }
 
-/// The ✦ button at the right end of the strip that slides the AI panel in.
+/// The K ✦ button at the right end of the strip that slides the AI panel in.
 /// Long-press goes straight to the "AI tools use" list (when there is a choice).
 struct KeyboardSideTab: View {
     @Environment(\.keyboardPalette) private var palette
@@ -788,17 +798,11 @@ struct KeyboardSideTab: View {
         // The tap that ends a long press also runs `action`; that's harmless,
         // as opening the panel leaves the "AI tools use" list open.
         Button(action: action) {
-            HStack(spacing: 2) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 10, weight: .bold))
-                Image(systemName: "sparkles")
-                    .font(.system(size: 17, weight: .semibold))
-            }
-            .foregroundStyle(palette.sideTabIcon)
-            .frame(width: 50, height: 36)
-            .background(palette.sideTabFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .frame(height: 44)
-            .contentShape(Rectangle())
+            KeySparkIcon(color: palette.sideTabIcon)
+                .frame(width: 50, height: 36)
+                .background(palette.sideTabFill, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(height: 44)
+                .contentShape(Rectangle())
         }
         .buttonStyle(KeyPressStyle())
         .simultaneousGesture(
@@ -817,7 +821,7 @@ struct KeyboardSideTab: View {
     }
 }
 
-/// Own key and Key Brain AI errors use their short form in the keyboard.
+/// Own key and KIVO AI errors use their short form in the keyboard.
 enum KeyboardErrorText {
     static func make(_ error: Error) -> String {
         (error as? OwnKeyError)?.shortMessage ?? (error as? APIError)?.shortMessage ?? error.localizedDescription
@@ -1319,7 +1323,7 @@ struct KeyboardAIPanel: View {
         return true
     }
 
-    /// The Gemini / ChatGPT / Key Brain AI list, when it's open.
+    /// The Gemini / ChatGPT / KIVO AI list, when it's open.
     private var openEngines: KeyboardEngines? {
         guard isEnginePickerOpen, case .data(let engines) = engines, engines.canSwitch else { return nil }
         return engines
@@ -1520,9 +1524,7 @@ struct KeyboardSituationGrid: View {
         } label: {
             VStack(spacing: 4) {
                 Group {
-                    if running {
-                        ProgressView().controlSize(.small).tint(palette.accentIcon)
-                    } else if isLocked {
+                    if isLocked && !running {
                         Image(systemName: "lock.fill")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(palette.accentIcon)
@@ -1665,7 +1667,7 @@ struct KeyboardToolButton: View {
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .stroke(isRunning ? palette.accentIcon : (isFeatured ? .clear : palette.cardStroke),
+                    .stroke(isRunning ? (isFeatured ? palette.onAccent : palette.accentIcon) : (isFeatured ? .clear : palette.cardStroke),
                             lineWidth: isRunning ? 2 : 1)
             )
         }
@@ -1675,9 +1677,7 @@ struct KeyboardToolButton: View {
     }
 
     @ViewBuilder private var icon: some View {
-        if isRunning {
-            ProgressView().controlSize(.small).tint(isFeatured ? palette.onAccent : palette.accentIcon)
-        } else if isLocked {
+        if isLocked && !isRunning {
             Image(systemName: "lock.fill")
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(isFeatured ? palette.onAccent : palette.accentIcon)
@@ -1690,7 +1690,7 @@ struct KeyboardToolButton: View {
 // MARK: - Status bar (what the AI is doing + which AI)
 
 /// One line above the tools: a hint, progress, "Improve applied · Undo" or
-/// an error, and on the right the Key Brain AI / Gemini / ChatGPT switch.
+/// an error, and on the right the KIVO AI / Gemini / ChatGPT switch.
 struct KeyboardPanelStatusBar: View {
     @Environment(\.keyboardPalette) private var palette
     let fieldText: String
@@ -1920,7 +1920,7 @@ private struct KeyboardMessageActionButton: View {
 }
 
 /// The fill of the keyboard's main AI buttons (Suggest replies, the copied-
-/// message Reply offer, Fix): Key Brain's flat violet, the same as the To
+/// message Reply offer, Fix): KIVO's flat violet, the same as the To
 /// English tile, a little brighter on dark keyboards. White reads on both.
 enum KeyboardReplyFill {
     static func color(dark: Bool) -> Color {
@@ -2000,7 +2000,7 @@ private struct KeyboardReplyLoadingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 KeyboardReplyQuote(message: message)
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small).tint(palette.accentIcon)
+                    KivoFace(mood: .work, size: 48)
                     Text("Writing replies…")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(palette.textSecondary)
@@ -2197,7 +2197,7 @@ private struct KeyboardSimplifyLoadingView: View {
             KeyboardSimplifyHeader(title: title, onLanguage: onLanguage, onClose: onClose)
             KeyboardReplyCard {
                 HStack(spacing: 8) {
-                    ProgressView().controlSize(.small).tint(palette.accentIcon)
+                    KivoFace(mood: .work, size: 48)
                     Text("Working on it…", comment: "Keyboard: shown while a copied message is being simplified or translated")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(palette.textSecondary)
@@ -2313,7 +2313,7 @@ private struct KeyboardEngineSwitcherDataView: View {
         if engines.canSwitch, let selected = engines.selected {
             Button(action: onToggle) {
                 HStack(spacing: 4) {
-                    Image(systemName: "sparkles").font(.system(size: 9, weight: .bold))
+                    EngineIcon(engine: selected.engine, size: 12)
                     Text(selected.title)
                         .font(.system(size: 11, weight: .bold))
                         .lineLimit(1)
@@ -2333,7 +2333,7 @@ private struct KeyboardEngineSwitcherDataView: View {
             .accessibilityLabel(isOpen
                 ? String(localized: "Close AI choice", comment: "VoiceOver label of the AI switcher pill while its list is open")
                 : String(localized: "AI tools use \(selected.title). Change",
-                         comment: "VoiceOver label of the AI switcher pill; the value is an AI name such as 'Key Brain AI' or 'Gemini'"))
+                         comment: "VoiceOver label of the AI switcher pill; the value is an AI name such as 'KIVO AI' or 'Gemini'"))
         }
     }
 }
@@ -2350,7 +2350,31 @@ private struct KeyboardEngineSwitcherFailureView: View {
     }
 }
 
-/// The open list: Key Brain AI and each saved key, with its model.
+/// The AI's own mark: KIVO's K, or the unchanged Gemini or OpenAI logo
+/// (black, or white on a dark keyboard, as OpenAI asks).
+private struct EngineIcon: View {
+    @Environment(\.keyboardPalette) private var palette
+    let engine: AIEngine
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            switch engine {
+            case .keyBrain:
+                KeyLetter(height: size * 0.92, cursor: palette.textPrimary, arrow: palette.accentIcon)
+            case .own(.gemini):
+                IconImages.image("engine.gemini").resizable().scaledToFit()
+            case .own(.openAI):
+                IconImages.image("engine.openai").renderingMode(.template).resizable().scaledToFit()
+                    .foregroundStyle(palette.isDark ? .white : .black)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The open list: KIVO AI and each saved key, with its model.
 struct KeyboardEngineListView: View {
     @Environment(\.keyboardPalette) private var palette
     let engines: KeyboardEngines
@@ -2361,7 +2385,8 @@ struct KeyboardEngineListView: View {
             VStack(spacing: 4) {
                 ForEach(engines.options) { option in
                     Button { onSelect(option.engine) } label: {
-                        HStack(spacing: 8) {
+                        HStack(spacing: 10) {
+                            EngineIcon(engine: option.engine, size: 18)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(option.title)
                                     .font(.system(size: 13, weight: .semibold))
@@ -2420,7 +2445,7 @@ private struct KeyboardStatusLoadingView: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            ProgressView().controlSize(.small).tint(palette.accentIcon)
+            KivoFace(mood: .work, size: 36).padding(.vertical, -3)
             Text(KeyboardProgressText.make(mode: mode, engineName: engineName))
                 .font(.system(size: 12)).foregroundStyle(palette.textSecondary)
                 .lineLimit(1).minimumScaleFactor(0.85)
@@ -2451,8 +2476,11 @@ private struct KeyboardStatusDataView: View {
             .frame(minHeight: 30)
         case .applied(let applied):
             HStack(spacing: 8) {
-                Image(systemName: applied.note == nil ? "checkmark.circle.fill" : "info.circle.fill").font(.system(size: 12))
-                    .foregroundStyle(applied.note == nil ? palette.success : palette.accent)
+                if applied.note == nil {
+                    KivoFace(mood: .done, size: 36).padding(.vertical, -3)
+                } else {
+                    Image(systemName: "info.circle.fill").font(.system(size: 12)).foregroundStyle(palette.accent)
+                }
                 if let note = applied.note {
                     Text(note)
                         .font(.system(size: 11, weight: .semibold)).foregroundStyle(palette.textSecondary)
@@ -2484,7 +2512,7 @@ private struct KeyboardStatusFailureView: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 12)).foregroundStyle(palette.danger)
+            KivoFace(mood: .oops, size: 36).padding(.vertical, -3)
             Text(KeyboardErrorText.make(error))
                 .font(.system(size: 11)).foregroundStyle(palette.textSecondary).lineLimit(2)
             Spacer(minLength: 0)

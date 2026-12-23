@@ -6,12 +6,12 @@
 //  1. If the user chose one of their own keys (Gemini or ChatGPT), every tool
 //     runs on that key, straight from the device to the provider. Only when
 //     the provider is down or busy (503…) and the backup model and the other
-//     key fail too does it fall back to Key Brain AI, on any plan (Own Key
+//     key fail too does it fall back to KIVO AI, on any plan (Own Key
 //     plan included), when the server can do that tool. Out of credit: only
-//     the other key is tried, never Key Brain AI (see OwnKeyNotice).
-//  2. Otherwise supported modes go to Key Brain's backend and the rest fall
+//     the other key is tried, never KIVO AI (see OwnKeyNotice).
+//  2. Otherwise supported modes go to KIVO's backend and the rest fall
 //     back to the offline model.
-//  On the Own Key plan, Key Brain's AI service is otherwise never used:
+//  On the Own Key plan, KIVO's AI service is otherwise never used:
 //  without a saved key the tools stop with a message instead.
 //  Nothing is sent anywhere without the user's AI-processing consent.
 //
@@ -38,6 +38,11 @@ struct RoutingRefineService: AIRefineService {
         do {
             result = try await routed(masked.text, mode: mode, targetLanguage: targetLanguage, source: source)
             result = masked.restore(result)
+            // For the profile in Settings. The offline model doesn't count.
+            if OwnKeyRouting.activeProvider() != nil || Self.serverCanRun(mode) {
+                WritingStatsStore.recordSuccess()
+                if mode == .grammar { WritingStatsStore.recordGrammar(input: text, output: result) }
+            }
         } catch {
             LastErrorLog.record(error, tool: mode.rawValue)  // for Contact support
             throw error
@@ -65,15 +70,15 @@ struct RoutingRefineService: AIRefineService {
                 return try await ownKey.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
             } catch let error as OwnKeyError where OwnKeyRouting.mayFallBackToKeyBrainAI(after: error)
                                                    && Self.serverCanRun(mode) && !ownKeyOnly {
-                // Their providers are down or busy: Key Brain AI, so the tap still works.
+                // Their providers are down or busy: KIVO AI, so the tap still works.
                 guard let result = try? await remote.refine(text, mode: mode, targetLanguage: targetLanguage,
                                                             source: source) else { throw error }
                 return result
             }
         }
-        // Social posts: Gemini or ChatGPT only, never Key Brain AI.
+        // Social posts: Gemini or ChatGPT only, never KIVO AI.
         if ownKeyOnly { throw SocialPostError.needsOwnKey }
-        // Own Key plan: Key Brain AI isn't included.
+        // Own Key plan: KIVO AI isn't included.
         guard OwnKeyRouting.keyBrainAIAllowed() else { throw OwnKeyError.keyBrainAINotIncluded }
         // No made-up translations: until the server translates, say what works.
         if mode == .translate, !RemoteConfigStore.shared.current.serverSupportsTranslate {
@@ -89,7 +94,7 @@ struct RoutingRefineService: AIRefineService {
         return try await dummy.refine(text, mode: mode, targetLanguage: targetLanguage, source: source)
     }
 
-    /// Whether Key Brain's server can do this tool right now.
+    /// Whether KIVO's server can do this tool right now.
     static func serverCanRun(_ mode: RefineMode) -> Bool {
         guard AppAPI.isConfigured else { return false }
         switch mode {
@@ -110,22 +115,22 @@ enum SocialPostError: LocalizedError {
     }
 }
 
-/// Translating isn't on Key Brain AI yet (see RemoteConfig.serverTranslate).
+/// Translating isn't on KIVO AI yet (see RemoteConfig.serverTranslate).
 enum TranslateError: LocalizedError {
     case needsOwnKey
 
     var errorDescription: String? {
         String(localized: "Translating needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
-               comment: "Error when Translate is used with Key Brain AI, which can't translate yet")
+               comment: "Error when Translate is used with KIVO AI, which can't translate yet")
     }
 }
 
-/// "Write for a situation" isn't on Key Brain AI yet (RemoteConfig.serverCompose).
+/// "Write for a situation" isn't on KIVO AI yet (RemoteConfig.serverCompose).
 enum ComposeError: LocalizedError {
     case needsOwnKey
 
     var errorDescription: String? {
         String(localized: "Writing a whole message needs your own AI key for now. Add a free Gemini key in Settings › AI keys.",
-               comment: "Error when Write for a situation is used with Key Brain AI, which can't do it yet")
+               comment: "Error when Write for a situation is used with KIVO AI, which can't do it yet")
     }
 }

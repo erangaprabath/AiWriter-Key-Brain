@@ -23,8 +23,8 @@ struct SettingsGroup<Content: View>: View {
                 .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 0) { content }
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+                .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
 
             if let footnote {
                 Text(footnote)
@@ -180,10 +180,11 @@ struct SettingsDivider: View {
 
 struct SettingsKeyboardSectionView: View {
     let state: SettingsKeyboardState
-    let onOpenGuide: () -> Void
+    let onOpenGuide: (KeyboardGuide) -> Void
     let onOpenSystemSettings: () -> Void
     let onOpenAppearance: () -> Void
-    let onOpenQuickTools: () -> Void
+    /// nil hides the row (the tools have their own tab).
+    var onOpenQuickTools: (() -> Void)? = nil
     var onPasteHelp: () -> Void = {}
     var onTranslateLanguage: () -> Void = {}
     var onKeyboardLanguages: () -> Void = {}
@@ -213,33 +214,39 @@ private struct SettingsKeyboardLoadingView: View {
 
 private struct SettingsKeyboardDataView: View {
     let keyboard: SettingsKeyboard
-    let onOpenGuide: () -> Void
+    let onOpenGuide: (KeyboardGuide) -> Void
     let onOpenSystemSettings: () -> Void
     let onOpenAppearance: () -> Void
-    let onOpenQuickTools: () -> Void
+    /// nil hides the row (the tools have their own tab).
+    var onOpenQuickTools: (() -> Void)? = nil
     var onPasteHelp: () -> Void = {}
     var onTranslateLanguage: () -> Void = {}
     var onKeyboardLanguages: () -> Void = {}
 
-    private var statusText: String {
-        if keyboard.status.isComplete { return String(localized: "Ready", comment: "Keyboard setup status: added with Full Access") }
-        return keyboard.status.isAdded
-            ? String(localized: "Full Access off", comment: "Keyboard setup status; Full Access is the iOS keyboard setting")
-            : String(localized: "Not added", comment: "Keyboard setup status: keyboard not added in iOS Settings")
-    }
-
     var body: some View {
-        SettingsRow(icon: "keyboard", title: String(localized: "Keyboard setup"), value: statusText,
+        SettingsRow(icon: "keyboard", title: String(localized: "Add the keyboard", comment: "Settings row: guide for adding the KIVO keyboard"),
+                    value: keyboard.status.isAdded
+                        ? String(localized: "Added", comment: "Keyboard setup status: the keyboard is added in iOS Settings")
+                        : String(localized: "Not added", comment: "Keyboard setup status: keyboard not added in iOS Settings"),
+                    valueColor: keyboard.status.isAdded ? Theme.success : Theme.textSecondary,
+                    trailing: .chevron, action: { onOpenGuide(.addKeyboard) })
+        SettingsDivider()
+        SettingsRow(icon: "lock.open", title: String(localized: "Allow Full Access"),
+                    value: keyboard.status.isComplete
+                        ? String(localized: "Allowed", comment: "Settings row value: Full Access is on")
+                        : String(localized: "Not allowed", comment: "Settings row value: Full Access is off"),
                     valueColor: keyboard.status.isComplete ? Theme.success : Theme.textSecondary,
-                    trailing: .chevron, action: onOpenGuide)
+                    trailing: .chevron, action: { onOpenGuide(.fullAccess) })
         SettingsDivider()
         SettingsRow(icon: "paintpalette", title: String(localized: "Appearance", comment: "Settings row: keyboard look"),
                     value: keyboard.appearanceSummary, trailing: .chevron, action: onOpenAppearance)
         SettingsDivider()
-        SettingsRow(icon: "bolt", title: String(localized: "Quick tools", comment: "Settings row: the tools on the keyboard's one-tap strip"),
-                    value: keyboard.quickToolsSummary, tools: keyboard.quickTools,
-                    trailing: .chevron, action: onOpenQuickTools)
-        SettingsDivider()
+        if let onOpenQuickTools {
+            SettingsRow(icon: "bolt", title: String(localized: "Quick tools", comment: "Settings row: the tools on the keyboard's one-tap strip"),
+                        value: keyboard.quickToolsSummary, tools: keyboard.quickTools,
+                        trailing: .chevron, action: onOpenQuickTools)
+            SettingsDivider()
+        }
         SettingsRow(icon: "character.bubble",
                     title: String(localized: "Translate into", comment: "Onboarding summary and Settings row: the language copied messages are translated into"),
                     value: keyboard.translateLanguage.displayName, trailing: .chevron, action: onTranslateLanguage)
@@ -249,7 +256,7 @@ private struct SettingsKeyboardDataView: View {
                     value: keyboard.keyboardLanguagesSummary, trailing: .chevron, action: onKeyboardLanguages)
         SettingsDivider()
         SettingsRow(icon: "doc.on.clipboard",
-                    title: String(localized: "Paste without asking", comment: "Settings row: stop iOS's Allow Paste question for Key Brain"),
+                    title: String(localized: "Paste without asking", comment: "Settings row: stop iOS's Allow Paste question for KIVO"),
                     trailing: .chevron, action: onPasteHelp)
         SettingsDivider()
         SettingsRow(icon: "gear", title: String(localized: "Open iOS Settings"), trailing: .external, action: onOpenSystemSettings)
@@ -258,11 +265,11 @@ private struct SettingsKeyboardDataView: View {
 
 private struct SettingsKeyboardFailureView: View {
     let error: Error
-    let onOpenGuide: () -> Void
+    let onOpenGuide: (KeyboardGuide) -> Void
 
     var body: some View {
         SettingsRow(icon: "exclamationmark.triangle", title: error.localizedDescription,
-                    trailing: .chevron, action: onOpenGuide)
+                    trailing: .chevron, action: { onOpenGuide(.addKeyboard) })
     }
 }
 
@@ -395,7 +402,7 @@ struct SettingsOwnKeyGroup: View {
     var body: some View {
         if FeatureFlags.ownAPIKey {
             SettingsGroup(title: String(localized: "Your own AI key"),
-                          footnote: String(localized: "Run Key Brain's AI tools on your own Google Gemini or ChatGPT account.")) {
+                          footnote: String(localized: "Run KIVO's AI tools on your own Google Gemini or ChatGPT account.")) {
                 SettingsOwnKeySectionView(state: state, onOpen: onOpen)
             }
         }
@@ -476,7 +483,7 @@ private struct SettingsLanguageDataView: View {
     let onChooseSpelling: (EnglishSpelling?) -> Void
 
     var body: some View {
-        SettingsRow(icon: "globe", title: String(localized: "App language", comment: "Settings row: the language Key Brain is shown in"),
+        SettingsRow(icon: "globe", title: String(localized: "App language", comment: "Settings row: the language KIVO is shown in"),
                     value: language.currentName, trailing: .chevron, action: onOpen)
         SettingsDivider()
         SettingsSpellingRow(language: language, onChoose: onChooseSpelling)

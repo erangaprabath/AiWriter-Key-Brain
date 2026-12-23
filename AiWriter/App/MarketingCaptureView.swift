@@ -3,7 +3,7 @@
 //  AiWriter — App (debug builds only)
 //
 //  Real app screens for the App Store screenshots, in any app language:
-//  a chat with the real Key Brain keyboard in a set state, or a real app
+//  a chat with the real KIVO keyboard in a set state, or a real app
 //  screen. Marketing/AppStore/capture.sh launches each one in the simulator
 //  (KB_CAPTURE=<scene>, KB_APP_LANGUAGE=<code>) and saves the screenshots the
 //  poster renderer puts into its phone frames.
@@ -50,7 +50,7 @@ struct MarketingCaptureView: View {
 // MARK: - Chat + real keyboard
 
 /// What each chat scene shows. The other person writes in English (that's
-/// who Key Brain users write to); only what *you* type follows the language.
+/// who KIVO users write to); only what *you* type follows the language.
 private struct CaptureCopy {
     let messages: [(text: String, outgoing: Bool)]
     var copiedIndex: Int? = nil
@@ -132,7 +132,7 @@ private final class CaptureKeyboard: ObservableObject {
     }
 }
 
-/// Pretends both keys are saved, so the Key Brain AI / Gemini / ChatGPT list shows.
+/// Pretends both keys are saved, so the KIVO AI / Gemini / ChatGPT list shows.
 private struct CaptureKeyStore: OwnKeyStoring {
     func savedKey(for provider: AIProvider) throws -> SavedOwnKey? {
         SavedOwnKey(provider: provider, key: "sample-key-for-screenshots-0000", savedAt: nil)

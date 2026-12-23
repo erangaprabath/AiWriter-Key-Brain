@@ -56,7 +56,7 @@ enum TrialReminder {
         for reminder in reminders(trialEnd: trialEnd) {
             let content = UNMutableNotificationContent()
             content.title = title(days: reminder.days)
-            content.body = String(localized: "Your Key Brain plan starts on \(day). To avoid being charged, cancel before then in Settings ▸ Apple Account ▸ Subscriptions.",
+            content.body = String(localized: "Your KIVO plan starts on \(day). To avoid being charged, cancel before then in Settings ▸ Apple Account ▸ Subscriptions.",
                                   comment: "Notification body; the argument is the date the paid plan starts, e.g. Dec 22, 2026")
             content.sound = .default
             let parts = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.date)
@@ -68,9 +68,9 @@ enum TrialReminder {
     private static func title(days: Int) -> String {
         days == 1
             ? String(localized: "Your free trial ends tomorrow",
-                     comment: "Notification title, sent the day before a Key Brain free trial ends")
+                     comment: "Notification title, sent the day before a KIVO free trial ends")
             : String(localized: "Your free trial ends in \(days) days",
-                     comment: "Notification title, sent 5 or 3 days before a Key Brain free trial ends; the number is the days left")
+                     comment: "Notification title, sent 5 or 3 days before a KIVO free trial ends; the number is the days left")
     }
 }
 
@@ -150,9 +150,9 @@ enum RenewalReminder {
         for reminder in reminders(renewal: renewal, period: period) {
             let content = UNMutableNotificationContent()
             content.title = reminder.days == 1
-                ? String(localized: "Your Key Brain plan renews tomorrow",
+                ? String(localized: "Your KIVO plan renews tomorrow",
                          comment: "Notification title, the day before a plan renews")
-                : String(localized: "Your Key Brain plan renews in \(reminder.days) days",
+                : String(localized: "Your KIVO plan renews in \(reminder.days) days",
                          comment: "Notification title, 7, 5 or 3 days before a plan renews; the number is the days left")
             content.body = afterTrial
                 ? String(localized: "If you kept your plan after the free trial, it renews on \(day). To stop it, cancel before then in Settings ▸ Apple Account ▸ Subscriptions.",

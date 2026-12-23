@@ -11,7 +11,7 @@
 import Foundation
 
 protocol ReplySuggesting: Sendable {
-    /// Whether replies can be suggested right now (with Key Brain AI the
+    /// Whether replies can be suggested right now (with KIVO AI the
     /// server must support them; see RemoteConfig.Features).
     var isAvailable: Bool { get }
 
@@ -24,7 +24,7 @@ protocol ReplySuggesting: Sendable {
 nonisolated enum ReplyError: LocalizedError, Equatable, Sendable {
     /// Nothing copied, or the copied text is empty.
     case noMessage
-    /// Key Brain AI is chosen and the server doesn't support replies yet.
+    /// KIVO AI is chosen and the server doesn't support replies yet.
     case unavailable
     /// The AI answered without any usable reply.
     case noReplies
@@ -32,7 +32,8 @@ nonisolated enum ReplyError: LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .noMessage:   return String(localized: "Copy the message you're replying to, then try again.")
-        case .unavailable: return String(localized: "Reply suggestions aren't available yet.")
+        case .unavailable: return String(localized: "Reply suggestions need your own AI key for now. Add a free Gemini key in Settings › AI keys.",
+                                          comment: "Error when Suggest replies is used with KIVO AI, which can't do it yet")
         case .noReplies:   return String(localized: "No replies came back. Try again.", comment: "The AI returned no reply suggestions")
         }
     }
@@ -88,7 +89,7 @@ nonisolated enum ReplyFormat {
 }
 
 /// Picks who writes the replies: the user's own key when one is chosen,
-/// Key Brain's server when it supports replies, otherwise nobody.
+/// KIVO's server when it supports replies, otherwise nobody.
 struct RoutingReplyService: ReplySuggesting {
 
     private let ownKey = OwnKeyRefineService()
@@ -108,6 +109,7 @@ struct RoutingReplyService: ReplySuggesting {
         do {
             replies = try await routedReplies(to: maskedMessage, draft: maskedDraft)
             replies = replies.map(masker.restorer.restore)
+            WritingStatsStore.recordSuccess()   // for the profile in Settings
         } catch {
             LastErrorLog.record(error, tool: "replies")  // for Contact support
             throw error
@@ -127,7 +129,7 @@ struct RoutingReplyService: ReplySuggesting {
             } catch let error as OwnKeyError where OwnKeyRouting.mayFallBackToKeyBrainAI(after: error)
                                                    && AppAPI.isConfigured
                                                    && RemoteConfigStore.shared.current.serverSupportsReplies {
-                // Their providers are down or busy: Key Brain AI instead.
+                // Their providers are down or busy: KIVO AI instead.
                 guard let replies = try? await remote.suggestReplies(to: message, draft: draft) else { throw error }
                 return replies
             }

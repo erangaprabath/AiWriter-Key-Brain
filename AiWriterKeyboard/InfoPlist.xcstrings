@@ -3,45 +3,45 @@
   "strings" : {
     "CFBundleDisplayName" : {
       "comment" : "Bundle display name",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "es" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "AiWriter"
+            "state" : "translated",
+            "value" : "KIVO"
           }
         }
-      }
+      },
+      "extractionState" : "manual"
     },
     "CFBundleName" : {
       "comment" : "Bundle name",

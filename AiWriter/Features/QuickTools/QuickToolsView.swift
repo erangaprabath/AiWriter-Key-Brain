@@ -22,7 +22,7 @@ struct QuickToolsView: View {
             }
             .padding(20)
         }
-        .background(Theme.canvas.ignoresSafeArea())
+        .background(GlassBackdrop())
         .navigationTitle("Quick tools")
         .navigationBarTitleDisplayMode(.inline)
         .task { viewModel.load() }

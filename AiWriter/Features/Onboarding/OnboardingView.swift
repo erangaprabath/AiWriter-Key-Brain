@@ -43,7 +43,7 @@ struct OnboardingView: View {
                             typingOptions: viewModel.typingOptions,
                             name: nameBinding,
                             onLanguage: viewModel.chooseLanguage,
-                            onHelp: viewModel.toggleHelp,
+                            onProblem: viewModel.toggleProblem,
                             onTyping: viewModel.chooseTyping,
                             tryRun: viewModel.viewState.tryRun,
                             asksAIConsent: viewModel.viewState.asksAIConsent,
@@ -57,11 +57,12 @@ struct OnboardingView: View {
                             ),
                             onGoal: viewModel.toggleGoal,
                             onTone: viewModel.chooseTone,
-                            quickToolLimitReached: viewModel.viewState.quickToolLimitReached,
+                            quickToolsLimitReached: viewModel.viewState.quickToolsLimitReached,
+                            quickToolGroup: viewModel.viewState.quickToolGroup,
+                            onQuickToolGroup: viewModel.chooseQuickToolGroup,
                             onQuickTool: viewModel.toggleQuickTool,
-                            aiKey: viewModel.viewState.aiKey,
-                            onTranslate: viewModel.chooseTranslate,
-                            onKeySetup: viewModel.openKeySetup,
+                            keyboardDemo: viewModel.keyboardDemo,
+                            onReplayDemo: viewModel.playKeyboardDemo,
                             onNext: viewModel.advance
                         )
                         .tag(step)
@@ -73,46 +74,20 @@ struct OnboardingView: View {
                 OnboardingControls(
                     isFirst: viewModel.viewState.isFirst,
                     isLast: viewModel.viewState.isLast,
-                    asksForKey: viewModel.viewState.asksForKey,
                     onBack: viewModel.back,
-                    onNext: viewModel.advance,
-                    onGetKey: { viewModel.openKeyPage(.gemini) }
+                    onNext: viewModel.advance
                 )
             }
         }
         .sensoryFeedback(.selection, trigger: viewModel.viewState.step)
         .onChange(of: viewModel.viewState.step) { _, _ in UIApplication.shared.endEditing() }
         .sheet(isPresented: $showLanguages) { LanguagePickerView() }
-        // The AI keys screen, on Gemini (free key guide) or ChatGPT.
-        .sheet(item: keySetupBinding, onDismiss: viewModel.keySetupClosed) { provider in
-            NavigationStack {
-                OwnKeyView(provider: provider, offersPaste: viewModel.viewState.keySetupOffersPaste)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("Done") { viewModel.keySetupClosed() }
-                        }
-                    }
-            }
-        }
-        // Google AI Studio, inside the app (like Settings › AI keys). Closing it
-        // opens the AI keys screen on "Paste your key".
-        .inAppBrowser(url: keyPageURL, onDismiss: viewModel.keyPageClosed)
         .toolbar(.hidden, for: .navigationBar)
         .preferredColorScheme(.light)
     }
 
     private var stepBinding: Binding<OnboardingStep> {
         Binding(get: { viewModel.viewState.step }, set: { viewModel.goTo($0) })
-    }
-
-    /// The key page's address; Done leaves the provider for keyPageClosed to read.
-    private var keyPageURL: Binding<URL?> {
-        Binding(get: { viewModel.viewState.keyPageProvider?.keyPageURL }, set: { _ in })
-    }
-
-    private var keySetupBinding: Binding<AIProvider?> {
-        Binding(get: { viewModel.viewState.keySetupProvider },
-                set: { if $0 == nil { viewModel.keySetupClosed() } })
     }
 
     private var nameBinding: Binding<String> {

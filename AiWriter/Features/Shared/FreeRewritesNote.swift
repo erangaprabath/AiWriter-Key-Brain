@@ -11,6 +11,8 @@
 import SwiftUI
 
 struct FreeRewritesNote: View {
+    /// One centered line without a card (the Write tab).
+    var isCompact = false
     @ObservedObject private var gate = FirstWinGate.shared
     @ObservedObject private var subscriptions = SubscriptionManager.shared
 
@@ -28,7 +30,7 @@ struct FreeRewritesNote: View {
                     .contentTransition(.numericText())
                     .fixedSize(horizontal: false, vertical: true)
 
-                Spacer(minLength: 4)
+                if !isCompact { Spacer(minLength: 4) }
 
                 Button(String(localized: "See plans", comment: "Button next to the free rewrites count; opens the paywall")) {
                     gate.showPlans()
@@ -39,7 +41,8 @@ struct FreeRewritesNote: View {
                 .accessibilityIdentifier("freeRewrites.seePlans")
             }
             .padding(.horizontal, 14)
-            .background(Theme.softViolet, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .frame(maxWidth: .infinity)
+            .background(isCompact ? .clear : Theme.softViolet, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .animation(.easeOut(duration: 0.2), value: gate.freeRunsLeft)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("freeRewrites.note")

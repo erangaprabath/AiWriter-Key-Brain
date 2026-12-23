@@ -37,7 +37,7 @@ struct OwnKeyHeaderView: View {
         ScreenHeader(
             pill: String(localized: "Bring your own key"),
             title: String(localized: "Use your own AI key"),
-            subtitle: String(localized: "Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, Key Brain's AI service isn't used.")
+            subtitle: String(localized: "Connect Google Gemini, ChatGPT or both, then choose what AI tools run on. You can switch anytime. While your key is chosen, KIVO's AI service isn't used.")
         )
     }
 }
@@ -46,7 +46,7 @@ struct OwnKeyHeaderView: View {
 
 /// The provider's mark, shown only next to that provider's own service:
 /// • ChatGPT: OpenAI's official logo ("OpenAILogo", from openai.com/brand),
-///   unchanged and never more prominent than Key Brain's own branding.
+///   unchanged and never more prominent than KIVO's own branding.
 /// • Gemini: Google's official Gemini sparkle ("GeminiLogo", rendered from the
 ///   file Google serves on gemini.google.com). Google's brand terms are behind
 ///   its Partner Marketing Hub; get Google's approval before release.
@@ -91,7 +91,7 @@ struct ProviderLogoTile: View {
         ProviderLogo(provider: provider, size: size * 0.56)
             .frame(width: size, height: size)
             .background(Color.white, in: RoundedRectangle(cornerRadius: size * 0.29, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: size * 0.29, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: size * 0.29, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -164,7 +164,7 @@ private struct OwnKeyEnginesDataView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             OwnKeySectionTitle(text: String(localized: "AI tools use",
-                                            comment: "Section title above the choice of Key Brain AI, Gemini or ChatGPT"))
+                                            comment: "Section title above the choice of KIVO AI, Gemini or ChatGPT"))
             VStack(spacing: 0) {
                 ForEach(engines.options) { option in
                     OwnKeyEngineRow(option: option) { onSelect(option.engine) }
@@ -173,8 +173,8 @@ private struct OwnKeyEnginesDataView: View {
                     }
                 }
             }
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
             .shadow(color: Theme.shadowSoft, radius: 16, x: 0, y: 8)
         }
     }
@@ -238,7 +238,7 @@ private struct OwnKeyEnginesFailureView: View {
             .foregroundStyle(Theme.textSecondary)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -271,7 +271,7 @@ private struct OwnKeyProviderTabButton: View {
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isSelected ? Theme.card : .clear)
+                    .fill(isSelected ? Glass.fill : .clear)
                     .shadow(color: isSelected ? Theme.shadowSoft : .clear, radius: 4, x: 0, y: 2)
             )
             .contentShape(Rectangle())
@@ -420,7 +420,7 @@ private struct OwnKeyFormCard: View {
     }
 }
 
-private struct OwnKeyField: View {
+struct OwnKeyField: View {
     let text: Binding<String>
     let isVisible: Bool
     let hasError: Bool
@@ -544,6 +544,10 @@ private struct OwnKeyStepsCard: View {
                     .foregroundStyle(Theme.textPrimary)
                     .accessibilityAddTraits(.isHeader)
 
+                if provider == .gemini {
+                    KeyVideoView(video: .freeKey(needsBilling: GeminiKeyRules.needsPaidKey))
+                }
+
                 ForEach(steps) { step in
                     HStack(alignment: .top, spacing: 12) {
                         Text(step.id, format: .number)
@@ -564,6 +568,8 @@ private struct OwnKeyStepsCard: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
+
+                if provider == .gemini { NewProjectGuideLink() }
 
                 BrandButton(title: String(localized: "Open \(provider.keyPageName)",
                                           comment: "Opens the page where the user creates an API key, e.g. Open Google AI Studio"),
@@ -736,7 +742,7 @@ struct OwnKeyModelPickerSheet: View {
                 }
                 .padding(20)
             }
-            .background(Theme.canvas.ignoresSafeArea())
+            .background(GlassBackdrop())
             .navigationTitle("Choose a model")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -843,8 +849,8 @@ private struct OwnKeyModelRows: View {
                 }
             }
         }
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -868,8 +874,8 @@ private struct OwnKeyModelsFailureView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .background(Glass.fill, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -997,7 +1003,7 @@ private struct OwnKeyPlanDataView: View {
                 .accessibilityElement(children: .combine)
             }
 
-            Text("Every Key Brain tool, running on your own key. Key Brain AI isn't included. Key Brain Pro includes own keys at no extra cost.")
+            Text("Every KIVO tool, running on your own key. KIVO AI isn't included. KIVO Pro includes own keys at no extra cost.")
                 .font(.footnote)
                 .foregroundStyle(Theme.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -1015,7 +1021,7 @@ private struct OwnKeyPlanDataView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.lightCardTint, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.cardStroke, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Glass.stroke, lineWidth: 1))
     }
 }
 
@@ -1102,8 +1108,8 @@ private struct OwnKeyUsageCard: View {
                 }
 
                 Text(summary.provider == .gemini
-                     ? String(localized: "Counts Key Brain's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.")
-                     : String(localized: "Counts Key Brain's requests only. OpenAI's usage page shows your whole account and what it costs."))
+                     ? String(localized: "Counts KIVO's requests only. Free Gemini keys have daily limits; Google AI Studio shows your whole account.")
+                     : String(localized: "Counts KIVO's requests only. OpenAI's usage page shows your whole account and what it costs."))
                     .font(.footnote)
                     .foregroundStyle(Theme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -1201,7 +1207,7 @@ private struct OwnKeyUsageStat: View {
 // MARK: - Paste after the key page
 
 /// Shown when the user comes back from the key page: Apple's Paste button
-/// (no "Allow Paste?" question) pastes the copied key, and Key Brain checks
+/// (no "Allow Paste?" question) pastes the copied key, and KIVO checks
 /// and saves it straight away.
 struct OwnKeyPasteFromPageView: View {
     let provider: AIProvider
@@ -1217,7 +1223,7 @@ struct OwnKeyPasteFromPageView: View {
                         Text("Copied your key?", comment: "Card after the user closes Google AI Studio or OpenAI Platform")
                             .font(.headline)
                             .foregroundStyle(Theme.textPrimary)
-                        Text(String(localized: "Tap Paste. Key Brain checks your \(provider.keyName) and saves it.",
+                        Text(String(localized: "Tap Paste. KIVO checks your \(provider.keyName) and saves it.",
                                     comment: "Card after the key page; the argument is e.g. Gemini API key"))
                             .font(.subheadline)
                             .foregroundStyle(Theme.textSecondary)
